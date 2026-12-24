@@ -3,2821 +3,1498 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>地區辦事處摸魚王：甩鍋大作戰 v2.0（劇情探索版）</title>
+  <title>地區辦事處摸魚王 v3.0｜2D 自由潛行沙盒</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d1a 100%);
+      background: radial-gradient(circle at top, #1e293b 0%, #070b14 100%);
+      overflow: hidden; touch-action: none;
+    }
+    /* 嚴格鎖定 9:16 手機豎屏黃金比例，手機滿屏、電腦居中不拉扁 */
+    #phone-shell {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 430px;
+      max-height: 920px;
+      position: relative;
       overflow: hidden;
-      touch-action: manipulation;
+      background: #1b2434;
     }
-
+    @media (min-width: 480px) {
+      #phone-shell {
+        height: min(94dvh, 860px);
+        width: min(430px, calc(min(94dvh, 860px) * 9 / 16));
+        border-radius: 30px;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 0 3px rgba(148,163,184,0.28);
+      }
+    }
     @keyframes shake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      15% { transform: translate(-10px, -4px) rotate(-1.2deg); }
-      30% { transform: translate(10px, 5px) rotate(1.2deg); }
-      45% { transform: translate(-7px, 3px) rotate(-0.7deg); }
-      60% { transform: translate(7px, -3px) rotate(0.7deg); }
-      75% { transform: translate(-4px, 2px) rotate(0deg); }
+      0%,100%{transform:translate(0,0)}
+      20%{transform:translate(-7px,3px)}
+      40%{transform:translate(7px,-3px)}
+      60%{transform:translate(-5px,-2px)}
+      80%{transform:translate(5px,2px)}
     }
-    .animate-shake { animation: shake 0.48s cubic-bezier(.36,.07,.19,.97) both; }
-
-    @keyframes redFlash {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
-      50% { box-shadow: inset 0 0 60px 18px rgba(239, 68, 68, 0.85); }
-    }
-    .animate-red-flash { animation: redFlash 0.32s ease-in-out 2; }
-
-    @keyframes floatBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-    .anim-float { animation: floatBob 2.2s ease-in-out infinite; }
-
-    @keyframes phoneRing {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      15% { transform: rotate(-14deg) scale(1.08); }
-      30% { transform: rotate(14deg) scale(1.08); }
-      45% { transform: rotate(-10deg) scale(1.05); }
-      60% { transform: rotate(10deg) scale(1.05); }
-      75% { transform: rotate(0deg) scale(1); }
-    }
-    .anim-ring { animation: phoneRing 0.85s ease-in-out infinite; }
-
-    @keyframes pageFlip {
-      0% { transform: perspective(600px) rotateY(0deg); opacity: 1; }
-      50% { transform: perspective(600px) rotateY(-25deg) scale(0.97); opacity: 0.7; }
-      100% { transform: perspective(600px) rotateY(0deg); opacity: 1; }
-    }
-    .anim-page-flip { animation: pageFlip 0.32s ease-out; }
-
+    .anim-shake { animation: shake 0.36s ease-in-out; }
     @keyframes popIn {
-      0% { transform: scale(0.82) translateY(14px); opacity: 0; }
-      70% { transform: scale(1.03) translateY(-2px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
+      0%{transform:scale(0.84) translateY(12px);opacity:0}
+      100%{transform:scale(1) translateY(0);opacity:1}
     }
-    .anim-pop-in { animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    @keyframes danmakuScroll {
-      0% { transform: translateX(110%); }
-      100% { transform: translateX(-140%); }
+    .anim-pop { animation: popIn 0.22s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes pulseRing {
+      0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.75)}
+      50%{box-shadow:0 0 0 11px rgba(251,191,36,0)}
     }
-    .danmaku-item {
-      position: absolute;
-      white-space: nowrap;
-      font-weight: 800;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
-      animation: danmakuScroll linear forwards;
-      pointer-events: none;
-    }
-
-    @keyframes nailGloss {
-      0% { filter: brightness(1); transform: scale(1); }
-      50% { filter: brightness(1.45); transform: scale(1.12); }
-      100% { filter: brightness(1); transform: scale(1); }
-    }
-    .nail-pop { animation: nailGloss 0.35s ease-out; }
-
-    @keyframes floatScore {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-      25% { opacity: 1; transform: translate(-50%, -16px) scale(1.18); }
-      100% { opacity: 0; transform: translate(-50%, -56px) scale(1.0); }
-    }
-    .float-score {
-      position: fixed;
-      pointer-events: none;
-      z-index: 120;
-      font-weight: 900;
-      animation: floatScore 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.35), 0 0 2px #fff;
-    }
-
-    @keyframes pulseDanger {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.65); }
-      50% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
-    }
-    .boss-btn-urgent { animation: pulseDanger 0.55s infinite; }
-
-    .btn-3d {
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
-    }
-    .btn-3d:active {
-      transform: translateY(2px);
-      filter: brightness(0.95);
-    }
-
-    .excel-grid td, .excel-grid th {
-      border: 1px solid #cbd5e1;
-      padding: 4px 7px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    .excel-grid th {
-      background-color: #f1f5f9;
-      color: #475569;
-      font-weight: 700;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .btn-glow { animation: pulseRing 1.1s infinite; }
+    .btn-press { transition: transform 0.08s ease; }
+    .btn-press:active { transform: scale(0.93); }
   </style>
 </head>
-<body class="w-full h-[100dvh] flex items-center justify-center p-1 sm:p-2 text-slate-800">
+<body class="flex items-center justify-center">
 
-  <!-- 全屏粒子與慶祝煙花畫布 -->
-  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-[110]"></canvas>
+  <div id="phone-shell" class="flex flex-col text-white">
 
-  <!-- 主遊戲容器 -->
-  <div id="app-container" class="w-full max-w-2xl h-full max-h-[97dvh] bg-white rounded-3xl shadow-2xl border-2 border-slate-700/40 overflow-hidden flex flex-col relative">
-
-    <!-- ================= 1. 開始畫面 ================= -->
-    <div id="screen-start" class="flex-1 flex flex-col items-center justify-between p-4 sm:p-5 bg-gradient-to-b from-indigo-50 via-white to-amber-50 overflow-y-auto">
-      <div class="text-center w-full">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs mb-2 shadow-sm">
-          🔥 v2.0 劇情探索大作戰 • 5大房間 × 8款摸魚 × 3條狗血支線
+    <!-- ================= 1. 極簡開始畫面 ================= -->
+    <div id="screen-start" class="absolute inset-0 z-30 flex flex-col justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 overflow-y-auto">
+      <div class="text-center mt-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-[11px] font-black shadow">
+          🕹️ v3.0 2D 自由潛行沙盒版
         </div>
-        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-          地區辦事處<span class="text-rose-600">摸魚王</span>
+        <h1 class="text-3xl font-black mt-2 tracking-tight leading-tight">
+          地區辦事處<span class="text-amber-400">摸魚王</span>
         </h1>
-        <p class="text-sm sm:text-base font-black text-amber-600 mt-0.5">⚡ 甩鍋大作戰 • 探索 × 支線 × 多結局 ⚡</p>
+        <p class="text-xs font-bold text-rose-300 mt-1">💋 地下情修羅場 × 💸 追數 × 👔 躲視線潛行</p>
 
-        <!-- 封面特色小預覽 -->
-        <div class="mt-2.5 mx-auto max-w-md rounded-2xl border-2 border-indigo-100 bg-white/90 p-2.5 shadow-sm">
-          <div class="grid grid-cols-4 gap-1.5 text-center">
-            <div class="bg-sky-50 rounded-xl p-1.5">
-              <div class="text-xl anim-float">🗺️</div>
-              <div class="text-[10px] font-black text-sky-800 mt-0.5">5區潛行</div>
-            </div>
-            <div class="bg-rose-50 rounded-xl p-1.5">
-              <div class="text-xl anim-float" style="animation-delay:0.25s">📞</div>
-              <div class="text-[10px] font-black text-rose-800 mt-0.5">外債追數</div>
-            </div>
-            <div class="bg-purple-50 rounded-xl p-1.5">
-              <div class="text-xl anim-float" style="animation-delay:0.5s">💔</div>
-              <div class="text-[10px] font-black text-purple-800 mt-0.5">婚外黑料</div>
-            </div>
-            <div class="bg-emerald-50 rounded-xl p-1.5">
-              <div class="text-xl anim-float" style="animation-delay:0.75s">📈</div>
-              <div class="text-[10px] font-black text-emerald-800 mt-0.5">偷炒港股</div>
-            </div>
+        <!-- 4格零廢話圖解 -->
+        <div class="grid grid-cols-4 gap-1.5 mt-4 bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
+          <div><div class="text-2xl">🕹️</div><div class="text-[10px] font-black text-sky-300 mt-0.5">自由走位</div></div>
+          <div><div class="text-2xl">🪴</div><div class="text-[10px] font-black text-emerald-300 mt-0.5">盆栽擋視</div></div>
+          <div><div class="text-2xl">💋</div><div class="text-[10px] font-black text-pink-300 mt-0.5">偷會避正宮</div></div>
+          <div><div class="text-2xl">🖨️</div><div class="text-[10px] font-black text-amber-300 mt-0.5">聲東擊西</div></div>
+        </div>
+      </div>
+
+      <!-- 難度與圖鑑 -->
+      <div class="space-y-2.5 my-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-black text-slate-300">🎯 揀難度即刻開局</span>
+          <button onclick="openGallery()" class="btn-press px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+            🏆 圖鑑 <span id="start-gallery-cnt">0/8</span>
+          </button>
+        </div>
+
+        <button onclick="startGame('easy')" class="btn-press w-full p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border-2 border-emerald-400/70 flex items-center justify-between text-left">
+          <div>
+            <div class="font-black text-emerald-300 text-base">🐣 輕鬆潛行</div>
+            <div class="text-[11px] text-emerald-100/80">慢速巡邏・自帶 $600・易集結局</div>
           </div>
-          <p class="text-[11px] text-slate-500 font-medium mt-2 leading-snug">
-            每局隨機抽<b>「今日運勢」</b>！去茶水間偷聽八卦、躲入廁所帶薪拉屎、炒股還外債、揪出篤灰王，解鎖 <b>8 種離譜結局</b>！
-          </p>
-        </div>
+          <span class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">GO</span>
+        </button>
+
+        <button onclick="startGame('normal')" class="btn-press w-full p-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border-2 border-amber-400 flex items-center justify-between text-left">
+          <div>
+            <div class="font-black text-amber-300 text-base">😎 經典修羅場（推）</div>
+            <div class="text-[11px] text-amber-100/80">12 種不重複實境事件・正宮突襲</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">GO</span>
+        </button>
+
+        <button onclick="startGame('hard')" class="btn-press w-full p-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border-2 border-rose-500 flex items-center justify-between text-left">
+          <div>
+            <div class="font-black text-rose-300 text-base">💀 地獄時間管理</div>
+            <div class="text-[11px] text-rose-100/80">快步主管＋敏銳正宮・爽度 ×1.8</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-rose-500 text-white font-black text-xs">戰</span>
+        </button>
       </div>
 
-      <!-- 難度選擇 -->
-      <div class="w-full max-w-md my-2.5">
-        <div class="flex items-center justify-between mb-1.5 px-1">
-          <span class="text-xs font-black text-slate-600">🎯 選擇難度即刻開工（09:00 → 18:00）</span>
-          <button onclick="openGallery()" class="text-xs font-black text-amber-700 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-full border border-amber-300 btn-3d">
-            🏆 結局圖鑑 <span id="start-gallery-count">0/8</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 gap-2">
-          <button onclick="startGame('easy')" class="btn-3d w-full text-left p-2.5 sm:p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 shadow-[0_3px_0_#10b981] flex items-center justify-between">
-            <div>
-              <div class="font-black text-emerald-900 text-sm sm:text-base">🐣 簡單：實習摸魚仔</div>
-              <div class="text-[11px] text-emerald-700">主管巡邏較慢 • 支線壓力適中 • 自帶 $500 私房錢</div>
-            </div>
-            <span class="px-3 py-1 bg-emerald-500 text-white font-black rounded-xl text-xs">開工</span>
-          </button>
-
-          <button onclick="startGame('normal')" class="btn-3d w-full text-left p-2.5 sm:p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 shadow-[0_3px_0_#f59e0b] flex items-center justify-between">
-            <div>
-              <div class="font-black text-amber-900 text-sm sm:text-base">😎 普通：資深辦事員（推薦）</div>
-              <div class="text-[11px] text-amber-700">標準主管雷達 • 外債/婚外情/篤灰王全線齊發</div>
-            </div>
-            <span class="px-3 py-1 bg-amber-500 text-white font-black rounded-xl text-xs">開工</span>
-          </button>
-
-          <button onclick="startGame('hard')" class="btn-3d w-full text-left p-2.5 sm:p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-500 shadow-[0_3px_0_#e11d48] flex items-center justify-between">
-            <div>
-              <div class="font-black text-rose-900 text-sm sm:text-base">💀 地獄：北區修羅場</div>
-              <div class="text-[11px] text-rose-700">主管疾走＋假動作 • 高壓催數 • 雙倍爽度分數</div>
-            </div>
-            <span class="px-3 py-1 bg-rose-600 text-white font-black rounded-xl text-xs">挑戰</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 底部說明 -->
-      <div class="w-full max-w-md flex items-center justify-between text-[11px] text-slate-500 font-medium px-1">
-        <span>💡 提示：空白鍵 <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-bold text-slate-700">Space</kbd> 秒切假 Excel</span>
-        <span class="font-bold text-indigo-600">全自動存檔圖鑑</span>
+      <div class="text-center text-[11px] text-slate-400 font-bold">
+        👆 拖搖桿／點擊地面走動 ・ 電腦支援 WASD＋空白鍵
       </div>
     </div>
 
-    <!-- ================= 2. 遊戲主畫面 ================= -->
-    <div id="screen-game" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-slate-100 relative">
+    <!-- ================= 2. 遊戲主畫面（全屏 9:16 沙盒） ================= -->
+    <div id="screen-game" class="hidden relative w-full h-full flex flex-col">
 
-      <!-- 頂部狀態欄 HUD -->
-      <div class="bg-slate-900 text-white px-2.5 py-1.5 shrink-0 border-b border-slate-700">
-        <!-- 第一行：時間、爽度、私房錢、支線、音效 -->
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-sm">🕒</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span id="hud-time" class="font-black text-xs sm:text-sm tabular-nums text-amber-300 leading-none">09:00</span>
-                <span class="text-[9px] text-slate-400">18:00收工</span>
-              </div>
-              <div class="w-20 sm:w-28 h-1.5 bg-slate-700 rounded-full overflow-hidden mt-0.5">
-                <div id="hud-time-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-400 w-0 transition-all duration-300"></div>
-              </div>
+      <!-- 頂部極簡浮動膠囊 HUD -->
+      <div class="absolute top-2 left-2 right-2 z-20 pointer-events-none flex flex-col gap-1">
+        <div class="pointer-events-auto bg-slate-900/88 backdrop-blur-md border border-slate-500/40 rounded-full px-2.5 py-1.5 shadow-xl flex items-center justify-between gap-1.5 text-xs font-black">
+          <div class="flex items-center gap-1 text-sky-200 tabular-nums shrink-0">
+            <span>🕒</span><span id="hud-time">09:00</span>
+          </div>
+          <div class="flex items-center gap-1 text-cyan-300 tabular-nums shrink-0">
+            <span>🐟</span><span id="hud-score">0</span>
+          </div>
+          <div class="flex items-center gap-0.5 text-emerald-300 tabular-nums shrink-0">
+            <span>💰</span><span id="hud-money">$450</span>
+          </div>
+          <div class="flex items-center gap-1 flex-1 max-w-[78px]">
+            <span class="text-xs">🍚</span>
+            <div class="flex-1 h-2.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
+              <div id="hud-hp-bar" class="h-full bg-emerald-400 w-full transition-all"></div>
             </div>
           </div>
-
-          <div class="flex items-center gap-1 sm:gap-1.5">
-            <div class="bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700 flex items-center gap-1" title="摸魚爽度">
-              <span class="text-xs">🐟</span>
-              <span id="hud-score" class="font-black text-xs sm:text-sm tabular-nums text-sky-300">0</span>
-            </div>
-            <div class="bg-slate-800 px-2 py-0.5 rounded-lg border border-emerald-700/60 flex items-center gap-0.5" title="私房錢">
-              <span class="text-xs">💰</span>
-              <span id="hud-money" class="font-black text-xs sm:text-sm tabular-nums text-emerald-300">$400</span>
-            </div>
-            <div id="hud-combo-wrap" class="hidden bg-orange-600/90 px-1.5 py-0.5 rounded-lg border border-amber-300/60 flex items-center gap-0.5">
-              <span class="text-[10px]">🔥</span>
-              <span id="hud-combo" class="font-black text-[10px] tabular-nums text-white">x1.5</span>
-            </div>
-            <button onclick="openQuestDrawer()" id="btn-quests" class="relative bg-indigo-600 hover:bg-indigo-500 px-2 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 border border-indigo-400/50 btn-3d">
-              <span>📜</span><span class="hidden sm:inline">支線</span>
-              <span id="quest-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
-            </button>
-            <button id="btn-sound" onclick="toggleSound()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs border border-slate-700" title="音效開關">🔊</button>
-          </div>
+          <button onclick="toggleSound()" id="btn-sound" class="text-sm leading-none px-1">🔊</button>
         </div>
 
-        <!-- 第二行：飯碗值 + 每日詞條 + 道具快捷列 -->
-        <div class="flex items-center justify-between gap-2 mt-1.5">
-          <div class="flex items-center gap-1.5 flex-1 min-w-0">
-            <span class="text-[11px] font-bold text-slate-300 shrink-0">🍚飯碗</span>
-            <div class="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
-              <div id="hud-hp-bar" class="h-full bg-emerald-500 w-full transition-all duration-300"></div>
+        <!-- 極簡狀態標籤列（天氣／外債／地下情狀態，全圖標短字） -->
+        <div class="flex items-center justify-between px-1 gap-1">
+          <div id="hud-mod-pill" class="px-2 py-0.5 rounded-full bg-slate-900/80 border border-amber-400/40 text-[10px] font-black text-amber-200 truncate">
+            🌧️ 暴雨日
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="hud-debt-pill" onclick="tryPayDebt()" class="pointer-events-auto px-2 py-0.5 rounded-full bg-rose-600/90 border border-rose-300/60 text-[10px] font-black text-white shadow btn-press">
+              💸欠$1200
+            </button>
+            <div id="hud-love-pill" class="px-2 py-0.5 rounded-full bg-pink-600/85 border border-pink-300/60 text-[10px] font-black text-white shadow">
+              💋0/2
             </div>
-            <span id="hud-hp-text" class="text-[11px] font-black tabular-nums text-emerald-400 w-8 text-right shrink-0">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 動態事件短通知條 -->
+      <div id="event-banner" class="hidden absolute top-[72px] left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-slate-950/92 border border-amber-400 text-amber-300 text-xs font-black shadow-2xl whitespace-nowrap anim-pop">
+        ⚡ 事件通知
+      </div>
+
+      <!-- 主 2D 沙盒地圖畫布（佔滿整個 9:16 空間！） -->
+      <canvas id="game-canvas" class="w-full h-full block"></canvas>
+
+      <!-- 底部透明手遊操控層（不擠壓畫面！） -->
+      <div class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-end justify-between">
+        <!-- 左下：虛擬拇指搖桿 -->
+        <div id="joy-base" class="pointer-events-auto w-[104px] h-[104px] rounded-full bg-slate-900/45 border-2 border-white/25 backdrop-blur-sm relative flex items-center justify-center touch-none">
+          <div class="absolute inset-2 rounded-full border border-dashed border-white/15"></div>
+          <div id="joy-knob" class="w-11 h-11 rounded-full bg-white/85 shadow-lg border-2 border-slate-300 pointer-events-none"></div>
+        </div>
+
+        <!-- 右下：快捷小遊戲＋道具＋主互動大圓掣 -->
+        <div class="pointer-events-auto flex flex-col items-end gap-2">
+          <!-- 2粒小快捷掣：閃電炒股 / 掟紙球 -->
+          <div class="flex items-center gap-2 mr-1">
+            <button onclick="openStockMini()" class="btn-press w-11 h-11 rounded-full bg-slate-900/85 border-2 border-emerald-400/80 shadow-lg flex flex-col items-center justify-center" title="閃電炒股">
+              <span class="text-base leading-none">📈</span>
+              <span class="text-[9px] font-black text-emerald-300">炒股</span>
+            </button>
+            <button onclick="throwPaperBall()" class="btn-press w-11 h-11 rounded-full bg-slate-900/85 border-2 border-sky-400/80 shadow-lg flex flex-col items-center justify-center" title="掟紙球入樽/干擾NPC">
+              <span class="text-base leading-none">🎯</span>
+              <span class="text-[9px] font-black text-sky-300">紙球</span>
+            </button>
           </div>
 
-          <div id="hud-mod-pill" class="hidden sm:inline-flex items-center text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full shrink-0">
-            🌀 運勢載入中
-          </div>
+          <!-- 2粒主要大圓掣：道具 / 互動 -->
+          <div class="flex items-end gap-2.5">
+            <button id="btn-gadget" onclick="useGadget()" class="btn-press w-[62px] h-[62px] rounded-full bg-gradient-to-b from-teal-400 to-teal-600 border-[3px] border-white/80 shadow-xl flex flex-col items-center justify-center text-slate-950">
+              <span id="gadget-icon" class="text-xl leading-none">🧥</span>
+              <span id="gadget-label" class="text-[10px] font-black leading-tight mt-0.5">假人</span>
+            </button>
 
-          <!-- 3格道具快捷使用 -->
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="useItem('shield')" id="item-btn-shield" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-300 hover:bg-slate-700 btn-3d" title="防窺貼：+2秒切屏緩衝">
-              🕶️<span id="item-cnt-shield">0</span>
-            </button>
-            <button onclick="useItem('tea')" id="item-btn-tea" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-300 hover:bg-slate-700 btn-3d" title="凍檸茶：同事幫把風，主管18秒不來">
-              🧋<span id="item-cnt-tea">0</span>
-            </button>
-            <button onclick="useItem('pass')" id="item-btn-pass" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-300 hover:bg-slate-700 btn-3d" title="假外勤表：免死金牌（抓包自動擋一次）">
-              📄<span id="item-cnt-pass">0</span>
+            <button id="btn-action"
+              onpointerdown="onActionDown(event)"
+              onpointerup="onActionUp()"
+              onpointerleave="onActionUp()"
+              onpointercancel="onActionUp()"
+              class="btn-press w-[78px] h-[78px] rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-[3px] border-white shadow-2xl flex flex-col items-center justify-center text-slate-950 touch-none">
+              <span id="action-icon" class="text-2xl leading-none">⚡</span>
+              <span id="action-label" class="text-[11px] font-black leading-tight mt-0.5">互動</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 動態辦公室 60fps 舞台 + 狀態浮標 -->
-      <div class="relative shrink-0 bg-slate-200 border-b border-slate-300">
-        <canvas id="office-stage" class="w-full h-[106px] sm:h-[120px] block"></canvas>
-
-        <!-- 左上角：主管雷達與當前動態 -->
-        <div id="stage-status-pill" class="absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-white/95 text-slate-700 border border-slate-300 flex items-center gap-1">
-          <span>🟢</span> <span id="stage-status-text">主管喺房嘆咖啡（安全）</span>
+      <!-- 底部極簡快閃炒股小面板（不擋地圖！） -->
+      <div id="mini-stock" class="hidden absolute bottom-[126px] left-3 right-3 z-30 bg-slate-950/92 backdrop-blur-md border-2 border-emerald-400/70 rounded-2xl p-2.5 shadow-2xl anim-pop">
+        <div class="flex items-center justify-between text-xs font-black mb-1">
+          <span id="st-name" class="text-amber-300">📈 魚蛋科 9960</span>
+          <span id="st-price" class="text-emerald-400 tabular-nums">$100</span>
+          <span id="st-hold" class="text-slate-300">持0股</span>
+          <button onclick="closeStockMini()" class="w-6 h-6 rounded-full bg-white/10 text-xs">✕</button>
         </div>
-
-        <!-- 右上角：主管接近危機條 / 安全 Buff 條 -->
-        <div id="stage-danger-wrap" class="hidden absolute top-1.5 right-2 bg-rose-600 text-white px-2 py-0.5 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
-          <span class="text-[10px] font-black">快切屏 / 閃人!</span>
-          <div class="w-12 sm:w-16 h-1.5 bg-rose-950 rounded-full overflow-hidden">
-            <div id="stage-danger-bar" class="h-full bg-amber-300 w-full"></div>
-          </div>
-        </div>
-        <div id="stage-buff-pill" class="hidden absolute top-1.5 right-2 bg-emerald-600/95 text-white px-2 py-0.5 rounded-full text-[10px] font-black shadow">
-          🧋 同事把風中
+        <canvas id="stock-canvas" class="w-full h-16 block rounded-lg bg-slate-900 border border-slate-700"></canvas>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <button onclick="buyStock()" class="btn-press py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">🟢 買入</button>
+          <button onclick="sellStock()" class="btn-press py-2 rounded-xl bg-rose-500 text-white font-black text-xs">🔴 套現</button>
         </div>
       </div>
 
-      <!-- 🗺️ 5大辦事處探索地圖切換列 -->
-      <div class="bg-slate-800 px-1.5 py-1 flex items-center gap-1 shrink-0 border-b border-slate-700 overflow-x-auto no-scrollbar">
-        <button onclick="moveRoom('desk')" id="room-btn-desk" class="room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-indigo-600 text-white border border-indigo-400 btn-3d">
-          <span>💻</span><span>辦公桌</span>
-          <span id="boss-dot-desk" class="hidden absolute -top-1 -right-0.5 text-[10px] bg-rose-600 text-white rounded-full px-1 animate-pulse">👔</span>
-        </button>
-        <button onclick="moveRoom('pantry')" id="room-btn-pantry" class="room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-slate-700 text-slate-200 border border-slate-600 btn-3d">
-          <span>☕</span><span>茶水間</span>
-          <span id="boss-dot-pantry" class="hidden absolute -top-1 -right-0.5 text-[10px] bg-rose-600 text-white rounded-full px-1 animate-pulse">👔</span>
-        </button>
-        <button onclick="moveRoom('restroom')" id="room-btn-restroom" class="room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-slate-700 text-slate-200 border border-slate-600 btn-3d">
-          <span>🚽</span><span>洗手間</span>
-          <span id="boss-dot-restroom" class="hidden"></span>
-        </button>
-        <button onclick="moveRoom('copier')" id="room-btn-copier" class="room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-slate-700 text-slate-200 border border-slate-600 btn-3d">
-          <span>🖨️</span><span>影印角</span>
-          <span id="boss-dot-copier" class="hidden absolute -top-1 -right-0.5 text-[10px] bg-rose-600 text-white rounded-full px-1 animate-pulse">👔</span>
-        </button>
-        <button onclick="moveRoom('rooftop')" id="room-btn-rooftop" class="room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-slate-700 text-slate-200 border border-slate-600 btn-3d">
-          <span>🌇</span><span>天台</span>
-          <span id="boss-dot-rooftop" class="hidden absolute -top-1 -right-0.5 text-[10px] bg-rose-600 text-white rounded-full px-1 animate-pulse">👔</span>
-        </button>
-      </div>
-
-      <!-- 主螢幕互動區（摸魚小遊戲 / 房間探索 / 假 Excel） -->
-      <div id="monitor-area" class="flex-1 min-h-0 p-2 relative overflow-hidden flex flex-col">
-
-        <!-- A. 摸魚模式主視窗（辦公桌 / 支援手機的摸魚） -->
-        <div id="view-slack" class="flex-1 min-h-0 flex flex-col bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden relative">
-          <!-- 視窗頂部列 -->
-          <div class="bg-slate-800 text-white px-3 py-1 flex items-center justify-between text-[11px] shrink-0">
-            <div class="flex items-center gap-1.5 truncate">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="monitor-title" class="font-bold ml-1 truncate">📖 偷睇霸道總裁小說</span>
-            </div>
-            <span id="monitor-rate" class="text-sky-300 font-black shrink-0 ml-2">+5/秒</span>
-          </div>
-
-          <!-- 8大摸魚互動子面板 -->
-          <div class="flex-1 min-h-0 relative overflow-hidden">
-
-            <!-- 1. 看書 -->
-            <div id="act-book" class="act-panel h-full p-2.5 flex flex-col justify-between bg-gradient-to-br from-amber-50 to-orange-50 relative overflow-hidden">
-              <div id="book-card" class="flex-1 bg-white rounded-xl border-2 border-amber-200 shadow-inner p-3 flex flex-col justify-between relative overflow-hidden">
-                <div class="flex items-center justify-between border-b border-amber-100 pb-1">
-                  <span id="book-chapter" class="text-[11px] font-black text-amber-800">第 142 章：總裁的地區辦事處奇遇</span>
-                  <span id="book-page-num" class="text-[10px] font-bold text-amber-500">P.1</span>
-                </div>
-                <p id="book-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium my-auto py-1">
-                  「女人，你竟然敢在地區辦事處一邊幫阿婆影印身份證，一邊偷看我的小說？」冷峻男子推了推金絲眼鏡，嘴角勾起一抹三分涼薄的微笑...
-                </p>
-                <div class="text-[10px] text-amber-600/80 font-bold text-right">💡 點擊彈出的 💖 彩蛋暴擊加分！</div>
-                <button id="book-bonus-heart" onclick="catchBookHeart(event)" class="hidden absolute w-11 h-11 rounded-full bg-rose-500 text-white text-xl shadow-lg border-2 border-white flex items-center justify-center animate-bounce cursor-pointer z-10">💖</button>
-              </div>
-              <button onclick="flipBookPage(event)" class="btn-3d mt-2 w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#b45309]">
-                📖 狂翻下一頁 (+10 爽度)
-              </button>
-            </div>
-
-            <!-- 2. YouTube -->
-            <div id="act-youtube" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-slate-900 text-white">
-              <div id="yt-stage" onclick="likeYouTube(event)" class="flex-1 rounded-xl bg-gradient-to-br from-indigo-900 via-purple-900 to-rose-900 relative overflow-hidden flex flex-col items-center justify-center cursor-pointer border border-white/15">
-                <div id="yt-danmaku-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
-                <div id="yt-emoji" class="text-4xl sm:text-5xl anim-float drop-shadow-lg">🍜</div>
-                <div id="yt-title" class="mt-1 px-3 py-0.5 bg-black/55 rounded-full text-xs sm:text-sm font-black text-center max-w-[92%] truncate">東京狂食 20 間拉麵 Vlog 🍜</div>
-                <div class="text-[10px] text-amber-300 font-bold mt-1">👆 狂點畫面送愛心讚好 (+6)</div>
-                <button id="yt-skip-ad" onclick="skipYouTubeAd(event)" class="hidden absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-black text-xs shadow-lg border-2 border-white animate-pulse z-20">
-                  ⏭ 跳過廣告 (+18!)
-                </button>
-              </div>
-              <div class="mt-2 flex items-center gap-2">
-                <button onclick="likeYouTube(event)" class="btn-3d flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-[0_3px_0_#9f1239]">❤️ 狂讚 (+6)</button>
-                <button onclick="nextYouTube(event)" class="btn-3d flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-xs shadow-[0_3px_0_#334155]">⏭ 轉下條片 (+8)</button>
-              </div>
-            </div>
-
-            <!-- 3. WhatsApp -->
-            <div id="act-whatsapp" class="act-panel hidden h-full flex flex-col bg-[#efeae2]">
-              <div class="bg-[#075e54] text-white px-3 py-1 flex items-center justify-between text-xs shrink-0">
-                <span class="font-bold">💬 辦事處秘密吹水群 (14)</span>
-                <span class="text-[10px] text-emerald-200">● 瘋狂食花生中</span>
-              </div>
-              <div id="wa-messages" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"></div>
-              <div class="p-1.5 bg-[#f0f2f5] border-t border-slate-300 grid grid-cols-4 gap-1 shrink-0">
-                <button onclick="replyWhatsApp('😂 笑死', event)" class="btn-3d py-1.5 bg-white hover:bg-emerald-50 rounded-lg font-bold text-[11px] border border-slate-300 shadow-sm">😂 笑死</button>
-                <button onclick="replyWhatsApp('🤯 真係假架', event)" class="btn-3d py-1.5 bg-white hover:bg-emerald-50 rounded-lg font-bold text-[11px] border border-slate-300 shadow-sm">🤯 堅定流</button>
-                <button onclick="replyWhatsApp('🍿 食花生', event)" class="btn-3d py-1.5 bg-white hover:bg-emerald-50 rounded-lg font-bold text-[11px] border border-slate-300 shadow-sm">🍿 食花生</button>
-                <button onclick="replyWhatsApp('☕ 落樓飲野', event)" class="btn-3d py-1.5 bg-emerald-600 text-white rounded-lg font-bold text-[11px] shadow-sm">☕ 約摸魚</button>
-              </div>
-            </div>
-
-            <!-- 4. 做指甲 -->
-            <div id="act-nails" class="act-panel hidden h-full p-2.5 flex flex-col items-center justify-between bg-gradient-to-b from-pink-50 to-rose-100 relative">
-              <div class="text-[11px] font-black text-rose-700 bg-white/85 px-3 py-0.5 rounded-full shadow-sm">
-                💅 點擊或滑動掃過 5 隻手指塗甲油（塗滿 +35 暴擊！）
-              </div>
-              <div id="nails-stage" class="relative flex-1 w-full flex items-center justify-center">
-                <svg viewBox="0 0 320 180" class="w-full max-w-[275px] h-full max-h-[155px] touch-none" id="nails-svg">
-                  <path d="M85,175 L85,115 C85,100 100,95 110,95 L215,95 C235,95 245,110 245,130 L240,175 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                  <g class="nail-hit cursor-pointer" data-idx="0" onclick="paintNail(0, event)">
-                    <rect x="64" y="102" width="32" height="52" rx="15" transform="rotate(-24 80 128)" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                    <ellipse id="nail-0" cx="73" cy="108" rx="9" ry="12" transform="rotate(-24 73 108)" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                  </g>
-                  <g class="nail-hit cursor-pointer" data-idx="1" onclick="paintNail(1, event)">
-                    <rect x="102" y="34" width="28" height="72" rx="14" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                    <ellipse id="nail-1" cx="116" cy="48" rx="9.5" ry="13" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                  </g>
-                  <g class="nail-hit cursor-pointer" data-idx="2" onclick="paintNail(2, event)">
-                    <rect x="140" y="20" width="29" height="84" rx="14.5" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                    <ellipse id="nail-2" cx="154.5" cy="35" rx="10" ry="13.5" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                  </g>
-                  <g class="nail-hit cursor-pointer" data-idx="3" onclick="paintNail(3, event)">
-                    <rect x="178" y="30" width="28" height="74" rx="14" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                    <ellipse id="nail-3" cx="192" cy="45" rx="9.5" ry="13" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                  </g>
-                  <g class="nail-hit cursor-pointer" data-idx="4" onclick="paintNail(4, event)">
-                    <rect x="215" y="52" width="25" height="60" rx="12.5" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
-                    <ellipse id="nail-4" cx="227.5" cy="65" rx="8.5" ry="11.5" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
-                  </g>
-                </svg>
-                <div id="nail-brush" class="pointer-events-none absolute text-2xl transition-all duration-150" style="left: 50%; top: 18%;">🖌️</div>
-              </div>
-              <div class="w-full flex items-center justify-between text-xs font-black text-rose-700">
-                <span id="nails-color-label">色號：🌸 櫻花粉紅</span>
-                <span id="nails-count">進度：0 / 5</span>
-              </div>
-            </div>
-
-            <!-- 5. 畫眉毛 -->
-            <div id="act-brows" class="act-panel hidden h-full p-2.5 flex flex-col items-center justify-between bg-gradient-to-b from-fuchsia-50 to-purple-100">
-              <div class="text-[11px] font-black text-purple-800 bg-white/85 px-3 py-0.5 rounded-full shadow-sm">
-                ✏️ 點擊左眉／右眉精雕細琢（兩邊畫滿 +35 暴擊！）
-              </div>
-              <div class="relative w-56 h-32 sm:w-64 sm:h-36 rounded-[45%] bg-white border-4 border-purple-300 shadow-lg flex flex-col items-center justify-center overflow-hidden">
-                <svg viewBox="0 0 240 130" class="w-full h-full">
-                  <g onclick="strokeBrow('left', event)" class="cursor-pointer">
-                    <rect x="20" y="15" width="90" height="45" fill="transparent"/>
-                    <path d="M35,44 Q68,26 102,40" fill="none" stroke="#e9d5ff" stroke-width="9" stroke-linecap="round"/>
-                    <path id="brow-left-stroke" d="M35,44 Q68,26 102,40" fill="none" stroke="#3b0764" stroke-width="2" stroke-linecap="round"/>
-                  </g>
-                  <g onclick="strokeBrow('right', event)" class="cursor-pointer">
-                    <rect x="130" y="15" width="90" height="45" fill="transparent"/>
-                    <path d="M138,40 Q172,26 205,44" fill="none" stroke="#e9d5ff" stroke-width="9" stroke-linecap="round"/>
-                    <path id="brow-right-stroke" d="M138,40 Q172,26 205,44" fill="none" stroke="#3b0764" stroke-width="2" stroke-linecap="round"/>
-                  </g>
-                  <circle id="eye-left" cx="72" cy="70" r="8" fill="#1e293b"/>
-                  <circle cx="75" cy="67" r="2.5" fill="#fff"/>
-                  <circle id="eye-right" cx="168" cy="70" r="8" fill="#1e293b"/>
-                  <circle cx="171" cy="67" r="2.5" fill="#fff"/>
-                  <ellipse cx="48" cy="86" rx="13" ry="7" fill="#fbcfe8" opacity="0.8"/>
-                  <ellipse cx="192" cy="86" rx="13" ry="7" fill="#fbcfe8" opacity="0.8"/>
-                  <path id="brow-smile" d="M104,92 Q120,104 136,92" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
-                </svg>
-                <div id="brow-status" class="absolute bottom-1 text-[10px] font-black text-purple-700">左眉 0% ｜ 右眉 0%</div>
-              </div>
-              <div class="w-full flex items-center gap-2">
-                <button onclick="strokeBrow('left', event)" class="btn-3d flex-1 py-1.5 rounded-xl bg-purple-600 text-white font-black text-xs shadow-[0_3px_0_#581c87]">✏️ 畫左眉</button>
-                <button onclick="strokeBrow('right', event)" class="btn-3d flex-1 py-1.5 rounded-xl bg-fuchsia-600 text-white font-black text-xs shadow-[0_3px_0_#86198f]">✏️ 畫右眉</button>
-              </div>
-            </div>
-
-            <!-- 6. NEW: 偷炒港股 (Live K-Line Chart!) -->
-            <div id="act-stocks" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-slate-950 text-white">
-              <div class="flex items-center justify-between text-xs">
-                <div>
-                  <span id="stock-name" class="font-black text-amber-300">📈 北區魚蛋科技 (9960.HK)</span>
-                  <span id="stock-price" class="ml-1.5 font-black text-emerald-400 tabular-nums">$100.0</span>
-                </div>
-                <span id="stock-holding" class="text-[11px] font-bold text-slate-300">持倉：0 股</span>
-              </div>
-              <div class="flex-1 my-1.5 rounded-xl bg-slate-900 border border-slate-700 relative overflow-hidden">
-                <canvas id="stock-canvas" class="w-full h-full block"></canvas>
-                <div id="stock-alert" class="hidden absolute top-1.5 left-2 px-2 py-0.5 rounded bg-rose-600/90 text-[10px] font-black">😱 暴跌！忍住唔好大叫！</div>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="buyStock(event)" class="btn-3d py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-[0_3px_0_#065f46]">🟢 買入1股</button>
-                <button onclick="sellStock(event)" class="btn-3d py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-[0_3px_0_#9f1239]">🔴 全部套現</button>
-                <button onclick="switchStock(event)" class="btn-3d py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-200 font-black text-xs shadow-[0_3px_0_#334155]">🔄 換股炒</button>
-              </div>
-            </div>
-
-            <!-- 7. NEW: 限時搶演唱會飛 / 秒殺 -->
-            <div id="act-ticket" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-gradient-to-br from-rose-50 via-white to-amber-50">
-              <div class="flex items-center justify-between">
-                <span id="ticket-title" class="text-xs sm:text-sm font-black text-rose-700">🎤 紅館世紀演唱會・山頂位秒殺</span>
-                <span id="ticket-stock" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">剩餘 3 張</span>
-              </div>
-              <div class="flex-1 my-1.5 rounded-2xl bg-white border-2 border-rose-200 p-3 flex flex-col items-center justify-center relative overflow-hidden">
-                <div id="ticket-phase-text" class="text-base sm:text-lg font-black text-slate-800 mb-2 text-center">準備好手速，狂點搶飛賺黃牛外快！</div>
-                <div class="w-full max-w-xs h-4 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
-                  <div id="ticket-bar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 w-0 transition-all duration-75"></div>
-                </div>
-                <div id="ticket-hint" class="text-[11px] font-bold text-slate-500 mt-1.5">成功搶到：+45 爽度 & +$280 私房錢！</div>
-              </div>
-              <button id="ticket-btn" onclick="tapTicketRush(event)" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-[0_3px_0_#be123c]">
-                ⚡ 開始排隊／狂點搶飛！
-              </button>
-            </div>
-
-            <!-- 8. NEW: 睜眼打瞌睡 (Hold-to-Balance) -->
-            <div id="act-sleep" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-950 text-white">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-black text-indigo-200">😴 睜眼打瞌睡（回飯碗體力 + 爽度）</span>
-                <span id="sleep-state-badge" class="px-2 py-0.5 rounded-full bg-indigo-800 text-indigo-200 font-bold text-[10px]">清醒中</span>
-              </div>
-              <div class="flex-1 flex flex-col items-center justify-center my-1">
-                <div id="sleep-face" class="text-5xl mb-2 transition-transform">😐</div>
-                <div class="w-full max-w-xs relative h-7 rounded-full bg-slate-800 border-2 border-slate-600 overflow-hidden">
-                  <!-- 黃金點頭思考區間 (38% ~ 72%) -->
-                  <div class="absolute top-0 bottom-0 left-[38%] right-[28%] bg-emerald-500/40 border-x-2 border-emerald-400"></div>
-                  <!-- 打呼嚕危險區 (>82%) -->
-                  <div class="absolute top-0 bottom-0 left-[82%] right-0 bg-rose-600/50"></div>
-                  <!-- 指標 -->
-                  <div id="sleep-needle" class="absolute top-0 bottom-0 w-3 -ml-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]" style="left: 15%;"></div>
-                </div>
-                <div class="w-full max-w-xs flex justify-between text-[10px] font-bold text-slate-400 mt-1">
-                  <span>太清醒</span>
-                  <span class="text-emerald-300">✨ 若有所思偷睡區</span>
-                  <span class="text-rose-400">💤 呼嚕被抓!</span>
-                </div>
-              </div>
-              <button id="sleep-hold-btn"
-                onpointerdown="setSleepHolding(true, event)"
-                onpointerup="setSleepHolding(false)"
-                onpointerleave="setSleepHolding(false)"
-                onpointercancel="setSleepHolding(false)"
-                class="btn-3d w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#312e81] touch-none">
-                💤 長按「點頭打瞌睡」（放開保持清醒）
-              </button>
-            </div>
-
-          </div>
+      <!-- 極簡甩鍋選擇卡（≤ 10字短選項，不擋視野） -->
+      <div id="modal-blame" class="hidden absolute inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] bg-slate-900 border-2 border-rose-500 rounded-3xl p-4 shadow-2xl anim-pop text-center">
+          <div id="blame-emoji" class="text-4xl">😡</div>
+          <h3 id="blame-title" class="text-lg font-black text-rose-400 mt-1">主管捉正你！</h3>
+          <div id="blame-choices" class="space-y-2 mt-3"></div>
         </div>
-
-        <!-- B. 🗺️ 房間探索視窗（茶水間 / 洗手間 / 影印機 / 天台） -->
-        <div id="view-explore" class="hidden flex-1 min-h-0 flex flex-col bg-white rounded-2xl shadow-md border-2 border-indigo-200 overflow-hidden">
-          <div class="bg-indigo-900 text-white px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
-            <span id="explore-header" class="font-black">☕ 茶水間（情報集中地）</span>
-            <span id="explore-safety" class="text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">探索中</span>
-          </div>
-
-          <!-- 一般房間探索區（茶水間 / 影印角 / 天台） -->
-          <div id="explore-standard" class="flex-1 min-h-0 p-3 flex flex-col justify-between overflow-y-auto bg-gradient-to-b from-slate-50 to-white">
-            <div>
-              <div id="explore-desc" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                茶水間飄滿咖啡香，同事間最新嘅八卦同主管秘聞通常都喺度流傳。
-              </div>
-              <div id="explore-log" class="mt-2 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl p-2 hidden"></div>
-            </div>
-
-            <!-- 茶水間專屬：摸魚神器小賣部 -->
-            <div id="pantry-shop" class="hidden my-2 bg-amber-50/90 border border-amber-200 rounded-xl p-2">
-              <div class="text-[11px] font-black text-amber-900 mb-1.5 flex items-center justify-between">
-                <span>🎒 茶水間暗盤小賣部（用私房錢買神器）</span>
-                <span id="shop-money-hint" class="text-emerald-700">餘額 $400</span>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="buyItem('shield', 350)" class="btn-3d bg-white hover:bg-amber-100 border border-amber-300 rounded-xl p-1.5 text-center">
-                  <div class="text-lg">🕶️</div>
-                  <div class="text-[10px] font-black text-slate-800">防窺貼</div>
-                  <div class="text-[10px] font-black text-emerald-700">$350</div>
-                </button>
-                <button onclick="buyItem('tea', 300)" class="btn-3d bg-white hover:bg-amber-100 border border-amber-300 rounded-xl p-1.5 text-center">
-                  <div class="text-lg">🧋</div>
-                  <div class="text-[10px] font-black text-slate-800">請飲凍檸茶</div>
-                  <div class="text-[10px] font-black text-emerald-700">$300</div>
-                </button>
-                <button onclick="buyItem('pass', 500)" class="btn-3d bg-white hover:bg-amber-100 border border-amber-300 rounded-xl p-1.5 text-center">
-                  <div class="text-lg">📄</div>
-                  <div class="text-[10px] font-black text-slate-800">假外勤表</div>
-                  <div class="text-[10px] font-black text-emerald-700">$500</div>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 mt-2 shrink-0">
-              <button id="btn-do-explore" onclick="performExplore(event)" class="btn-3d py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#3730a3]">
-                🔍 搜查／偷聽八卦
-              </button>
-              <button onclick="moveRoom('desk')" class="btn-3d py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs sm:text-sm shadow-[0_3px_0_#94a3b8]">
-                💻 返回辦公桌摸魚
-              </button>
-            </div>
-          </div>
-
-          <!-- 洗手間專屬：帶薪拉屎互動模式 -->
-          <div id="explore-restroom" class="hidden flex-1 min-h-0 p-3 flex flex-col justify-between bg-gradient-to-b from-cyan-50 to-sky-100">
-            <div class="bg-white/90 rounded-xl p-2.5 border border-cyan-200 shadow-sm">
-              <div class="flex items-center justify-between text-xs font-black text-cyan-900 mb-1">
-                <span>🛡️ 主管完全睇唔到你！（帶薪拉屎安全區）</span>
-                <span id="toilet-meter-text" class="text-rose-600">腳麻／敲門度 0%</span>
-              </div>
-              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
-                <div id="toilet-meter-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-600 w-0 transition-all duration-200"></div>
-              </div>
-              <p class="text-[11px] text-slate-600 mt-1">💡 喺廁所狂刷手機可回 <b>飯碗值 + 爽度</b>，但 100% 腳麻唔出嚟會被救護車抬走！</p>
-            </div>
-
-            <div class="flex-1 flex flex-col items-center justify-center my-1">
-              <button onclick="toiletScrollTap(event)" class="btn-3d w-40 h-24 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-[0_5px_0_#1e3a8a] flex flex-col items-center justify-center border-2 border-white">
-                <span class="text-3xl">📱🚽</span>
-                <span class="text-xs font-black mt-1">帶薪狂刷短片 (+12)</span>
-              </button>
-            </div>
-
-            <button onclick="moveRoom('desk')" class="btn-3d w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#065f46]">
-              🚶 沖水洗手，瀟灑返位
-            </button>
-          </div>
-        </div>
-
-        <!-- C. 假裝做嘢偽裝螢幕（假 Excel） -->
-        <div id="view-work" class="hidden flex-1 min-h-0 flex flex-col bg-white rounded-2xl shadow-inner border-2 border-emerald-600 overflow-hidden">
-          <div class="bg-[#107c41] text-white px-3 py-1 flex items-center justify-between text-xs shrink-0">
-            <span class="font-bold">📊 地區事務個案跟進表_2026_v3.xlsx - Excel</span>
-            <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded font-bold animate-pulse">😇 假裝認真做嘢中</span>
-          </div>
-          <div class="bg-slate-100 border-b border-slate-300 px-2 py-1 text-[10px] text-slate-600 flex gap-3 shrink-0 font-medium">
-            <span>檔案</span><span class="font-bold text-emerald-700 border-b-2 border-emerald-700">常用</span><span>插入</span><span>公式</span><span>資料</span>
-          </div>
-          <div class="flex-1 overflow-auto bg-white">
-            <table class="w-full border-collapse excel-grid text-slate-700">
-              <thead>
-                <tr><th>#</th><th>個案編號</th><th>街坊姓名</th><th>事項分類</th><th>進度</th><th>負責</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>1</td><td>ND-2026-081</td><td>陳太</td><td>長者醫療券查詢</td><td class="text-emerald-700 font-bold">已跟進</td><td>本人</td></tr>
-                <tr><td>2</td><td>ND-2026-082</td><td>李伯</td><td>路燈失靈轉介</td><td class="text-amber-700 font-bold">處理中</td><td>本人</td></tr>
-                <tr class="bg-emerald-50"><td>3</td><td>ND-2026-083</td><td>張小姐</td><td>公屋調遷信件</td><td class="text-sky-700 font-bold">草擬中</td><td>本人</td></tr>
-                <tr><td>4</td><td>ND-2026-084</td><td>黃婆婆</td><td>社區旅行團報名</td><td class="text-emerald-700 font-bold">已確認</td><td>本人</td></tr>
-                <tr><td>5</td><td>ND-2026-085</td><td>何先生</td><td>噪音投訴跟進</td><td class="text-amber-700 font-bold">等回覆</td><td>本人</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="bg-emerald-50 px-3 py-1 text-[11px] text-emerald-800 font-bold text-center border-t border-emerald-200 shrink-0">
-            ✅ 完美偽裝！等主管行開或者點擊下方切回摸魚
-          </div>
-        </div>
-      </div>
-
-      <!-- 底部操控區：8款摸魚活動橫向列 + 一鍵切屏 Boss Key -->
-      <div class="px-2 pb-2 pt-0.5 bg-slate-100 shrink-0 space-y-1.5">
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="selectActivity('book')" id="tab-book" class="act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-amber-400 bg-amber-50 flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">📖</span><span class="text-[10px] font-black mt-0.5 text-slate-700">看書</span>
-          </button>
-          <button onclick="selectActivity('youtube')" id="tab-youtube" class="act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">📺</span><span class="text-[10px] font-black mt-0.5 text-slate-700">YouTube</span>
-          </button>
-          <button onclick="selectActivity('whatsapp')" id="tab-whatsapp" class="act-tab shrink-0 min-w-[62px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center relative btn-3d">
-            <span id="wa-unread-dot" class="hidden absolute -top-1 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
-            <span class="text-base leading-none">💬</span><span class="text-[10px] font-black mt-0.5 text-slate-700">WhatsApp</span>
-          </button>
-          <button onclick="selectActivity('nails')" id="tab-nails" class="act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">💅</span><span class="text-[10px] font-black mt-0.5 text-slate-700">做指甲</span>
-          </button>
-          <button onclick="selectActivity('brows')" id="tab-brows" class="act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">✏️</span><span class="text-[10px] font-black mt-0.5 text-slate-700">畫眉毛</span>
-          </button>
-          <button onclick="selectActivity('stocks')" id="tab-stocks" class="act-tab shrink-0 min-w-[62px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">📈</span><span class="text-[10px] font-black mt-0.5 text-emerald-700">炒港股</span>
-          </button>
-          <button onclick="selectActivity('ticket')" id="tab-ticket" class="act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">🛒</span><span class="text-[10px] font-black mt-0.5 text-rose-700">搶飛</span>
-          </button>
-          <button onclick="selectActivity('sleep')" id="tab-sleep" class="act-tab shrink-0 min-w-[62px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
-            <span class="text-base leading-none">😴</span><span class="text-[10px] font-black mt-0.5 text-indigo-700">打瞌睡</span>
-          </button>
-        </div>
-
-        <button id="btn-boss-key" onclick="toggleBossKey()" class="btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#9f1239] flex items-center justify-center gap-2">
-          <span id="boss-key-icon">⚡</span>
-          <span id="boss-key-label">一鍵切屏（假裝做嘢）</span>
-          <kbd class="hidden sm:inline text-[11px] bg-black/25 px-2 py-0.5 rounded font-bold">Space</kbd>
-        </button>
       </div>
     </div>
 
     <!-- ================= 3. 結算畫面 ================= -->
-    <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-between p-4 sm:p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white overflow-y-auto text-center">
-      <div class="w-full max-w-md my-auto">
-        <div id="end-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-900 mb-2">🏆 隱藏結局解鎖</div>
-        <div id="end-emoji" class="text-5xl sm:text-6xl mb-1 anim-float">👑</div>
-        <h2 id="end-title" class="text-2xl sm:text-3xl font-black text-amber-300 leading-tight">反客為主：空降副主管</h2>
-        <p id="end-desc" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">你成功撐到 18:00 收工，仲成為全區辦事處傳說！</p>
+    <div id="screen-end" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-center overflow-y-auto">
+      <div class="my-auto w-full">
+        <div id="end-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">✨ 新結局解鎖</div>
+        <div id="end-emoji" class="text-6xl mt-3">💘</div>
+        <h2 id="end-title" class="text-2xl font-black text-amber-300 mt-2">時間管理情聖</h2>
+        <p id="end-desc" class="text-xs text-slate-300 mt-2 leading-relaxed px-2"></p>
 
-        <!-- 數據卡 -->
-        <div class="grid grid-cols-3 gap-2 mt-4">
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/15">
-            <div class="text-[10px] text-slate-300 font-bold">摸魚爽度</div>
-            <div id="end-score" class="text-xl font-black text-sky-300 tabular-nums mt-0.5">0</div>
+        <div class="grid grid-cols-3 gap-2 mt-5">
+          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+            <div class="text-[10px] text-slate-400 font-bold">摸魚爽度</div>
+            <div id="end-score" class="text-lg font-black text-cyan-300 tabular-nums">0</div>
           </div>
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/15">
-            <div class="text-[10px] text-slate-300 font-bold">私房錢結餘</div>
-            <div id="end-money" class="text-xl font-black text-emerald-300 tabular-nums mt-0.5">$0</div>
+          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+            <div class="text-[10px] text-slate-400 font-bold">私房錢</div>
+            <div id="end-money" class="text-lg font-black text-emerald-300 tabular-nums">$0</div>
           </div>
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/15">
-            <div class="text-[10px] text-slate-300 font-bold">最終飯碗</div>
-            <div id="end-hp" class="text-xl font-black text-amber-300 tabular-nums mt-0.5">100%</div>
+          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
+            <div class="text-[10px] text-slate-400 font-bold">飯碗值</div>
+            <div id="end-hp" class="text-lg font-black text-amber-300 tabular-nums">100%</div>
           </div>
         </div>
 
-        <div id="end-summary-tags" class="flex flex-wrap items-center justify-center gap-1.5 mt-3"></div>
-
-        <div class="grid grid-cols-2 gap-2 mt-4">
-          <button onclick="restartSameDifficulty()" class="btn-3d py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-[0_4px_0_#b45309]">🔄 再開一局</button>
-          <button onclick="openGallery()" class="btn-3d py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow-[0_4px_0_#312e81]">🏆 結局圖鑑</button>
+        <div class="grid grid-cols-2 gap-2.5 mt-5">
+          <button onclick="restartSame()" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">🔄 再玩一局</button>
+          <button onclick="openGallery()" class="btn-press py-3 rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-lg">🏆 結局圖鑑</button>
         </div>
-        <button onclick="backToStart()" class="mt-2.5 text-xs font-bold text-slate-400 hover:text-white underline">返回主選單重選難度</button>
+        <button onclick="backToStart()" class="mt-3 text-xs font-bold text-slate-400 underline">返主頁</button>
       </div>
     </div>
 
-    <!-- ================= 4. 通用事件／甩鍋／支線劇情彈窗 ================= -->
-    <div id="modal-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3">
-      <div id="modal-card" class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-slate-200 overflow-hidden anim-pop-in">
-        <div id="modal-header" class="bg-rose-600 text-white px-4 py-3 flex items-center gap-2.5">
-          <span id="modal-emoji" class="text-2xl">😡</span>
-          <div class="min-w-0">
-            <div id="modal-tag" class="text-[10px] font-black uppercase tracking-wider opacity-85">緊急突發事件</div>
-            <h3 id="modal-title" class="text-base font-black leading-tight">主管捉到你摸魚！</h3>
-          </div>
-        </div>
-        <div class="p-4">
-          <p id="modal-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium mb-3"></p>
-          <!-- 緊張判定進度條 -->
-          <div id="modal-judge-wrap" class="hidden mb-3 bg-slate-100 rounded-xl p-2.5 border border-slate-200">
-            <div id="modal-judge-text" class="text-xs font-black text-indigo-700 mb-1.5 text-center">🤔 主管瞇起雙眼審視你嘅藉口...</div>
-            <div class="w-full h-2.5 bg-slate-300 rounded-full overflow-hidden">
-              <div id="modal-judge-bar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-indigo-600 w-0 transition-all duration-700"></div>
-            </div>
-          </div>
-          <!-- 選項列表 -->
-          <div id="modal-choices" class="space-y-2"></div>
-          <!-- 結果回饋 -->
-          <div id="modal-result" class="hidden">
-            <div id="modal-result-box" class="p-3 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed mb-3"></div>
-            <button onclick="closeModal()" class="btn-3d w-full py-2.5 rounded-xl bg-slate-900 text-white font-black text-sm shadow-[0_3px_0_#334155]">繼續返工！</button>
-          </div>
-        </div>
+    <!-- ================= 4. 8大結局圖鑑 ================= -->
+    <div id="modal-gallery" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-sm p-4 flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+        <h3 class="text-base font-black text-amber-300">🏆 8 大離譜結局圖鑑</h3>
+        <button onclick="closeGallery()" class="w-8 h-8 rounded-full bg-white/15 font-black text-sm">✕</button>
       </div>
-    </div>
-
-    <!-- ================= 5. 全螢幕「來電震動」彈窗（外債催數／神秘地下情） ================= -->
-    <div id="modal-call" class="hidden absolute inset-0 bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 z-50 flex flex-col items-center justify-between p-6 text-white">
-      <div class="text-center mt-4">
-        <div id="call-subtitle" class="text-xs font-black text-rose-300 tracking-widest uppercase animate-pulse">⚠️ 緊急手機來電（震動中）</div>
-        <div id="call-avatar" class="w-24 h-24 mx-auto mt-4 rounded-full bg-rose-600/30 border-4 border-rose-400 flex items-center justify-center text-5xl anim-ring shadow-2xl">📞</div>
-        <h3 id="call-name" class="text-2xl font-black mt-4 text-white">快貸寶・追數阿強</h3>
-        <p id="call-desc" class="text-xs sm:text-sm text-rose-200 mt-2 max-w-xs mx-auto leading-relaxed"></p>
-      </div>
-
-      <div id="call-actions" class="w-full max-w-sm space-y-2.5 mb-4"></div>
-    </div>
-
-    <!-- ================= 6. 支線任務進度抽屜 ================= -->
-    <div id="modal-quests" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3">
-      <div class="w-full max-w-md max-h-[85dvh] bg-white rounded-3xl shadow-2xl border-2 border-indigo-200 overflow-hidden flex flex-col anim-pop-in">
-        <div class="bg-indigo-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
-          <div>
-            <div class="text-[10px] font-bold text-indigo-300">MULTI-STAGE STORY QUESTS</div>
-            <h3 class="text-base font-black">📜 辦事處狗血支線進度</h3>
-          </div>
-          <button onclick="closeQuestDrawer()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black text-sm">✕</button>
-        </div>
-        <div id="quest-list" class="p-3.5 overflow-y-auto space-y-2.5 flex-1 bg-slate-50"></div>
-      </div>
-    </div>
-
-    <!-- ================= 7. 8大結局收集圖鑑 ================= -->
-    <div id="modal-gallery" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-      <div class="w-full max-w-md max-h-[86dvh] bg-slate-900 text-white rounded-3xl shadow-2xl border-2 border-amber-400/40 overflow-hidden flex flex-col anim-pop-in">
-        <div class="bg-gradient-to-r from-amber-500 to-rose-600 px-4 py-3 flex items-center justify-between shrink-0">
-          <div>
-            <div class="text-[10px] font-black text-amber-100">COLLECTION GALLERY</div>
-            <h3 class="text-base font-black text-white">🏆 摸魚王 8 大離譜結局圖鑑</h3>
-          </div>
-          <button onclick="closeGallery()" class="w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 font-black text-sm text-white">✕</button>
-        </div>
-        <div id="gallery-grid" class="p-3.5 overflow-y-auto grid grid-cols-1 gap-2 flex-1"></div>
-      </div>
-    </div>
-
-    <!-- 頂部浮動通知 Toast -->
-    <div id="toast-banner" class="hidden pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-1.5 rounded-full bg-slate-900/95 text-amber-300 text-xs font-black shadow-xl border border-amber-400/50 whitespace-nowrap">
-      通知
+      <div id="gallery-list" class="flex-1 overflow-y-auto space-y-2 py-3"></div>
     </div>
   </div>
 
 <script>
 /* =========================================================
-   音效引擎 (Web Audio API，免外部音檔)
+   Web Audio 音效（輕量免外檔）
    ========================================================= */
-let audioCtx = null;
-let soundEnabled = true;
-
-function ensureAudio() {
-  if (!soundEnabled) return null;
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
+let audioCtx = null, soundOn = true;
+function snd(freq, dur = 0.08, type = 'triangle', vol = 0.11, slide = 0) {
+  if (!soundOn) return;
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
 }
-
-function playTone(freq, dur = 0.09, type = 'sine', vol = 0.12, slide = 0) {
-  const ctx = ensureAudio();
-  if (!ctx) return;
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, ctx.currentTime);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), ctx.currentTime + dur);
-  g.gain.setValueAtTime(vol, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(); o.stop(ctx.currentTime + dur);
-}
-
-function sfxPop() { playTone(560, 0.07, 'triangle', 0.12, 220); }
-function sfxCoin() { playTone(880, 0.07, 'sine', 0.13); setTimeout(() => playTone(1320, 0.11, 'sine', 0.12), 60); }
-function sfxWarn() { playTone(440, 0.12, 'sawtooth', 0.10, -100); setTimeout(() => playTone(520, 0.12, 'sawtooth', 0.10, -100), 140); }
-function sfxCaught() { playTone(210, 0.25, 'sawtooth', 0.16, -90); setTimeout(() => playTone(140, 0.3, 'square', 0.14, -40), 130); }
-function sfxSuccess() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.13, 'triangle', 0.13), i * 75)); }
-function sfxRing() { [720, 920, 720, 920].forEach((f, i) => setTimeout(() => playTone(f, 0.09, 'sine', 0.12), i * 110)); }
-function sfxSwitch() { playTone(380, 0.05, 'square', 0.07, 140); }
-
-function toggleSound() {
-  soundEnabled = !soundEnabled;
-  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
-  if (soundEnabled) sfxPop();
-}
+const sfxPop = () => snd(580, 0.06, 'triangle', 0.1, 200);
+const sfxCoin = () => { snd(880, 0.07, 'sine', 0.12); setTimeout(() => snd(1320, 0.1, 'sine', 0.11), 55); };
+const sfxWarn = () => { snd(420, 0.11, 'sawtooth', 0.09, -110); setTimeout(() => snd(520, 0.11, 'sawtooth', 0.09, -110), 120); };
+const sfxBoom = () => { snd(180, 0.28, 'sawtooth', 0.15, -90); setTimeout(() => snd(120, 0.3, 'square', 0.13, -40), 120); };
+const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => snd(f, 0.12, 'triangle', 0.11), i * 70));
+function toggleSound() { soundOn = !soundOn; document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) sfxPop(); }
 
 /* =========================================================
-   粒子與煙花引擎 (#fx-canvas)
-   ========================================================= */
-const fxCanvas = document.getElementById('fx-canvas');
-const fxCtx = fxCanvas.getContext('2d');
-let particles = [];
-
-function resizeFx() {
-  fxCanvas.width = window.innerWidth;
-  fxCanvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resizeFx);
-resizeFx();
-
-function spawnParticles(x, y, colors, count = 12) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 1.8 + Math.random() * 4.5;
-    particles.push({
-      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
-      size: 3 + Math.random() * 4,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      life: 1, decay: 0.022 + Math.random() * 0.02
-    });
-  }
-}
-
-function launchFireworks() {
-  const palette = ['#fbbf24', '#f43f5e', '#38bdf8', '#34d399', '#c084fc'];
-  for (let k = 0; k < 5; k++) {
-    setTimeout(() => {
-      spawnParticles(
-        window.innerWidth * (0.2 + Math.random() * 0.6),
-        window.innerHeight * (0.18 + Math.random() * 0.4),
-        palette, 32
-      );
-    }, k * 280);
-  }
-}
-
-function showFloatText(text, ev, color = '#0284c7') {
-  const el = document.createElement('div');
-  el.className = 'float-score text-sm sm:text-base';
-  el.style.color = color;
-  let x = window.innerWidth / 2;
-  let y = window.innerHeight * 0.45;
-  if (ev && ev.clientX) { x = ev.clientX; y = ev.clientY - 10; }
-  el.style.left = x + 'px';
-  el.style.top = y + 'px';
-  el.textContent = text;
-  document.body.appendChild(el);
-  spawnParticles(x, y, [color, '#fbbf24', '#f472b6'], 8);
-  setTimeout(() => el.remove(), 900);
-}
-
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast-banner');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-}
-
-/* =========================================================
-   8大結局圖鑑與靜態遊戲資料
+   8大結局圖鑑（已更新為：自己地下情修羅場版本！）
    ========================================================= */
 const ENDINGS = [
-  { id: 'blackmail_boss', emoji: '👑', title: '反客為主：空降副主管', hint: '搜出主管婚外情黑料留底，並成功撐到 18:00 收工', desc: '收工前主管戰戰兢兢走埋嚟拍你膊頭：「聽日升你做副主管，記住刪相啊！」全場同事睇到眼突！' },
-  { id: 'rich_quit', emoji: '💰', title: '財富自由：當場炒老闆魷魚', hint: '清還外債並賺到 $2,500 以上私房錢（炒股／搶飛）', desc: '你一邊炒港股一邊搶紅館飛，外債清零之餘戶口暴漲！你當場掉低辭職信：「呢份工我唔撈啦，聽日飛日本！」' },
-  { id: 'time_master', emoji: '🏆', title: '傳奇時間管理大師', hint: '成功撐到 18:00、摸魚爽度 ≥ 650 且飯碗 ≥ 70%', desc: '你從朝摸到晚仲順手應付晒所有街坊同主管，榮獲北區辦事處「年度最勤力神秘員工」錦旗！' },
-  { id: 'shadow_fixer', emoji: '🕵️', title: '暗影操盤手', hint: '揪出並收服／反殺「篤灰王」，並安穩收工', desc: '原本暗中告密嘅同事而家日日幫你買凍檸茶兼把風，成個辦事處嘅情報網已經盡入你掌握！' },
-  { id: 'chill_survive', emoji: '🕊️', title: '佛系安全收工', hint: '平平安安由 09:00 摸魚到 18:00 收工', desc: '18:00 準時打卡走人！雖然冇大富大貴，但人工袋袋平安，明日再戰北區辦事處！' },
-  { id: 'debt_shame', emoji: '📢', title: '全區社死：追數打爆總機', hint: '多次掛斷／拖延外債追數電話導致固話社死', desc: '追數哥直接打爆辦事處總機開喇叭播全場：「XXX 爭錢唔還！」連門口排隊攞米嘅阿婆都認得你！' },
-  { id: 'toilet_legend', emoji: '🚽', title: '廁所戰神：腳麻送院', hint: '喺洗手間帶薪拉屎直到腳麻度爆錶 100%', desc: '你喺廁所刷手機刷到雙腳徹底失去知覺，最後消防員爆門抬你出嚟，成為辦事處都市傳說！' },
-  { id: 'fired', emoji: '🔥', title: '當場斷正：即時收大信封', hint: '飯碗值歸零被主管炒魷魚', desc: '主管黑面遞出大信封：「你啲藉口仲離譜過八點檔連續劇，即刻執包袱走人！」' }
+  { id: 'love_master', emoji: '💘', title: '時間管理情聖', hint: '完成 2 次茶水間秘密偷會＋順利送走正宮，並撐到 18:00', desc: '偷情冇穿崩、正宮讚你乖、主管仲以為你好忙，全北區最癲時間管理大師！' },
+  { id: 'affair_boom', emoji: '💥', title: '修羅場大爆炸', hint: '被上門探班的正宮撞破偷會／見到曖昧證據', desc: '正宮當場拎住保溫湯壺追足你三條走廊，全辦事處街坊拍晒手食花生！' },
+  { id: 'rich_quit', emoji: '💰', title: '財富自由：炒老闆魷魚', hint: '清還 $1,200 外債並儲夠 $2,200 私房錢', desc: '炒港股翻倍清債又袋大把現金！你瀟灑掟低辭職信，聽日飛東京嘆世界！' },
+  { id: 'stealth_god', emoji: '🏆', title: '潛行摸魚傳說', hint: '撐到 18:00 且爽度 ≥ 650、飯碗 ≥ 75%', desc: '一日之間聲東擊西玩殘主管，收工仲獲頒「本月最勤力之星」錦旗！' },
+  { id: 'shadow_fixer', emoji: '🕵️', title: '暗影操盤手', hint: '成功收買／截停篤灰實習生並撐到 18:00', desc: '原本想篤灰嘅實習生已經變咗你手下頭號線人，日日幫你買凍檸茶！' },
+  { id: 'chill_end', emoji: '🕊️', title: '佛系安全收工', hint: '平平安安由 09:00 撐到 18:00 準時打卡', desc: '雖然驚險百出，但人工袋袋平安！聽日繼續喺辦事處打游擊！' },
+  { id: 'debt_shame', emoji: '📢', title: '追數打爆總機', hint: '接追數電話聲浪驚動全場／多次忽略外債危機', desc: '追數哥直接打去辦事處大聲公播你全名，門口排隊攞米嘅阿婆都認得你！' },
+  { id: 'fired', emoji: '🔥', title: '當場斷正收大信封', hint: '飯碗值歸零（或廁所腳麻暈倒）', desc: '主管黑面遞出大信封：「成日見你匿喺盆栽後面，即刻執包袱走人！」' }
 ];
-
-const DAILY_MODS = [
-  { id: 'typhoon', label: '🌀 掛三號風球', desc: '摸魚爽度 ×1.25，但主管心情煩躁巡查略快', scoreMult: 1.25, bossSpeed: 1.15, noiseMult: 1 },
-  { id: 'no_ac', label: '🧊 冷氣壞咗', desc: '全員昏昏欲睡！摸魚 ×1.15，主管巡查變慢', scoreMult: 1.15, bossSpeed: 0.85, noiseMult: 1 },
-  { id: 'vip', label: '👀 總部高層巡視', desc: '抓包壓力大，但甩鍋成功爽度暴擊 +100！', scoreMult: 1.1, bossSpeed: 1.08, noiseMult: 1.15, blameBonus: 100 },
-  { id: 'redpacket', label: '🧧 區議員派利是', desc: '開局自帶 +$450 私房錢同 1 杯凍檸茶！', scoreMult: 1.0, bossSpeed: 1.0, noiseMult: 1, bonusMoney: 450, bonusTea: 1 },
-  { id: 'reno', label: '📢 樓下裝修勁嘈', desc: '超強掩護！搶飛／炒股唔易惹主管注意', scoreMult: 1.05, bossSpeed: 0.92, noiseMult: 0.5 },
-  { id: 'friday', label: '🌈 星期五放工前夕', desc: '爽度連擊更容易疊高，支線觸發更精彩！', scoreMult: 1.2, bossSpeed: 1.0, noiseMult: 0.9 }
-];
-
-const DIFFS = {
-  easy:   { label: '實習摸魚仔', durationSec: 120, bossInterval: [14, 21], warnTime: 4.2, scoreMult: 1.0, startMoney: 500, hpPenalty: 16 },
-  normal: { label: '資深辦事員', durationSec: 135, bossInterval: [10, 16], warnTime: 3.3, scoreMult: 1.25, startMoney: 400, hpPenalty: 22 },
-  hard:   { label: '北區修羅場', durationSec: 150, bossInterval: [7.5, 13], warnTime: 2.5, scoreMult: 1.8, startMoney: 300, hpPenalty: 28 }
-};
-
-const ACTIVITIES = {
-  book:     { title: '📖 偷睇霸道總裁小說', rate: 5 },
-  youtube:  { title: '📺 偷偷睇 YouTube 美食片', rate: 6 },
-  whatsapp: { title: '💬 辦事處秘密吹水群', rate: 5 },
-  nails:    { title: '💅 辦公桌底下做指甲', rate: 7 },
-  brows:    { title: '✏️ 精緻化妝鏡畫眉毛', rate: 6 },
-  stocks:   { title: '📈 偷睇港股 K 線賺外快', rate: 6 },
-  ticket:   { title: '🛒 限時搶演唱會飛秒殺', rate: 7 },
-  sleep:    { title: '😴 睜眼點頭打瞌睡', rate: 4 }
-};
-
-const ROOM_META = {
-  desk:     { name: '💻 辦公桌', desc: '你嘅主戰場，8 大摸魚玩法隨你切換。' },
-  pantry:   { name: '☕ 茶水間', desc: '茶水間飄滿港式奶茶香，最易偷聽到「主管秘密」同「篤灰王」線索，仲可以搵暗盤同事買摸魚神器！' },
-  restroom: { name: '🚽 洗手間', desc: '帶薪拉屎終極避難所！主管完全入唔到嚟，但待太久會腳麻同惹人敲門。' },
-  copier:   { name: '🖨️ 影印機角', desc: '視線盲點區！影印機長期有未攞走嘅神秘文件同收據，隨時掘到重磅黑料或主管巡查日程。' },
-  rooftop:  { name: '🌇 天台偷懶區', desc: '吹住微風極度減壓！主管極少上嚟，喺度接「追數電話」亦唔會被同事聽到。' }
-};
-
-const BOOK_PAGES = [
-  { ch: '第 142 章：辦事處的冷面總裁', txt: '「女人，你竟然敢幫阿婆影印身份證同時偷看我？」冷峻男子推了推眼鏡，嘴角勾起三分涼薄的笑...' },
-  { ch: '第 143 章：百萬支票與凍檸茶', txt: '他甩出一張黑卡：「給你五分鐘，把北區所有茶餐廳的少甜走冰凍檸茶都包下來！」' },
-  { ch: '第 144 章：茶水間的秘密暗號', txt: '「別動，主管就在門外。」他順手把她拉進影印機死角，耳邊只剩影印機『滋滋』的掃描聲...' },
-  { ch: '第 145 章：十億繼承人竟是實習生', txt: '全辦事處都不知道，那個天天幫大家買外賣的實習生，其實坐擁半個維多利亞港！' }
-];
-
-const YT_VIDEOS = [
-  { emoji: '🍜', title: '東京狂食 20 間拉麵 Vlog 🍜' },
-  { emoji: '🦞', title: '香港 18 區兩餸飯龍蝦實測 🦞' },
-  { emoji: '🐱', title: '超療癒貓咪推翻主管咖啡杯合集 🐱' },
-  { emoji: '✈️', title: '辭職去冰島睇極光要幾多錢？ ✈️' },
-  { emoji: '🎮', title: '打機大神蒙眼速通 Boss 戰 🎮' }
-];
-const YT_DANMAKU = ['笑死我哈哈哈', '睇到流口水🤤', '返工偷睇+1', '小心老細喺後面!', '呢間超好食!', '666666', '好想即刻收工'];
-
-const WA_GOSSIPS = [
-  { who: '茶水間玲姐', msg: '喂！頭先見主管躲喺茶水間陰陰嘴笑覆短訊，好鬼祟喎👀' },
-  { who: 'IT 阿偉', msg: '今朝有人偷拍你摸魚相擺喺主管枱面，你自己小心啲啊！' },
-  { who: '文員阿美', msg: '聽講樓下新開間蛋撻店出爐，三點半組隊落去掃貨？🥧' },
-  { who: '實習生阿明', msg: '阿姐幫手問：有冇人知點解影印機卡住張酒店收據？😳' },
-  { who: '鄰組阿強', msg: '老細今朝食錯藥，行路完全冇腳步聲，大家自求多福🙏' }
-];
-
-const NAIL_COLORS = [
-  { name: '🌸 櫻花粉紅', hex: '#f472b6' },
-  { name: '🍒 復古車厘紅', hex: '#e11d48' },
-  { name: '💜 薰衣草紫', hex: '#a855f7' },
-  { name: '✨ 冰透極光藍', hex: '#38bdf8' }
-];
-
-const STOCKS_DATA = [
-  { name: '📈 北區魚蛋科技 (9960.HK)', base: 100, vol: 12 },
-  { name: '🏢 摸魚地產控股 (0888.HK)', base: 140, vol: 16 },
-  { name: '🪙 霸道迷因幣 (SLACK)', base: 75, vol: 22 }
-];
-
-const BLAME_EXCUSES = [
-  { text: '🖥️「主管！我幫緊街坊查最新政府資助教學片，順便做市場調研！」', baseRate: 0.62, win: '主管半信半疑：「哦…原來咁緊貼民生，算你識做。」', lose: '主管望住你個螢幕：「市場調研需要睇貓片同塗指甲油？」' },
-  { text: '🔥「係隔離組阿強叫我幫佢測試電腦會唔會 Hang 機，唔關我事！」', baseRate: 0.56, win: '主管皺眉：「又係阿強？一陣我去搵佢傾下！」（成功甩鍋！）', lose: '主管冷笑：「阿強今日請咗病假喎，你同邊個阿強溝通緊？」' },
-  { text: '🙏「對唔住！我頭先幫陳婆婆填表填到眼花，休息 10 秒舒緩眼壓啫！」', baseRate: 0.70, win: '主管語氣放緩：「原來咁辛苦，咁你飲啖水繼續做嘢啦。」', lose: '主管指住你手機：「舒緩眼壓要同時開住股票 App 仲落埋盤？」' }
-];
-
-const NEIGHBOR_EVENTS = [
-  {
-    emoji: '👵', title: '陳婆婆上門搵走失嘅貓',
-    body: '陳婆婆急到就喊：「後生仔！我隻橘貓『肥仔』走失咗，可唔可以幫我印 20 張尋貓啟事？」',
-    choices: [
-      { label: '💖 熱心幫手印＋貼出門口（花 2 秒，飯碗 +12、得靚湯）', fn: () => { addHp(12); addScore(25); return { ok: true, msg: '陳婆婆感動到拎壺自家老火湯畀你飲，仲喺主管面前大讚你！飯碗 +12%、爽度 +25！' }; } },
-      { label: '⚡ 推畀實習生阿明幫手（慳時間，+15 爽度）', fn: () => { addScore(15); return { ok: true, msg: '阿明雖然扁嘴但都照做咗，你順利繼續摸魚！爽度 +15。' }; } }
-    ]
-  },
-  {
-    emoji: '📦', title: '順豐快遞大堆頭送上門',
-    body: '成個辦事處都網購咗一大堆淘寶貨，快遞哥哥企喺門口叫收件，主管剛好喺房入面！',
-    choices: [
-      { label: '🤫 偷偷簽收再幫大家收埋（得同事紅包 +$220）', fn: () => { addMoney(220); addScore(20); return { ok: true, msg: '同事們感激涕零，每人夾返啲茶錢多謝你！私房錢 +$220、爽度 +20！' }; } },
-      { label: '📢 假裝係辦事處物資主動匯報（飯碗 +10）', fn: () => { addHp(10); return { ok: true, msg: '主管讚你有條理：「好彩你跟進得咁緊貼！」飯碗 +10%。' }; } }
-    ]
-  }
-];
-
-/* =========================================================
-   核心遊戲狀態
-   ========================================================= */
-const G = {
-  running: false,
-  paused: false,
-  diffKey: 'normal',
-  mod: DAILY_MODS[0],
-  elapsed: 0,
-  duration: 135,
-  score: 0,
-  money: 400,
-  hp: 100,
-  combo: 0,
-  comboTimer: 0,
-  room: 'desk',
-  activity: 'book',
-  isWorking: false,
-
-  // 道具庫存 & Buff
-  items: { shield: 0, tea: 0, pass: 0 },
-  shieldBuff: 0,
-  lookoutBuff: 0,
-
-  // 主管巡邏 AI
-  bossState: 'idle', // idle | roaming | warning | checking | stunned
-  bossRoom: 'office', // office | desk | pantry | copier | rooftop
-  bossTargetRoom: 'desk',
-  bossTimer: 9,
-  bossWarnLeft: 0,
-  bossWarnTotal: 3.3,
-  bossX: -50,
-  bossY: 0,
-  bossStunTimer: 0,
-
-  // 洗手間帶薪拉屎計時
-  toiletMeter: 0,
-  exploreCooldown: 0,
-
-  // 小遊戲內部狀態
-  bookIdx: 0,
-  ytIdx: 0,
-  nailColorsIdx: 0,
-  nailsDone: [false, false, false, false, false],
-  browL: 0, browR: 0,
-  stockIdx: 0,
-  stockHistory: [],
-  stockPrice: 100,
-  stockShares: 0,
-  stockCost: 0,
-  stockTick: 0,
-  ticketProgress: 0,
-  ticketStock: 3,
-  ticketActive: false,
-  sleepVal: 18,
-  sleepHolding: false,
-  sleepSnoreCD: 0,
-
-  // 三大狗血支線狀態
-  quests: {
-    debt:   { stage: 0, amount: 1200, anger: 0, paid: false, nextTrigger: 22 },
-    affair: { stage: 0, clues: 0, hasBlackmail: false, allyBoss: false, chaotic: false },
-    snitch: { stage: 0, clues: 0, suspect: '實習生阿明', resolved: false, lookoutActive: false }
-  },
-
-  // 隨機事件計時
-  eventTimer: 26,
-  waTimer: 8,
-  ytAdTimer: 11,
-  bookHeartTimer: 7,
-  lastFrameTime: 0,
-  rafId: null
-};
-
-/* =========================================================
-   存檔：結局圖鑑 localStorage
-   ========================================================= */
-const STORAGE_KEY = 'office_slacker_v2_endings';
-function getUnlockedEndings() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-}
-function unlockEnding(id) {
-  const list = getUnlockedEndings();
-  if (!list.includes(id)) {
-    list.push(id);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
-    updateStartGalleryBadge();
-    return true;
-  }
+const SAVE_KEY = 'office_slacker_v3_endings';
+function getUnlocked() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch { return []; } }
+function saveEnding(id) {
+  const arr = getUnlocked();
+  if (!arr.includes(id)) { arr.push(id); try { localStorage.setItem(SAVE_KEY, JSON.stringify(arr)); } catch {} updateGalleryBadge(); return true; }
   return false;
 }
-function updateStartGalleryBadge() {
-  const el = document.getElementById('start-gallery-count');
-  if (el) el.textContent = `${getUnlockedEndings().length}/${ENDINGS.length}`;
-}
-
+function updateGalleryBadge() { document.getElementById('start-gallery-cnt').textContent = `${getUnlocked().length}/${ENDINGS.length}`; }
 function openGallery() {
-  const unlocked = getUnlockedEndings();
-  const grid = document.getElementById('gallery-grid');
-  grid.innerHTML = ENDINGS.map(e => {
-    const ok = unlocked.includes(e.id);
-    return `
-      <div class="p-3 rounded-2xl border ${ok ? 'bg-slate-800 border-amber-400/60' : 'bg-slate-800/50 border-slate-700'} flex items-start gap-3">
-        <div class="text-3xl ${ok ? '' : 'grayscale opacity-35'}">${ok ? e.emoji : '🔒'}</div>
-        <div class="min-w-0 flex-1">
-          <div class="font-black text-sm ${ok ? 'text-amber-300' : 'text-slate-400'}">${ok ? e.title : '？？？ 未解鎖結局'}</div>
-          <div class="text-[11px] ${ok ? 'text-slate-300' : 'text-slate-500'} mt-0.5 leading-snug">${ok ? e.desc : '解鎖提示：' + e.hint}</div>
-        </div>
-      </div>`;
+  const u = getUnlocked();
+  document.getElementById('gallery-list').innerHTML = ENDINGS.map(e => {
+    const ok = u.includes(e.id);
+    return `<div class="p-3 rounded-2xl border ${ok ? 'bg-slate-800 border-amber-400/60' : 'bg-slate-900 border-slate-700'} flex items-center gap-3">
+      <div class="text-3xl ${ok ? '' : 'grayscale opacity-30'}">${ok ? e.emoji : '🔒'}</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-black text-sm ${ok ? 'text-amber-300' : 'text-slate-400'}">${ok ? e.title : '？？？'}</div>
+        <div class="text-[11px] ${ok ? 'text-slate-300' : 'text-slate-500'} mt-0.5">${ok ? e.desc : '條件：' + e.hint}</div>
+      </div>
+    </div>`;
   }).join('');
   document.getElementById('modal-gallery').classList.remove('hidden');
 }
 function closeGallery() { document.getElementById('modal-gallery').classList.add('hidden'); }
 
 /* =========================================================
-   開始與重置遊戲
+   3層隨機變數配置（地圖環境 × NPC性格 × 12張不重複事件牌庫）
    ========================================================= */
-function startGame(diffKey) {
-  ensureAudio();
-  sfxSuccess();
-  const cfg = DIFFS[diffKey] || DIFFS.normal;
-  const mod = DAILY_MODS[Math.floor(Math.random() * DAILY_MODS.length)];
+const MAP_MODS = [
+  { id: 'rain',     label: '🌧️ 暴雨漏水日',   dark: false, puddles: 3, extraBoss: false, scoreMult: 1.15, copierCD: 12 },
+  { id: 'blackout', label: '🌑 停電手電筒',   dark: true,  puddles: 0, extraBoss: false, scoreMult: 1.30, copierCD: 12 },
+  { id: 'party',    label: '🎂 茶水間生日會', dark: false, puddles: 1, extraBoss: false, scoreMult: 1.15, copierCD: 12, partyBuff: true },
+  { id: 'audit',    label: '🚨 雙人高壓巡查', dark: false, puddles: 0, extraBoss: true,  scoreMult: 1.45, copierCD: 10 },
+  { id: 'lucky',    label: '🧧 滿地利是日',   dark: false, puddles: 0, extraBoss: false, scoreMult: 1.10, copierCD: 12, redPackets: true },
+  { id: 'jam',      label: '🔥 影印機極易壞', dark: false, puddles: 1, extraBoss: false, scoreMult: 1.20, copierCD: 4 }
+];
+const BOSS_TRAITS = [
+  { id: 'coffee', label: '☕咖啡癮', speed: 1.0, prefer: { x: 82, y: 315 } },
+  { id: 'fast',   label: '👟疾走魔', speed: 1.22, prefer: null },
+  { id: 'sleepy', label: '😴飯氣攻心', speed: 0.85, prefer: { x: 96, y: 120 } }
+];
+const INTERN_TRAITS = [
+  { id: 'snitch', label: '👀篤灰鬼', snitch: true },
+  { id: 'boba',   label: '🧋奶茶控', snitch: true, easyBribe: true },
+  { id: 'clumsy', label: '🤡豬隊友', snitch: false }
+];
+const DIFFS = {
+  easy:   { duration: 115, bossSpd: 68, spouseSpd: 64, scoreMult: 1.0, startMoney: 600, hpHit: 18 },
+  normal: { duration: 130, bossSpd: 84, spouseSpd: 78, scoreMult: 1.25, startMoney: 450, hpHit: 24 },
+  hard:   { duration: 145, bossSpd: 102, spouseSpd: 94, scoreMult: 1.8, startMoney: 350, hpHit: 32 }
+};
 
-  G.running = true;
-  G.paused = false;
-  G._richOffered = false;
-  G.diffKey = diffKey;
-  G.mod = mod;
-  G.elapsed = 0;
-  G.duration = cfg.durationSec;
-  G.score = 0;
-  G.money = cfg.startMoney + (mod.bonusMoney || 0);
-  G.hp = 100;
-  G.combo = 0;
-  G.comboTimer = 0;
-  G.room = 'desk';
-  G.activity = 'book';
-  G.isWorking = false;
+/* =========================================================
+   固定邏輯座標系：360 × 640（完美 9:16，等比縮放零變形！）
+   ========================================================= */
+const VW = 360, VH = 640;
+// 牆壁與隔板（真實碰撞＋阻擋 NPC 扇形視線！）
+const WALLS = [
+  // 外框（底部留大門缺口 x:130..230）
+  { x: 10, y: 66, w: 340, h: 10, kind: 'wall' },
+  { x: 10, y: 66, w: 10, h: 496, kind: 'wall' },
+  { x: 340, y: 66, w: 10, h: 496, kind: 'wall' },
+  { x: 10, y: 552, w: 120, h: 10, kind: 'wall' },
+  { x: 230, y: 552, w: 120, h: 10, kind: 'wall' },
 
-  G.items = { shield: 0, tea: mod.bonusTea || 0, pass: 0 };
-  G.shieldBuff = 0;
-  G.lookoutBuff = 0;
+  // 主管玻璃房 (左上 x:20..176, y:76..188，右側留門)
+  { x: 170, y: 76, w: 8, h: 72, kind: 'wall' },
+  { x: 20, y: 182, w: 118, h: 8, kind: 'glass' },
 
-  G.bossState = 'idle';
-  G.bossRoom = 'office';
-  G.bossTargetRoom = 'desk';
-  G.bossTimer = randRange(cfg.bossInterval[0], cfg.bossInterval[1]);
-  G.bossWarnLeft = 0;
-  G.bossWarnTotal = cfg.warnTime;
-  G.bossX = -50;
-  G.bossStunTimer = 0;
+  // 茶水間牆 (左中 x:20..124, y:248..356)
+  { x: 20, y: 248, w: 104, h: 8, kind: 'wall' },
+  { x: 118, y: 248, w: 8, h: 52, kind: 'wall' },
+  { x: 20, y: 368, w: 72, h: 8, kind: 'wall' },
 
-  G.toiletMeter = 0;
-  G.exploreCooldown = 0;
+  // 洗手間牆 (右中 x:256..340, y:236..364，左側留門)
+  { x: 256, y: 236, w: 84, h: 8, kind: 'wall' },
+  { x: 256, y: 356, w: 84, h: 8, kind: 'wall' },
+  { x: 256, y: 236, w: 8, h: 54, kind: 'wall' },
 
-  G.bookIdx = 0;
-  G.ytIdx = 0;
-  G.nailColorsIdx = 0;
-  G.nailsDone = [false, false, false, false, false];
-  G.browL = 0; G.browR = 0;
-  G.stockIdx = 0;
-  G.stockPrice = STOCKS_DATA[0].base;
-  G.stockHistory = Array.from({ length: 28 }, (_, i) => STOCKS_DATA[0].base + Math.sin(i * 0.4) * 5);
-  G.stockShares = 0;
-  G.stockCost = 0;
-  G.stockTick = 0;
-  G.ticketProgress = 0;
-  G.ticketStock = 3;
-  G.ticketActive = false;
-  G.sleepVal = 18;
-  G.sleepHolding = false;
-  G.sleepSnoreCD = 0;
+  // 工位隔板（中間自己位 + 左右隔板）
+  { x: 128, y: 392, w: 104, h: 8, kind: 'cubicle' },
+  { x: 128, y: 392, w: 8, h: 54, kind: 'cubicle' },
+  { x: 256, y: 396, w: 84, h: 8, kind: 'cubicle' }
+];
 
-  const suspects = ['實習生阿明', 'IT 宅男阿偉', '鄰組阿強'];
-  G.quests = {
-    debt:   { stage: 0, amount: 1200, anger: 0, paid: false, nextTrigger: 18 },
-    affair: { stage: 0, clues: 0, hasBlackmail: false, allyBoss: false, chaotic: false },
-    snitch: { stage: 0, clues: 0, suspect: suspects[Math.floor(Math.random() * suspects.length)], resolved: false, lookoutActive: false }
-  };
+// 大盆栽掩體（角色行入／躲後面可擋住 NPC 視線！）
+const PLANTS = [
+  { x: 152, y: 288, r: 19 },
+  { x: 232, y: 266, r: 17 },
+  { x: 232, y: 314, r: 17 },
+  { x: 198, y: 104, r: 16 }
+];
 
-  G.eventTimer = 24;
-  G.waTimer = 6;
-  G.ytAdTimer = 10;
-  G.bookHeartTimer = 6;
+// 固定互動點
+const SPOTS = {
+  bossDesk: { x: 92,  y: 132, r: 28, icon: '📂', label: '搜機密' },
+  copier:   { x: 294, y: 124, r: 30, icon: '🖨️', label: '整卡紙' },
+  pantry:   { x: 76,  y: 296, r: 30, icon: '🧋', label: '拎凍茶' },
+  restroom: { x: 302, y: 302, r: 30, icon: '🚽', label: '帶薪廁' },
+  myDesk:   { x: 180, y: 446, r: 32, icon: '💻', label: '坐低摸魚' },
+  trash:    { x: 218, y: 462, r: 22, icon: '🗑️', label: '掉垃圾' },
+  entrance: { x: 180, y: 542, r: 30, icon: '🚪', label: '門口' }
+};
 
-  // UI 切換
-  document.getElementById('screen-start').classList.add('hidden');
-  document.getElementById('screen-end').classList.add('hidden');
-  document.getElementById('screen-game').classList.remove('hidden');
-  document.getElementById('modal-overlay').classList.add('hidden');
-  document.getElementById('modal-call').classList.add('hidden');
-  document.getElementById('modal-quests').classList.add('hidden');
-  document.getElementById('modal-gallery').classList.add('hidden');
+/* =========================================================
+   核心遊戲狀態 G
+   ========================================================= */
+const G = {
+  running: false, paused: false, diffKey: 'normal',
+  mod: MAP_MODS[0], bossTrait: BOSS_TRAITS[0], internTrait: INTERN_TRAITS[0],
+  elapsed: 0, duration: 130,
+  score: 0, money: 450, hp: 100,
+  debt: 1200, debtPaid: false, debtFails: 0,
+  affairCount: 0, internFlipped: false,
 
-  document.getElementById('hud-mod-pill').textContent = mod.label;
-  initMiniGameUIs();
-  moveRoom('desk', true);
-  selectActivity('book', true);
-  updateBossKeyUI();
-  updateHUD();
-  showToast(`🎴 今日運勢：${mod.label} — ${mod.desc}`);
+  // 玩家
+  p: { x: 180, y: 472, r: 13, vx: 0, vy: 0, angle: -Math.PI/2, target: null, speedBoost: 0, bubble: '', bubbleT: 0, holdingAction: false },
+  gadget: 'decoy', // decoy(外套假人) | tea(凍檸茶)
+  teaCount: 1,
+  decoy: null, // {x, y, ttl}
+  toiletMeter: 0,
+  copierSmoke: 0,
+  copierCD: 0,
+  bossFileLooted: false,
 
-  cancelAnimationFrame(G.rafId);
-  G.lastFrameTime = performance.now();
-  G.rafId = requestAnimationFrame(gameLoop);
+  // NPCs
+  boss: null,
+  boss2: null, // 雙倍巡查才啟用
+  intern: null,
+  spouse: null, // 正宮突襲！
+  lover: null,  // 秘密對象偷會！
+  granny: null, // 阿婆！
+  cat: null,    // 橘貓！
+  roach: null,  // 巨型曱甴！
+
+  // 地圖動態物件（水氹、紅包、外賣、曖昧證據、飛出的紙球）
+  puddles: [],
+  pickups: [],  // {type:'evidence'|'delivery'|'redpacket', x, y, ttl, icon}
+  balls: [],    // 紙球 {x,y,vx,vy,life}
+  floats: [],   // 畫布內飄字 {x,y,txt,color,life}
+  particles: [],
+
+  // 動態不重複事件牌庫
+  eventDeck: [],
+  eventTimer: 11,
+  blackoutT: 0,
+  fireDrillT: 0,
+  debtCall: null, // {timeLeft, whisperProg, waveR}
+
+  // 炒股小遊戲
+  stockPrice: 100, stockHist: [], stockShares: 0, stockCost: 0, stockTick: 0,
+
+  // 輸入
+  joy: { active: false, dx: 0, dy: 0 },
+  keys: {},
+  nearHint: null,
+  lastT: 0, rafId: null
+};
+
+/* =========================================================
+   開始／重開遊戲（洗牌 3 層變數！）
+   ========================================================= */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
-function restartSameDifficulty() { startGame(G.diffKey); }
-function backToStart() {
-  G.running = false;
+function startGame(diffKey) {
+  sfxWin();
+  const cfg = DIFFS[diffKey] || DIFFS.normal;
+  G.diffKey = diffKey;
+  G.running = true; G.paused = false;
+  G.mod = MAP_MODS[Math.floor(Math.random() * MAP_MODS.length)];
+  G.bossTrait = BOSS_TRAITS[Math.floor(Math.random() * BOSS_TRAITS.length)];
+  G.internTrait = INTERN_TRAITS[Math.floor(Math.random() * INTERN_TRAITS.length)];
+
+  G.elapsed = 0; G.duration = cfg.duration;
+  G.score = 0; G.money = cfg.startMoney; G.hp = 100;
+  G.debt = 1200; G.debtPaid = false; G.debtFails = 0;
+  G.affairCount = 0; G.internFlipped = false;
+
+  G.p = { x: 180, y: 472, r: 12, vx: 0, vy: 0, angle: -Math.PI/2, target: null, speedBoost: 0, bubble: '開工摸魚!', bubbleT: 2.2, holdingAction: false };
+  G.gadget = 'decoy'; G.teaCount = 1; G.decoy = null;
+  G.toiletMeter = 0; G.copierSmoke = 0; G.copierCD = 0; G.bossFileLooted = false;
+  G.blackoutT = 0; G.fireDrillT = 0; G.debtCall = null;
+
+  // 生成主要 NPC
+  G.boss = makeNPC('boss', 96, 130, cfg.bossSpd * G.bossTrait.speed, 112, 0.72, '#ef4444');
+  G.boss2 = G.mod.extraBoss ? makeNPC('boss2', 280, 175, cfg.bossSpd * 0.85, 96, 0.65, '#f97316') : null;
+  G.intern = makeNPC('intern', 250, 485, 62, 86, 0.58, '#facc15');
+  G.spouse = null; G.lover = null; G.granny = null; G.cat = null; G.roach = null;
+
+  // 地圖水氹與紅包
+  G.puddles = [];
+  const puddleSpots = [{ x: 76, y: 340 }, { x: 192, y: 222 }, { x: 205, y: 360 }];
+  for (let i = 0; i < G.mod.puddles; i++) G.puddles.push({ ...puddleSpots[i], r: 22 });
+  G.pickups = [];
+  if (G.mod.redPackets) {
+    G.pickups.push({ type: 'redpacket', x: 195, y: 208, ttl: 40, icon: '🧧' });
+    G.pickups.push({ type: 'redpacket', x: 70, y: 470, ttl: 40, icon: '🧧' });
+  }
+  G.balls = []; G.floats = []; G.particles = [];
+
+  // 13張「無放回」實境事件牌庫（每局順序與內容全不同，絕不重複！）
+  G.eventDeck = shuffle([
+    'lover_meet', 'lover_meet_2', 'spouse_visit', 'love_evidence', 'debt_call',
+    'intern_snitch', 'granny_visit', 'orange_cat', 'giant_roach',
+    'food_delivery', 'mop_puddles', 'mini_blackout', 'fire_drill'
+  ]);
+  // 確保前 3 個事件裡一定包含「偷會」或「追數」讓開局超有戲！
+  G.eventTimer = 8.5;
+
+  G.stockPrice = 100;
+  G.stockHist = Array.from({ length: 24 }, (_, i) => 100 + Math.sin(i * 0.5) * 6);
+  G.stockShares = 0; G.stockCost = 0; G.stockTick = 0;
+
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-end').classList.add('hidden');
+  document.getElementById('modal-blame').classList.add('hidden');
+  document.getElementById('mini-stock').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
+
+  document.getElementById('hud-mod-pill').textContent = `${G.mod.label}・主管:${G.bossTrait.label}`;
+  updateGadgetUI(); updateHUD();
+  showBanner(`🎴 ${G.mod.label}｜內鬼:${G.internTrait.label}`);
+
   cancelAnimationFrame(G.rafId);
+  G.lastT = performance.now();
+  G.rafId = requestAnimationFrame(loop);
+}
+
+function restartSame() { startGame(G.diffKey); }
+function backToStart() {
+  G.running = false; cancelAnimationFrame(G.rafId);
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-end').classList.add('hidden');
   document.getElementById('screen-start').classList.remove('hidden');
-  updateStartGalleryBadge();
+  updateGalleryBadge();
 }
 
-function randRange(a, b) { return a + Math.random() * (b - a); }
+const WAYPOINTS = [
+  { x: 96, y: 132 }, { x: 205, y: 155 }, { x: 286, y: 162 },
+  { x: 200, y: 222 }, { x: 78, y: 312 }, { x: 195, y: 348 },
+  { x: 75, y: 470 }, { x: 180, y: 505 }, { x: 292, y: 495 }
+];
 
-/* =========================================================
-   分數／金錢／飯碗／道具輔助
-   ========================================================= */
-function addScore(pts, ev) {
-  const cfg = DIFFS[G.diffKey];
-  G.combo = Math.min(30, G.combo + 1);
-  G.comboTimer = 4.2;
-  const comboMult = G.combo >= 15 ? 2.0 : (G.combo >= 7 ? 1.5 : 1.0);
-  const gain = Math.round(pts * cfg.scoreMult * G.mod.scoreMult * comboMult);
-  G.score += gain;
-  if (ev) showFloatText(`+${gain} 🐟`, ev, '#0284c7');
-  updateHUD();
+function makeNPC(kind, x, y, speed, viewDist, viewFov, coneColor) {
+  return {
+    kind, x, y, r: 12, speed, viewDist, viewFov, coneColor,
+    angle: Math.PI / 2, target: WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)],
+    waitT: 0.6, stunT: 0, state: 'patrol', bubble: '', bubbleT: 0, alertProg: 0, lifeT: 999
+  };
 }
 
-function addMoney(amt, ev) {
-  G.money = Math.max(0, Math.round(G.money + amt));
-  if (ev) showFloatText((amt >= 0 ? `+$${amt}` : `-$${Math.abs(amt)}`) + ' 💰', ev, amt >= 0 ? '#10b981' : '#e11d48');
-  updateHUD();
-  // 檢查財富自由結局觸發提示！
-  if (G.running && !G.paused && G.quests.debt.paid && G.money >= 2500) {
-    triggerRichQuitOffer();
+let bannerTimer = null;
+function showBanner(msg) {
+  const el = document.getElementById('event-banner');
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+function setBubble(ent, txt, dur = 2.6) { ent.bubble = txt; ent.bubbleT = dur; }
+function addFloat(x, y, txt, color = '#38bdf8') { G.floats.push({ x, y, txt, color, life: 1 }); }
+function burst(x, y, color, n = 10) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 65;
+    G.particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, color, life: 0.7 + Math.random()*0.4, sz: 2.5 + Math.random()*2.5 });
   }
 }
 
+/* =========================================================
+   分數、金錢、飯碗與 HUD
+   ========================================================= */
+function addScore(pts, x = G.p.x, y = G.p.y - 16) {
+  const gain = Math.round(pts * DIFFS[G.diffKey].scoreMult * G.mod.scoreMult);
+  G.score += gain;
+  addFloat(x, y, `+${gain}🐟`, '#38bdf8');
+  updateHUD();
+}
+function addMoney(amt, x = G.p.x, y = G.p.y - 22) {
+  G.money = Math.max(0, Math.round(G.money + amt));
+  addFloat(x, y, (amt >= 0 ? `+$${amt}` : `-$${Math.abs(amt)}`), amt >= 0 ? '#34d399' : '#fb7185');
+  updateHUD();
+  if (G.running && G.debtPaid && G.money >= 2200) finishGame('rich_quit');
+}
 function addHp(delta) {
   G.hp = Math.max(0, Math.min(100, Math.round(G.hp + delta)));
   updateHUD();
-  if (G.hp <= 0 && G.running) {
-    finishGame('fired');
+  if (delta < 0) {
+    const sh = document.getElementById('phone-shell');
+    sh.classList.remove('anim-shake'); void sh.offsetWidth; sh.classList.add('anim-shake');
   }
+  if (G.hp <= 0 && G.running) finishGame('fired');
 }
-
-function buyItem(type, cost) {
-  if (G.money < cost) {
-    sfxWarn();
-    showToast(`💸 私房錢唔夠（需要 $${cost}），去炒港股或搶飛賺錢啦！`);
-    return;
+function tryPayDebt() {
+  if (!G.running || G.paused || G.debtPaid) return;
+  if (G.money < G.debt) {
+    sfxWarn(); showBanner(`💸 尚差 $${G.debt - G.money}，炒股／搶外賣賺錢！`); return;
   }
-  sfxCoin();
-  G.money -= cost;
-  G.items[type]++;
+  G.money -= G.debt; G.debtPaid = true; G.debtCall = null;
+  sfxWin(); burst(G.p.x, G.p.y, '#34d399', 22);
+  addScore(95); addHp(12);
+  showBanner('🎉 外債清零！儲夠 $2,200 觸發財富自由！');
   updateHUD();
-  const names = { shield: '🕶️ 防窺螢幕貼', tea: '🧋 凍檸茶', pass: '📄 假外勤表' };
-  showToast(`✅ 成功入手 ${names[type]}！可喺上方狀態欄一鍵使用`);
+  if (G.money >= 2200) finishGame('rich_quit');
 }
-
-function useItem(type) {
-  if (!G.running || G.paused) return;
-  if (G.items[type] <= 0) {
-    showToast('🎒 道具不足！去「☕ 茶水間」小賣部買返件啦');
-    return;
-  }
-  if (type === 'pass') {
-    showToast('📄 假外勤表係被動免死金牌：被主管抓包時會自動幫你擋煞！');
-    return;
-  }
-  G.items[type]--;
-  sfxSuccess();
-  if (type === 'shield') {
-    G.shieldBuff = 30;
-    showToast('🕶️ 已貼上防窺貼！30 秒內主管巡查預警 +2 秒緩衝！');
-  } else if (type === 'tea') {
-    G.lookoutBuff = 18;
-    if (G.bossState === 'warning') {
-      G.bossState = 'idle';
-      G.bossRoom = 'office';
-      G.bossTimer = 14;
-      updateBossRoomDots();
-    }
-    showToast('🧋 請同事飲凍檸茶！同事幫你把風 18 秒，主管唔敢埋身！');
-  }
-  updateHUD();
-}
-
 function updateHUD() {
-  // 09:00 -> 18:00 (540 分鐘)
   const pct = Math.min(1, G.elapsed / G.duration);
   const mins = Math.floor(pct * 540);
-  const hh = String(9 + Math.floor(mins / 60)).padStart(2, '0');
-  const mm = String(mins % 60).padStart(2, '0');
-  document.getElementById('hud-time').textContent = `${hh}:${mm}`;
-  document.getElementById('hud-time-bar').style.width = `${pct * 100}%`;
-
+  document.getElementById('hud-time').textContent = `${String(9 + Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
   document.getElementById('hud-score').textContent = G.score;
   document.getElementById('hud-money').textContent = `$${G.money}`;
+  const hb = document.getElementById('hud-hp-bar');
+  hb.style.width = `${G.hp}%`;
+  hb.className = `h-full transition-all ${G.hp > 55 ? 'bg-emerald-400' : G.hp > 25 ? 'bg-amber-400' : 'bg-rose-500'}`;
 
-  const shopHint = document.getElementById('shop-money-hint');
-  if (shopHint) shopHint.textContent = `餘額 $${G.money}`;
-
-  const hpBar = document.getElementById('hud-hp-bar');
-  const hpTxt = document.getElementById('hud-hp-text');
-  hpBar.style.width = `${G.hp}%`;
-  hpTxt.textContent = `${G.hp}%`;
-  hpBar.className = `h-full transition-all duration-300 ${G.hp > 55 ? 'bg-emerald-500' : G.hp > 25 ? 'bg-amber-400' : 'bg-rose-500'}`;
-  hpTxt.className = `text-[11px] font-black tabular-nums w-8 text-right shrink-0 ${G.hp > 55 ? 'text-emerald-400' : G.hp > 25 ? 'text-amber-300' : 'text-rose-400'}`;
-
-  const comboWrap = document.getElementById('hud-combo-wrap');
-  if (G.combo >= 7) {
-    comboWrap.classList.remove('hidden');
-    document.getElementById('hud-combo').textContent = G.combo >= 15 ? 'x2.0' : 'x1.5';
+  const dp = document.getElementById('hud-debt-pill');
+  if (G.debtPaid) {
+    dp.textContent = '✅已清債';
+    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-emerald-600/90 border border-emerald-300/60 text-[10px] font-black text-white shadow';
+  } else if (G.money >= G.debt) {
+    dp.textContent = '💰點我還債!';
+    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-amber-400 border border-white text-[10px] font-black text-slate-950 shadow btn-glow btn-press';
   } else {
-    comboWrap.classList.add('hidden');
+    dp.textContent = `💸欠$${G.debt}`;
+    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-rose-600/90 border border-rose-300/60 text-[10px] font-black text-white shadow btn-press';
   }
-
-  // 道具計數
-  ['shield', 'tea', 'pass'].forEach(k => {
-    const cnt = G.items[k];
-    document.getElementById(`item-cnt-${k}`).textContent = cnt;
-    const btn = document.getElementById(`item-btn-${k}`);
-    btn.className = cnt > 0
-      ? 'px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-[10px] font-black text-amber-200 hover:bg-amber-500/40 btn-3d'
-      : 'px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-500 btn-3d';
-  });
-
-  // Buff 提示
-  const buffPill = document.getElementById('stage-buff-pill');
-  if (G.lookoutBuff > 0) {
-    buffPill.classList.remove('hidden');
-    buffPill.textContent = `🧋 把風保護 ${Math.ceil(G.lookoutBuff)}s`;
-  } else if (G.bossStunTimer > 0) {
-    buffPill.classList.remove('hidden');
-    buffPill.textContent = `💥 主管忙住滅火 ${Math.ceil(G.bossStunTimer)}s`;
-  } else if (G.shieldBuff > 0) {
-    buffPill.classList.remove('hidden');
-    buffPill.textContent = `🕶️ 防窺貼生效 ${Math.ceil(G.shieldBuff)}s`;
-  } else {
-    buffPill.classList.add('hidden');
-  }
-
-  // 支線通知紅點
-  const canPayDebt = !G.quests.debt.paid && G.quests.debt.stage >= 1 && G.money >= G.quests.debt.amount;
-  document.getElementById('quest-badge').classList.toggle('hidden', !canPayDebt);
+  document.getElementById('hud-love-pill').textContent = `💋${G.affairCount}/2`;
 }
 
 /* =========================================================
-   🗺️ 5大房間切換 & 探索系統
+   12 種「無重複」實境突發事件觸發器
    ========================================================= */
-function moveRoom(roomId, silent = false) {
-  if (!G.running && !silent) return;
-  if (G.isWorking && roomId !== 'desk') {
-    G.isWorking = false;
-    updateBossKeyUI();
-  }
-  G.room = roomId;
-  if (!silent) sfxSwitch();
+function triggerNextEvent() {
+  if (G.eventDeck.length === 0) return;
+  const ev = G.eventDeck.shift();
+  sfxWarn();
 
-  // 更新按鈕樣式
-  ['desk', 'pantry', 'restroom', 'copier', 'rooftop'].forEach(r => {
-    const btn = document.getElementById(`room-btn-${r}`);
-    if (r === roomId) {
-      btn.className = 'room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-indigo-600 text-white border border-indigo-400 btn-3d shadow';
-    } else {
-      btn.className = 'room-btn relative flex-1 min-w-[66px] py-1 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 bg-slate-700 text-slate-200 border border-slate-600 btn-3d';
-    }
-  });
-
-  const viewSlack = document.getElementById('view-slack');
-  const viewExplore = document.getElementById('view-explore');
-  const viewWork = document.getElementById('view-work');
-
-  if (roomId === 'desk') {
-    viewExplore.classList.add('hidden');
-    viewSlack.classList.toggle('hidden', G.isWorking);
-    viewWork.classList.toggle('hidden', !G.isWorking);
-  } else {
-    viewSlack.classList.add('hidden');
-    viewWork.classList.add('hidden');
-    viewExplore.classList.remove('hidden');
-
-    const meta = ROOM_META[roomId];
-    document.getElementById('explore-header').textContent = meta.name;
-    document.getElementById('explore-desc').textContent = meta.desc;
-    document.getElementById('explore-log').classList.add('hidden');
-
-    const isRestroom = roomId === 'restroom';
-    document.getElementById('explore-standard').classList.toggle('hidden', isRestroom);
-    document.getElementById('explore-restroom').classList.toggle('hidden', !isRestroom);
-    document.getElementById('pantry-shop').classList.toggle('hidden', roomId !== 'pantry');
-
-    const safetyEl = document.getElementById('explore-safety');
-    if (roomId === 'restroom') safetyEl.textContent = '🛡️ 主管免疫區';
-    else if (roomId === 'rooftop') safetyEl.textContent = '🍃 低巡查率・安全接電話';
-    else if (roomId === 'copier') safetyEl.textContent = '📂 容易搵到機密文件';
-    else safetyEl.textContent = '☕ 情報＆道具商店';
+  if (ev === 'lover_meet') {
+    G.lover = { x: 82, y: 318, r: 12, ttl: 26, bubble: '💋茶水間等你!', bubbleT: 6 };
+    showBanner('💋 秘密對象溜入茶水間！趁冇人快去偷會！');
+  } else if (ev === 'lover_meet_2') {
+    G.lover = { x: 288, y: 170, r: 12, ttl: 26, bubble: '💋影印角快啲!', bubbleT: 6 };
+    showBanner('💘 秘密對象喺影印角招手！小心正宮同主管！');
+  } else if (ev === 'spouse_visit') {
+    G.spouse = makeNPC('spouse', 180, 536, DIFFS[G.diffKey].spouseSpd, 108, 0.72, '#ec4899');
+    G.spouse.lifeT = 24;
+    setBubble(G.spouse, '🍲老公我送湯!', 5);
+    showBanner('👠 警報！正宮突襲探班（粉紅視線）！');
+  } else if (ev === 'love_evidence') {
+    const pt = Math.random() < 0.5 ? { x: 274, y: 152 } : { x: 180, y: 416 };
+    G.pickups.push({ type: 'evidence', x: pt.x, y: pt.y, ttl: 28, icon: '💌' });
+    showBanner('💌 酒店收據跌咗出嚟！快執去銷毀！');
+  } else if (ev === 'debt_call') {
+    if (!G.debtPaid) {
+      G.debtCall = { timeLeft: 7.5, whisperProg: 0, waveR: 26 };
+      setBubble(G.p, '📞追數哥打嚟!', 3);
+      showBanner('📞 追數來電！長按右側大掣壓低聲線！');
+    } else { triggerNextEvent(); }
+  } else if (ev === 'intern_snitch') {
+    if (!G.internFlipped && G.intern) {
+      G.intern.state = 'snitching';
+      G.intern.target = { x: G.boss.x, y: G.boss.y };
+      setBubble(G.intern, '📸去篤灰先!', 5);
+      showBanner('🕵️ 實習生拎住相去告密！快掟紙球或倒茶攔截！');
+    } else { triggerNextEvent(); }
+  } else if (ev === 'granny_visit') {
+    G.granny = makeNPC('granny', 180, 535, 36, 0, 0, 'transparent');
+    G.granny.lifeT = 22;
+    setBubble(G.granny, '👵後生幫幫手', 5);
+    showBanner('👵 阿婆上門搵幫手！迎佢加飯碗兼擋主管！');
+  } else if (ev === 'orange_cat') {
+    G.cat = { x: 180, y: 530, vx: 65, vy: -80, ttl: 10 };
+    showBanner('🐱 肥橘貓闖入！全場 NPC 停低逗貓 10 秒！');
+  } else if (ev === 'giant_roach') {
+    G.roach = { x: 75, y: 310, vx: 95, vy: 55, ttl: 9 };
+    showBanner('🪳 巨型曱甴突襲！全體尖叫四散！');
+  } else if (ev === 'food_delivery') {
+    G.pickups.push({ type: 'delivery', x: 180, y: 528, ttl: 20, icon: '📦' });
+    showBanner('📦 門口外賣爆單！快去搶賺 $260！');
+  } else if (ev === 'mop_puddles') {
+    G.puddles.push({ x: 196, y: 230, r: 24 }, { x: 200, y: 356, r: 24 });
+    showBanner('🧹 清潔阿姐拖濕地板！引主管踩水氹滑倒！');
+  } else if (ev === 'mini_blackout') {
+    G.blackoutT = 10;
+    showBanner('⚡ 突然跳掣停電 10 秒！趁黑潛入主管房！');
+  } else if (ev === 'fire_drill') {
+    G.fireDrillT = 9;
+    showBanner('🔔 消防誤鳴！全員衝出門口 9 秒任你摸！');
   }
 }
 
-function performExplore(ev) {
+/* =========================================================
+   物理碰撞與真實視線檢測（牆壁＆盆栽遮擋）
+   ========================================================= */
+function circleRectHit(cx, cy, cr, r) {
+  const nx = Math.max(r.x, Math.min(cx, r.x + r.w));
+  const ny = Math.max(r.y, Math.min(cy, r.y + r.h));
+  const dx = cx - nx, dy = cy - ny;
+  return dx * dx + dy * dy < cr * cr;
+}
+function moveWithCollide(ent, dx, dy) {
+  let nx = Math.max(24, Math.min(VW - 24, ent.x + dx));
+  let hitX = WALLS.some(w => circleRectHit(nx, ent.y, ent.r, w));
+  if (!hitX) ent.x = nx;
+  let ny = Math.max(82, Math.min(542, ent.y + dy));
+  let hitY = WALLS.some(w => circleRectHit(ent.x, ny, ent.r, w));
+  if (!hitY) ent.y = ny;
+}
+function segIntersectsRect(x1, y1, x2, y2, r) {
+  // 採樣射線 10 點判斷（超快零開銷，準確擋牆與盆栽）
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10;
+    const px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
+    if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return true;
+  }
+  return false;
+}
+function isInPlantCover(x, y) {
+  return PLANTS.some(p => Math.hypot(x - p.x, y - p.y) < p.r + 12);
+}
+function isInRestroom(x, y) {
+  return x > 260 && y > 240 && y < 355;
+}
+function canNPCSee(npc, tx, ty) {
+  if (isInRestroom(tx, ty)) return false; // 洗手間鎖門免疫！
+  if (isInPlantCover(tx, ty)) return false; // 躲在盆栽後完全隱身！
+  const dist = Math.hypot(tx - npc.x, ty - npc.y);
+  const effDist = (G.mod.dark || G.blackoutT > 0) ? npc.viewDist * 0.58 : npc.viewDist;
+  if (dist > effDist) return false;
+  const ang = Math.atan2(ty - npc.y, tx - npc.x);
+  let diff = Math.abs(ang - npc.angle);
+  if (diff > Math.PI) diff = Math.PI * 2 - diff;
+  if (diff > npc.viewFov * 0.5) return false;
+  // 檢查牆壁阻擋（玻璃隔板主管睇唔穿牆，只有實體牆擋）
+  for (const w of WALLS) {
+    if (w.kind !== 'glass' && segIntersectsRect(npc.x, npc.y, tx, ty, w)) return false;
+  }
+  return true;
+}
+
+/* =========================================================
+   玩家動作、道具、掟紙球、快閃炒股
+   ========================================================= */
+function updateNearContext() {
+  const p = G.p;
+  let hint = { icon: '📱', label: '滑手機', type: 'phone' };
+
+  if (G.debtCall) {
+    hint = { icon: '🤫', label: '按住壓聲', type: 'whisper', glow: true };
+  } else if (G.lover && Math.hypot(p.x - G.lover.x, p.y - G.lover.y) < 38) {
+    hint = { icon: '💋', label: '偷偷約會', type: 'lover', glow: true };
+  } else if (G.spouse && Math.hypot(p.x - G.spouse.x, p.y - G.spouse.y) < 42) {
+    hint = { icon: '🍲', label: '乖巧迎湯', type: 'spouse_greet', glow: true };
+  } else if (G.granny && Math.hypot(p.x - G.granny.x, p.y - G.granny.y) < 42) {
+    hint = { icon: '👵', label: '幫阿婆', type: 'granny', glow: true };
+  } else if (G.intern && G.intern.state === 'snitching' && Math.hypot(p.x - G.intern.x, p.y - G.intern.y) < 44) {
+    hint = { icon: '🧋', label: '塞茶封口', type: 'bribe_intern', glow: true };
+  } else {
+    // 檢查地上拾取物
+    const pk = G.pickups.find(k => Math.hypot(p.x - k.x, p.y - k.y) < 34);
+    if (pk) {
+      hint = pk.type === 'evidence'
+        ? { icon: '🔥', label: '銷毀收據', type: 'pickup', obj: pk, glow: true }
+        : { icon: pk.icon, label: '即搶!', type: 'pickup', obj: pk, glow: true };
+    } else if (Math.hypot(p.x - SPOTS.copier.x, p.y - SPOTS.copier.y) < 36 && G.copierCD <= 0) {
+      hint = { icon: '🖨️', label: '整壞卡紙', type: 'copier', glow: true };
+    } else if (Math.hypot(p.x - SPOTS.pantry.x, p.y - SPOTS.pantry.y) < 36) {
+      hint = { icon: '🧋', label: '拎凍檸茶', type: 'pantry', glow: true };
+    } else if (!G.bossFileLooted && Math.hypot(p.x - SPOTS.bossDesk.x, p.y - SPOTS.bossDesk.y) < 38) {
+      hint = { icon: '📂', label: '偷外勤單', type: 'bossDesk', glow: true };
+    } else if (isInRestroom(p.x, p.y)) {
+      hint = { icon: '🚽', label: '帶薪狂刷', type: 'toilet', glow: true };
+    } else if (Math.hypot(p.x - SPOTS.myDesk.x, p.y - SPOTS.myDesk.y) < 40) {
+      hint = { icon: '💻', label: '瘋狂摸魚', type: 'desk' };
+    }
+  }
+
+  G.nearHint = hint;
+  document.getElementById('action-icon').textContent = hint.icon;
+  document.getElementById('action-label').textContent = hint.label;
+  document.getElementById('btn-action').classList.toggle('btn-glow', !!hint.glow);
+}
+
+function onActionDown(ev) {
+  if (ev) ev.preventDefault();
   if (!G.running || G.paused) return;
-  if (G.exploreCooldown > 0) {
-    showToast(`⏳ 剛搜查完，等 ${Math.ceil(G.exploreCooldown)} 秒再搵線索！`);
-    return;
-  }
-  sfxPop();
-  G.exploreCooldown = 3.5;
+  G.p.holdingAction = true;
+  const h = G.nearHint;
+  if (!h) return;
 
-  const log = document.getElementById('explore-log');
-  log.classList.remove('hidden');
+  if (h.type === 'whisper') {
+    sfxPop();
+  } else if (h.type === 'lover' && G.lover) {
+    // 檢查正宮有冇睇到！
+    if (G.spouse && canNPCSee(G.spouse, G.p.x, G.p.y)) {
+      finishGame('affair_boom'); return;
+    }
+    sfxWin(); burst(G.lover.x, G.lover.y, '#f472b6', 18);
+    G.affairCount++;
+    G.lover = null;
+    addScore(85); addHp(10);
+    setBubble(G.p, '💘偷會成功!', 2.5);
+    showBanner(`💋 偷會成功 (${G.affairCount}/2)！+85🐟 +10%飯碗！`);
+    updateHUD();
+  } else if (h.type === 'spouse_greet' && G.spouse) {
+    // 若現場仲有秘密對象或證據喺旁邊 -> 爆修羅場！
+    if (G.lover && Math.hypot(G.spouse.x - G.lover.x, G.spouse.y - G.lover.y) < 95) {
+      finishGame('affair_boom'); return;
+    }
+    sfxWin(); burst(G.spouse.x, G.spouse.y, '#fb7185', 14);
+    G.spouse = null;
+    addHp(16); addScore(45);
+    setBubble(G.p, '🥰多謝靚湯!', 2.5);
+    showBanner('🍲 乖巧送走正宮！飯碗 +16%・爽度 +45！');
+  } else if (h.type === 'granny' && G.granny) {
+    sfxWin(); G.granny = null;
+    addHp(14); addMoney(120); addScore(35);
+    setBubble(G.p, '👵阿婆多謝晒', 2);
+    showBanner('👵 幫完阿婆！飯碗 +14%・利是 +$120！');
+  } else if (h.type === 'bribe_intern' && G.intern) {
+    sfxWin();
+    G.internFlipped = true;
+    G.intern.state = 'ally';
+    setBubble(G.intern, '🤝大佬我幫你!', 3.5);
+    addScore(65);
+    showBanner('🧋 成功收買實習生！從此唔再篤灰！');
+  } else if (h.type === 'pickup' && h.obj) {
+    const idx = G.pickups.indexOf(h.obj);
+    if (idx >= 0) G.pickups.splice(idx, 1);
+    sfxCoin(); burst(h.obj.x, h.obj.y, '#fbbf24', 14);
+    if (h.obj.type === 'evidence') { addScore(55); setBubble(G.p, '🔥收據已銷毀', 2); showBanner('🔥 銷毀曖昧收據！正宮睇唔到！+55🐟'); }
+    else if (h.obj.type === 'delivery') { addMoney(260); addHp(8); showBanner('📦 搶到外賣紅包！+$260！'); }
+    else { addMoney(180); showBanner('🧧 執到開工利是！+$180！'); }
+  } else if (h.type === 'copier') {
+    sfxWarn();
+    G.copierSmoke = 10; G.copierCD = G.mod.copierCD;
+    G.boss.state = 'fix_copier'; G.boss.target = { x: SPOTS.copier.x - 10, y: SPOTS.copier.y + 32 };
+    setBubble(G.boss, '🖨️又卡紙?!', 3.5);
+    setBubble(G.p, '😈聲東擊西!', 2);
+    addScore(30);
+    showBanner('🖨️ 影印機冒煙！成功引開主管，快潛入主管房！');
+  } else if (h.type === 'pantry') {
+    sfxCoin(); G.teaCount = Math.min(3, G.teaCount + 1);
+    G.gadget = 'tea'; updateGadgetUI();
+    addScore(15); setBubble(G.p, '🧋拎咗凍檸茶', 1.8);
+  } else if (h.type === 'bossDesk') {
+    sfxWin(); G.bossFileLooted = true;
+    addMoney(320); addScore(75);
+    burst(SPOTS.bossDesk.x, SPOTS.bossDesk.y, '#fbbf24', 18);
+    setBubble(G.p, '📂偷到秘寶!', 2.5);
+    showBanner('📂 成功潛入主管房！+$320・+75🐟！');
+  } else if (h.type === 'toilet') {
+    sfxPop(); addScore(18);
+    if (G.hp < 100 && Math.random() < 0.4) addHp(2);
+    G.toiletMeter = Math.min(100, G.toiletMeter + 8);
+  } else if (h.type === 'desk') {
+    sfxPop(); addScore(14);
+    burst(G.p.x, G.p.y - 10, '#38bdf8', 5);
+  } else {
+    sfxPop(); addScore(9);
+  }
+}
+function onActionUp() { G.p.holdingAction = false; }
 
-  // 優先觸發未完成嘅狗血支線！
-  // 1) 茶水間 / 影印角 -> 婚外情黑料支線
-  if ((G.room === 'pantry' || G.room === 'copier') && G.quests.affair.stage === 0 && Math.random() < 0.65) {
-    triggerAffairStage1();
-    return;
-  }
-  if ((G.room === 'pantry' || G.room === 'copier') && G.quests.affair.stage === 1 && Math.random() < 0.72) {
-    triggerAffairStage2();
-    return;
-  }
-
-  // 2) 篤灰王支線線索
-  if (G.quests.snitch.stage === 0 && G.elapsed > 15 && Math.random() < 0.55) {
-    triggerSnitchStart();
-    return;
-  }
-  if (G.quests.snitch.stage === 1 && !G.quests.snitch.resolved && Math.random() < 0.68) {
-    G.quests.snitch.clues++;
-    if (G.quests.snitch.clues >= 2) {
-      triggerSnitchConfront();
-      return;
-    } else {
-      log.textContent = `🕵️ 搵到第 1 條線索：喺垃圾桶見到一張剪碎嘅便條紙，字跡好似「${G.quests.snitch.suspect}」！（再搜多 1 個地方即可鎖定真兇）`;
-      addScore(25, ev);
-      return;
-    }
-  }
-
-  // 3) 一般房間寶藏／彩蛋
-  const r = Math.random();
-  if (G.room === 'pantry') {
-    if (r < 0.35) {
-      G.items.tea++;
-      updateHUD();
-      log.textContent = '🧋 喺雪櫃最入面發現同事留低嘅免費冰鎮凍檸茶！（獲得 🧋 凍檸茶 ×1）';
-      showFloatText('+1 🧋', ev, '#f59e0b');
-    } else if (r < 0.7) {
-      addMoney(160, ev);
-      log.textContent = '💰 幫同事夾單叫外賣順手賺咗信用卡回贈同貼士！（私房錢 +$160）';
-    } else {
-      addHp(8);
-      addScore(20, ev);
-      log.textContent = '☕ 沖咗杯靚咖啡嘆下，仲偷聽到主管下個鐘先開會！（飯碗 +8%、爽度 +20）';
-    }
-  } else if (G.room === 'copier') {
-    if (r < 0.4) {
-      G.lookoutBuff = Math.max(G.lookoutBuff, 12);
-      updateHUD();
-      log.textContent = '📅 喺影印機執到主管日程表！掌握佢 12 秒內嘅行蹤！（獲得 12s 把風預警）';
-      addScore(22, ev);
-    } else if (r < 0.75) {
-      G.items.pass++;
-      updateHUD();
-      log.textContent = '📄 執到一張主管簽好名嘅空白外勤申請表！（獲得 📄 假外勤表 ×1 免死金牌）';
-      showFloatText('+1 📄', ev, '#10b981');
-    } else {
-      addMoney(180, ev);
-      log.textContent = '🧧 喺舊文件夾入面搵到一封無人認領嘅開工利是！（私房錢 +$180）';
-    }
-  } else if (G.room === 'rooftop') {
-    if (r < 0.45) {
-      addHp(10);
-      addScore(28, ev);
-      log.textContent = '🌇 吹住北區微風遠眺山景，心情極度舒暢！（飯碗 +10%、爽度 +28）';
-    } else if (r < 0.8) {
-      addMoney(200, ev);
-      log.textContent = '📱 喺天台收到朋友報料買中場波仔，即時小贏一筆！（私房錢 +$200）';
-    } else {
-      G.items.shield++;
-      updateHUD();
-      log.textContent = '🕶️ 喺天台長椅搵到塊全新未拆嘅防窺貼！（獲得 🕶️ 防窺貼 ×1）';
-    }
+function updateGadgetUI() {
+  const ic = document.getElementById('gadget-icon');
+  const lb = document.getElementById('gadget-label');
+  if (G.teaCount > 0 && G.gadget === 'tea') {
+    ic.textContent = '🧋'; lb.textContent = `倒茶x${G.teaCount}`;
+  } else {
+    ic.textContent = '🧥'; lb.textContent = G.decoy ? '已放假人' : '外套假人';
   }
 }
 
-function toiletScrollTap(ev) {
-  if (!G.running || G.paused || G.room !== 'restroom') return;
-  sfxPop();
-  addScore(12, ev);
-  if (G.hp < 100 && Math.random() < 0.35) addHp(2);
-  G.toiletMeter = Math.min(100, G.toiletMeter + 5.5);
-  updateToiletUI();
-  if (G.toiletMeter >= 100) {
-    finishGame('toilet_legend');
+function useGadget() {
+  if (!G.running || G.paused) return;
+  if (G.gadget === 'tea' && G.teaCount > 0) {
+    G.teaCount--;
+    // 若附近有實習生 -> 收買；否則倒落地變滑倒水氹＋自己加速！
+    if (G.intern && !G.internFlipped && Math.hypot(G.p.x - G.intern.x, G.p.y - G.intern.y) < 72) {
+      G.internFlipped = true; G.intern.state = 'ally';
+      sfxWin(); setBubble(G.intern, '🧋多謝大佬!', 3);
+      showBanner('🧋 請實習生飲凍檸茶！成功收編！');
+    } else {
+      G.puddles.push({ x: G.p.x, y: G.p.y, r: 22 });
+      G.p.speedBoost = 5;
+      sfxPop(); setBubble(G.p, '⚡飲茶加速!', 2);
+      showBanner('🧋 倒咗半杯落地陷阱＋加速 5 秒！');
+    }
+    if (G.teaCount === 0) G.gadget = 'decoy';
+    updateGadgetUI();
+  } else {
+    // 放外套假人（或切換成凍檸茶）
+    if (G.decoy && G.teaCount > 0) { G.gadget = 'tea'; updateGadgetUI(); return; }
+    G.decoy = { x: G.p.x, y: G.p.y, ttl: 18 };
+    sfxPop(); setBubble(G.p, '🧥擺低替身!', 2);
+    showBanner('🧥 已放外套假人（18秒）吸引主管目光！');
+    if (G.teaCount > 0) G.gadget = 'tea';
+    updateGadgetUI();
   }
 }
 
-function updateToiletUI() {
-  const m = Math.round(G.toiletMeter);
-  document.getElementById('toilet-meter-text').textContent = m > 75 ? `⚠️ 同事狂敲門！腳麻 ${m}%` : `腳麻／敲門度 ${m}%`;
-  document.getElementById('toilet-meter-bar').style.width = `${m}%`;
+function throwPaperBall() {
+  if (!G.running || G.paused) return;
+  sfxPop();
+  // 瞄準垃圾桶或前方射出紙球！
+  const ang = G.p.angle;
+  G.balls.push({ x: G.p.x, y: G.p.y, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, life: 1.1 });
 }
 
 /* =========================================================
-   8大摸魚小遊戲邏輯
+   快閃紅綠炒股小面板
    ========================================================= */
-function selectActivity(actId, silent = false) {
-  if (!silent && !G.running) return;
-  if (G.room !== 'desk') moveRoom('desk', true);
-  if (G.isWorking) { G.isWorking = false; updateBossKeyUI(); }
-
-  G.activity = actId;
-  if (!silent) sfxPop();
-
-  document.querySelectorAll('.act-panel').forEach(p => p.classList.add('hidden'));
-  document.getElementById(`act-${actId}`).classList.remove('hidden');
-
-  document.querySelectorAll('.act-tab').forEach(b => {
-    b.className = 'act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center relative btn-3d';
-  });
-  const activeTab = document.getElementById(`tab-${actId}`);
-  activeTab.className = 'act-tab shrink-0 min-w-[60px] py-1 px-2 rounded-xl border-2 border-indigo-500 bg-indigo-50 flex flex-col items-center relative btn-3d shadow-sm';
-
-  if (actId === 'whatsapp') document.getElementById('wa-unread-dot').classList.add('hidden');
-  document.getElementById('monitor-title').textContent = ACTIVITIES[actId].title;
-  document.getElementById('monitor-rate').textContent = `+${ACTIVITIES[actId].rate}/秒`;
-  if (actId === 'stocks') drawStockChart();
+function openStockMini() { if (!G.running) return; document.getElementById('mini-stock').classList.remove('hidden'); drawStock(); }
+function closeStockMini() { document.getElementById('mini-stock').classList.add('hidden'); }
+function buyStock() {
+  const c = Math.round(G.stockPrice);
+  if (G.money < c) { sfxWarn(); return; }
+  sfxPop(); G.money -= c; G.stockShares++; G.stockCost += c; updateHUD(); drawStock();
 }
-
-function initMiniGameUIs() {
-  // Book
-  const p = BOOK_PAGES[0];
-  document.getElementById('book-chapter').textContent = p.ch;
-  document.getElementById('book-text').textContent = p.txt;
-  document.getElementById('book-page-num').textContent = 'P.1';
-  document.getElementById('book-bonus-heart').classList.add('hidden');
-  // YT
-  document.getElementById('yt-emoji').textContent = YT_VIDEOS[0].emoji;
-  document.getElementById('yt-title').textContent = YT_VIDEOS[0].title;
-  document.getElementById('yt-skip-ad').classList.add('hidden');
-  // WA
-  const waBox = document.getElementById('wa-messages');
-  waBox.innerHTML = '';
-  pushWAMessage('茶水間玲姐', '開工大吉！今朝主管睇落好似有啲古怪，大家睇路👀');
-  // Nails
-  resetNailsUI();
-  // Brows
-  updateBrowsUI();
-  // Stocks
-  updateStockUI();
-  // Ticket
-  resetTicketUI();
+function sellStock() {
+  if (G.stockShares <= 0) return;
+  const val = Math.round(G.stockShares * G.stockPrice), pnl = val - G.stockCost;
+  G.stockShares = 0; G.stockCost = 0;
+  pnl >= 0 ? sfxCoin() : sfxWarn();
+  addMoney(val); if (pnl > 0) addScore(Math.min(50, Math.round(pnl * 0.4)));
+  drawStock();
 }
-
-// 1. Book
-function flipBookPage(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxPop();
-  G.bookIdx = (G.bookIdx + 1) % BOOK_PAGES.length;
-  const p = BOOK_PAGES[G.bookIdx];
-  const card = document.getElementById('book-card');
-  card.classList.remove('anim-page-flip'); void card.offsetWidth; card.classList.add('anim-page-flip');
-  document.getElementById('book-chapter').textContent = p.ch;
-  document.getElementById('book-text').textContent = p.txt;
-  document.getElementById('book-page-num').textContent = `P.${G.bookIdx + 1}`;
-  addScore(10, ev);
-}
-function spawnBookHeart() {
-  const btn = document.getElementById('book-bonus-heart');
-  btn.style.left = `${15 + Math.random() * 68}%`;
-  btn.style.top = `${22 + Math.random() * 52}%`;
-  btn.classList.remove('hidden');
-  setTimeout(() => btn.classList.add('hidden'), 3600);
-}
-function catchBookHeart(ev) {
-  ev.stopPropagation();
-  sfxCoin();
-  document.getElementById('book-bonus-heart').classList.add('hidden');
-  addScore(28, ev);
-}
-
-// 2. YouTube
-function likeYouTube(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxPop();
-  addScore(6, ev);
-  spawnDanmaku(YT_DANMAKU[Math.floor(Math.random() * YT_DANMAKU.length)]);
-}
-function nextYouTube(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxSwitch();
-  G.ytIdx = (G.ytIdx + 1) % YT_VIDEOS.length;
-  document.getElementById('yt-emoji').textContent = YT_VIDEOS[G.ytIdx].emoji;
-  document.getElementById('yt-title').textContent = YT_VIDEOS[G.ytIdx].title;
-  addScore(8, ev);
-}
-function skipYouTubeAd(ev) {
-  ev.stopPropagation();
-  sfxCoin();
-  document.getElementById('yt-skip-ad').classList.add('hidden');
-  addScore(22, ev);
-}
-function spawnDanmaku(txt) {
-  const layer = document.getElementById('yt-danmaku-layer');
-  if (!layer) return;
-  const el = document.createElement('div');
-  el.className = 'danmaku-item text-xs sm:text-sm';
-  el.style.top = `${8 + Math.random() * 72}%`;
-  el.style.color = ['#fff', '#fde047', '#38bdf8', '#f472b6'][Math.floor(Math.random() * 4)];
-  el.style.animationDuration = `${3.2 + Math.random() * 1.8}s`;
-  el.textContent = txt;
-  layer.appendChild(el);
-  setTimeout(() => el.remove(), 5200);
-}
-
-// 3. WhatsApp
-function pushWAMessage(who, msg, mine = false) {
-  const box = document.getElementById('wa-messages');
-  const div = document.createElement('div');
-  div.className = `flex ${mine ? 'justify-end' : 'justify-start'} anim-pop-in`;
-  div.innerHTML = `<div class="max-w-[82%] px-2.5 py-1.5 rounded-xl shadow-sm ${mine ? 'bg-[#d9fdd3] text-slate-800' : 'bg-white text-slate-800'}">
-    ${mine ? '' : `<div class="text-[10px] font-black text-emerald-700">${who}</div>`}
-    <div class="text-xs leading-snug">${msg}</div>
-  </div>`;
-  box.appendChild(div);
-  while (box.children.length > 14) box.removeChild(box.firstChild);
-  box.scrollTop = box.scrollHeight;
-}
-function replyWhatsApp(txt, ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxPop();
-  pushWAMessage('你', txt, true);
-  addScore(11, ev);
-}
-
-// 4. Nails
-function resetNailsUI() {
-  G.nailsDone = [false, false, false, false, false];
-  for (let i = 0; i < 5; i++) {
-    const el = document.getElementById(`nail-${i}`);
-    if (el) el.setAttribute('fill', '#fff1f2');
-  }
-  document.getElementById('nails-color-label').textContent = `色號：${NAIL_COLORS[G.nailColorsIdx].name}`;
-  document.getElementById('nails-count').textContent = '進度：0 / 5';
-}
-function paintNail(idx, ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  if (G.nailsDone[idx]) return;
-  G.nailsDone[idx] = true;
-  sfxPop();
-  const c = NAIL_COLORS[G.nailColorsIdx];
-  const el = document.getElementById(`nail-${idx}`);
-  el.setAttribute('fill', c.hex);
-  el.classList.remove('nail-pop'); void el.offsetWidth; el.classList.add('nail-pop');
-  const brush = document.getElementById('nail-brush');
-  brush.style.left = `${22 + idx * 14}%`;
-  brush.style.top = `${16 + (idx === 0 ? 28 : idx === 2 ? 0 : 8)}%`;
-
-  const doneCnt = G.nailsDone.filter(Boolean).length;
-  document.getElementById('nails-count').textContent = `進度：${doneCnt} / 5`;
-  if (doneCnt >= 5) {
-    sfxCoin();
-    addScore(35, ev);
-    G.nailColorsIdx = (G.nailColorsIdx + 1) % NAIL_COLORS.length;
-    setTimeout(resetNailsUI, 420);
-  } else {
-    addScore(9, ev);
-  }
-}
-// 支援手指滑過塗指甲
-document.getElementById('nails-svg').addEventListener('pointermove', (e) => {
-  if (e.buttons === 0 && e.pointerType === 'mouse') return;
-  const target = document.elementFromPoint(e.clientX, e.clientY);
-  const g = target && target.closest('.nail-hit');
-  if (g) paintNail(Number(g.dataset.idx), e);
-});
-
-// 5. Brows
-function strokeBrow(side, ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxPop();
-  if (side === 'left') G.browL = Math.min(100, G.browL + 34);
-  else G.browR = Math.min(100, G.browR + 34);
-  updateBrowsUI();
-  if (G.browL >= 100 && G.browR >= 100) {
-    sfxCoin();
-    addScore(35, ev);
-    document.getElementById('eye-right').setAttribute('r', '2');
-    setTimeout(() => {
-      document.getElementById('eye-right').setAttribute('r', '8');
-      G.browL = 0; G.browR = 0; updateBrowsUI();
-    }, 450);
-  } else {
-    addScore(8, ev);
-  }
-}
-function updateBrowsUI() {
-  document.getElementById('brow-left-stroke').setAttribute('stroke-width', String(2 + G.browL * 0.08));
-  document.getElementById('brow-right-stroke').setAttribute('stroke-width', String(2 + G.browR * 0.08));
-  document.getElementById('brow-status').textContent = `左眉 ${G.browL}% ｜ 右眉 ${G.browR}%`;
-}
-
-// 6. NEW: 偷炒港股 (Live K-Line)
-function tickStocks(dt) {
-  G.stockTick += dt;
-  if (G.stockTick < 0.65) return;
-  G.stockTick = 0;
-  const s = STOCKS_DATA[G.stockIdx];
-  const prev = G.stockPrice;
-  const drift = (s.base - prev) * 0.08;
-  const shock = (Math.random() - 0.48) * s.vol;
-  G.stockPrice = Math.max(25, Math.round((prev + drift + shock) * 10) / 10);
-  G.stockHistory.push(G.stockPrice);
-  if (G.stockHistory.length > 32) G.stockHistory.shift();
-
-  // 如果持倉遇上暴跌，嚇到吸氣 -> 稍微加速主管巡查！
-  const alertEl = document.getElementById('stock-alert');
-  if (G.room === 'desk' && G.activity === 'stocks' && !G.isWorking && G.stockShares > 0 && (G.stockPrice - prev) < -s.vol * 0.36) {
-    alertEl.classList.remove('hidden');
-    if (G.bossState === 'idle') G.bossTimer = Math.max(1.2, G.bossTimer - 1.8 * G.mod.noiseMult);
-    setTimeout(() => alertEl.classList.add('hidden'), 1300);
-  }
-  updateStockUI();
-  if (G.activity === 'stocks' && G.room === 'desk' && !G.isWorking) drawStockChart();
-}
-function updateStockUI() {
-  const s = STOCKS_DATA[G.stockIdx];
-  document.getElementById('stock-name').textContent = s.name;
-  const pEl = document.getElementById('stock-price');
-  const prev = G.stockHistory[G.stockHistory.length - 2] || G.stockPrice;
-  pEl.textContent = `$${G.stockPrice.toFixed(1)}`;
-  pEl.className = `ml-1.5 font-black tabular-nums ${G.stockPrice >= prev ? 'text-emerald-400' : 'text-rose-400'}`;
+function drawStock() {
+  const panel = document.getElementById('mini-stock');
+  if (panel.classList.contains('hidden')) return;
   const pnl = G.stockShares > 0 ? Math.round(G.stockShares * G.stockPrice - G.stockCost) : 0;
-  document.getElementById('stock-holding').textContent = G.stockShares > 0
-    ? `持倉 ${G.stockShares}股 (${pnl >= 0 ? '+' : ''}$${pnl})`
-    : '持倉：0 股';
-}
-function drawStockChart() {
-  const c = document.getElementById('stock-canvas');
-  if (!c) return;
-  const rect = c.getBoundingClientRect();
-  if (rect.width < 10) return;
-  c.width = rect.width * devicePixelRatio;
-  c.height = rect.height * devicePixelRatio;
-  const ctx = c.getContext('2d');
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-  const w = rect.width, h = rect.height;
-  ctx.clearRect(0, 0, w, h);
-
-  // 網格線
-  ctx.strokeStyle = 'rgba(148,163,184,0.16)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i++) {
-    ctx.beginPath(); ctx.moveTo(0, h * i / 4); ctx.lineTo(w, h * i / 4); ctx.stroke();
-  }
-
-  const arr = G.stockHistory;
-  const minP = Math.min(...arr) - 6;
-  const maxP = Math.max(...arr) + 6;
-  const range = Math.max(10, maxP - minP);
-  const up = arr[arr.length - 1] >= arr[0];
-
-  // 漸層填充
+  document.getElementById('st-price').textContent = `$${G.stockPrice.toFixed(0)}`;
+  document.getElementById('st-hold').textContent = G.stockShares ? `持${G.stockShares}股(${pnl>=0?'+':''}$${pnl})` : '持0股';
+  const c = document.getElementById('stock-canvas'), r = c.getBoundingClientRect();
+  if (r.width < 10) return;
+  c.width = r.width * 2; c.height = r.height * 2;
+  const ctx = c.getContext('2d'); ctx.scale(2, 2);
+  ctx.clearRect(0, 0, r.width, r.height);
+  const arr = G.stockHist, min = Math.min(...arr) - 5, max = Math.max(...arr) + 5;
   ctx.beginPath();
   arr.forEach((v, i) => {
-    const x = (i / (arr.length - 1)) * (w - 16) + 8;
-    const y = h - 10 - ((v - minP) / range) * (h - 20);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    const x = 6 + (i / (arr.length - 1)) * (r.width - 12);
+    const y = r.height - 6 - ((v - min) / Math.max(10, max - min)) * (r.height - 12);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = up ? '#34d399' : '#fb7185';
-  ctx.lineWidth = 2.6;
-  ctx.stroke();
-
-  // 成本線
-  if (G.stockShares > 0) {
-    const avg = G.stockCost / G.stockShares;
-    const cy = h - 10 - ((avg - minP) / range) * (h - 20);
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-}
-function buyStock(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  const cost = Math.round(G.stockPrice);
-  if (G.money < cost) { showToast(`💸 私房錢唔夠買 1 股（需要 $${cost}）`); sfxWarn(); return; }
-  sfxPop();
-  G.money -= cost;
-  G.stockShares++;
-  G.stockCost += cost;
-  addScore(6);
-  showFloatText(`買入 $${cost}`, ev, '#34d399');
-  updateStockUI(); updateHUD();
-}
-function sellStock(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  if (G.stockShares <= 0) { showToast('📉 你仲未買入股票喎！'); return; }
-  const val = Math.round(G.stockShares * G.stockPrice);
-  const pnl = val - G.stockCost;
-  G.stockShares = 0;
-  G.stockCost = 0;
-  if (pnl >= 0) sfxCoin(); else sfxWarn();
-  addMoney(val, ev);
-  if (pnl > 0) addScore(Math.min(60, Math.round(pnl * 0.4)));
-  showToast(pnl >= 0 ? `🤑 止賺套現！淨賺 +$${pnl}！` : `😭 損手止蝕 -$${Math.abs(pnl)}...`);
-  updateStockUI();
-}
-function switchStock(ev) {
-  if (G.stockShares > 0) sellStock(ev);
-  G.stockIdx = (G.stockIdx + 1) % STOCKS_DATA.length;
-  const s = STOCKS_DATA[G.stockIdx];
-  G.stockPrice = s.base;
-  G.stockHistory = Array.from({ length: 28 }, (_, i) => s.base + Math.cos(i * 0.45) * 6);
-  sfxSwitch();
-  updateStockUI(); drawStockChart();
-}
-
-// 7. NEW: 限時搶演唱會飛
-function resetTicketUI() {
-  G.ticketProgress = 0;
-  G.ticketStock = 2 + Math.floor(Math.random() * 3);
-  G.ticketActive = false;
-  const titles = ['🎤 紅館世紀演唱會・山頂位秒殺', '🧸 限量盲盒原價開搶', '✈️ 廉航 $99 飛東京機票大戰'];
-  document.getElementById('ticket-title').textContent = titles[Math.floor(Math.random() * titles.length)];
-  document.getElementById('ticket-stock').textContent = `剩餘 ${G.ticketStock} 張`;
-  document.getElementById('ticket-bar').style.width = '0%';
-  document.getElementById('ticket-phase-text').textContent = '準備好手速，狂點搶飛賺外快！';
-  document.getElementById('ticket-btn').textContent = '⚡ 開始狂點搶飛！';
-}
-function tapTicketRush(ev) {
-  if (!G.running || G.paused || G.isWorking) return;
-  sfxPop();
-  G.ticketActive = true;
-  G.ticketProgress = Math.min(100, G.ticketProgress + 16);
-  document.getElementById('ticket-bar').style.width = `${G.ticketProgress}%`;
-  document.getElementById('ticket-phase-text').textContent = G.ticketProgress < 60 ? '🔥 伺服器塞車中！繼續狂點！' : '⚡ 就快入到付款頁！衝啊！';
-  document.getElementById('ticket-btn').textContent = `🔥 狂點結帳 (${G.ticketProgress}%)`;
-  // 狂點滑鼠聲會輕微縮短主管巡邏時間
-  if (G.bossState === 'idle' && Math.random() < 0.25) G.bossTimer = Math.max(1.5, G.bossTimer - 0.55 * G.mod.noiseMult);
-  addScore(5);
-
-  if (G.ticketProgress >= 100) {
-    sfxCoin();
-    addScore(45, ev);
-    addMoney(260);
-    showToast('🎉 搶飛成功！轉手賺 +$260 私房錢 & +45 爽度！');
-    resetTicketUI();
-  }
-}
-
-// 8. NEW: 睜眼打瞌睡 (Hold-to-Balance)
-function setSleepHolding(state, ev) {
-  if (ev) ev.preventDefault();
-  G.sleepHolding = state;
-}
-function tickSleep(dt) {
-  if (G.room !== 'desk' || G.activity !== 'sleep' || G.isWorking) {
-    G.sleepHolding = false;
-    G.sleepVal = Math.max(15, G.sleepVal - dt * 28);
-    return;
-  }
-  const delta = G.sleepHolding ? (dt * 42) : (-dt * 32);
-  G.sleepVal = Math.max(5, Math.min(98, G.sleepVal + delta + Math.sin(G.elapsed * 5) * dt * 6));
-  document.getElementById('sleep-needle').style.left = `${G.sleepVal}%`;
-
-  const face = document.getElementById('sleep-face');
-  const badge = document.getElementById('sleep-state-badge');
-  if (G.sleepVal >= 38 && G.sleepVal <= 72) {
-    face.textContent = '😌';
-    badge.textContent = '✨ 完美偷睡回血中!';
-    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black text-[10px]';
-    if (Math.random() < dt * 1.4) { addScore(6); if (G.hp < 100) addHp(1); }
-  } else if (G.sleepVal > 82) {
-    face.textContent = '😴💤';
-    badge.textContent = '⚠️ 打呼嚕太響!';
-    badge.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] animate-pulse';
-    G.sleepSnoreCD -= dt;
-    if (G.sleepSnoreCD <= 0) {
-      G.sleepSnoreCD = 1.4;
-      sfxWarn();
-      showToast('💤「呼嚕——！」你打鼻鼾引來主管注意！');
-      if (G.bossState === 'idle') G.bossTimer = Math.min(G.bossTimer, 1.5);
-    }
-  } else {
-    face.textContent = '😐';
-    badge.textContent = '清醒中（長按進入偷睡區）';
-    badge.className = 'px-2 py-0.5 rounded-full bg-indigo-800 text-indigo-200 font-bold text-[10px]';
-  }
+  ctx.strokeStyle = arr[arr.length - 1] >= arr[0] ? '#34d399' : '#fb7185';
+  ctx.lineWidth = 2.5; ctx.stroke();
 }
 
 /* =========================================================
-   一鍵切屏 (Boss Key)
+   被主管捉包：極簡短字甩鍋選擇
    ========================================================= */
-function toggleBossKey() {
-  if (!G.running || G.paused) return;
-  if (G.room !== 'desk') {
-    moveRoom('desk', true);
-    G.isWorking = true;
-  } else {
-    G.isWorking = !G.isWorking;
-  }
-  sfxSwitch();
-  document.getElementById('view-slack').classList.toggle('hidden', G.isWorking);
-  document.getElementById('view-work').classList.toggle('hidden', !G.isWorking);
-  updateBossKeyUI();
+function triggerCaught(who) {
+  if (who === 'spouse') { finishGame('affair_boom'); return; }
+  G.paused = true; sfxBoom();
+  document.getElementById('blame-emoji').textContent = '😡';
+  document.getElementById('blame-title').textContent = '主管視線鎖定你！快甩鍋！';
+  const opts = [
+    { txt: '🖨️「我去幫阿婆影印咋！」', rate: 0.65 },
+    { txt: '🔥「實習生叫我搵文件！」', rate: 0.60 },
+    { txt: '☕「幫你沖杯凍檸茶啫！」', rate: 0.72 }
+  ];
+  document.getElementById('blame-choices').innerHTML = opts.map((o, i) =>
+    `<button onclick="pickBlame(${o.rate})" class="btn-press w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-slate-950 border border-slate-600 font-black text-xs text-white">${o.txt}</button>`
+  ).join('');
+  document.getElementById('modal-blame').classList.remove('hidden');
 }
-
-function updateBossKeyUI() {
-  const btn = document.getElementById('btn-boss-key');
-  const icon = document.getElementById('boss-key-icon');
-  const label = document.getElementById('boss-key-label');
-  if (G.isWorking) {
-    btn.className = 'btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#065f46] flex items-center justify-center gap-2';
-    icon.textContent = '💼';
-    label.textContent = '假裝做嘢中（再按返回摸魚）';
-  } else {
-    const urgent = (G.bossState === 'warning' && G.bossTargetRoom === G.room);
-    btn.className = `btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#9f1239] flex items-center justify-center gap-2 ${urgent ? 'boss-btn-urgent' : ''}`;
-    icon.textContent = '⚡';
-    label.textContent = urgent ? '快切屏！主管埋身啦！' : '一鍵切屏（假裝做嘢）';
-  }
-}
-
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && G.running && !G.paused) {
-    e.preventDefault();
-    toggleBossKey();
-  }
-});
-
-/* =========================================================
-   📞 三大連續劇「狗血支線」系統
-   ========================================================= */
-// --- 支線 1：💸 外債追數風雲 ---
-function triggerDebtCall() {
-  G.paused = true;
-  sfxRing();
-  const q = G.quests.debt;
-  const callEl = document.getElementById('modal-call');
-  const actions = document.getElementById('call-actions');
-  const safeRoom = (G.room === 'rooftop' || G.room === 'restroom');
-
-  if (q.stage === 0) {
-    q.stage = 1;
-    document.getElementById('call-subtitle').textContent = '⚠️ 未知手機來電（瘋狂震動中）';
-    document.getElementById('call-avatar').textContent = '💸';
-    document.getElementById('call-name').textContent = '快貸寶・追數阿強';
-    document.getElementById('call-desc').textContent = safeRoom
-      ? '「喂！爭我哋 $1,200 幾時還？好彩你喺安全位唔怕畀人聽到！」'
-      : '「喂！爭我哋 $1,200 幾時還？」四周同事同主管隨時行過，點處理？';
-
-    actions.innerHTML = `
-      <button onclick="resolveDebtStage1('smooth')" class="btn-3d w-full py-3 px-4 rounded-2xl bg-emerald-600 text-white font-black text-xs sm:text-sm text-left shadow-lg">
-        🤫 壓低聲線敷衍：「收工前實籌到 $1,200 過數！」${safeRoom ? '（安全位 100% 穩陣！）' : '（微風險，主管可能會起疑）'}
-      </button>
-      <button onclick="resolveDebtStage1('bluff')" class="btn-3d w-full py-3 px-4 rounded-2xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm text-left shadow-lg">
-        🎭 扮街坊投訴電話：「陳生你放心，路燈問題我即刻跟進！」（高風險甩身 +30 爽度）
-      </button>
-      <button onclick="resolveDebtStage1('hangup')" class="btn-3d w-full py-3 px-4 rounded-2xl bg-rose-600 text-white font-black text-xs sm:text-sm text-left shadow-lg">
-        📵 直接掛線唔理佢（小心佢激嬲打去辦事處固話！）
-      </button>
-    `;
-  } else {
-    // Stage 2 升級危機！
-    q.stage = 2;
-    document.getElementById('call-subtitle').textContent = '🚨 辦事處固話總機響起！！';
-    document.getElementById('call-avatar').textContent = '☎️';
-    document.getElementById('call-name').textContent = '追數阿強打去公司固話！';
-    document.getElementById('call-desc').textContent = `阿強已經打到辦事處前台：「再唔還 $${q.amount} 我就開大聲公叫你全名！」你而家有 $${G.money}。`;
-
-    let html = '';
-    if (G.money >= q.amount) {
-      html += `<button onclick="payOffDebtFromModal()" class="btn-3d w-full py-3 px-4 rounded-2xl bg-emerald-500 text-slate-950 font-black text-sm shadow-lg">
-        💰 即刻轉數快還清 $${q.amount}！（徹底解脫＋開通財富自由線）
-      </button>`;
-    }
-    html += `
-      <button onclick="resolveDebtStage2('beg')" class="btn-3d w-full py-3 px-4 rounded-2xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
-        🙏 急中生智衝去搶聽筒拖延（飯碗 -18%，再俾多最後一次機會籌錢）
-      </button>
-      <button onclick="resolveDebtStage2('meltdown')" class="btn-3d w-full py-3 px-4 rounded-2xl bg-rose-700 text-white font-black text-xs sm:text-sm shadow-lg">
-        🙈 裝聾唔聽，由佢喺辦事處響爆（高機率觸發隱藏結局！）
-      </button>
-    `;
-    actions.innerHTML = html;
-  }
-  callEl.classList.remove('hidden');
-}
-
-function resolveDebtStage1(choice) {
-  document.getElementById('modal-call').classList.add('hidden');
+function pickBlame(rate) {
+  document.getElementById('modal-blame').classList.add('hidden');
   G.paused = false;
-  const q = G.quests.debt;
-  const safeRoom = (G.room === 'rooftop' || G.room === 'restroom');
-
-  if (choice === 'smooth') {
-    if (safeRoom || Math.random() < 0.72) {
-      sfxSuccess();
-      showToast('🤫 成功穩住追數哥！快去炒港股／搶飛籌夠 $1,200 喺「支線」還債！');
-      q.nextTrigger = G.elapsed + 42;
-    } else {
-      sfxWarn();
-      addHp(-10);
-      showToast('😰 隔離同事聽到你借財仔，飯碗 -10%！快啲籌錢還債！');
-      q.nextTrigger = G.elapsed + 36;
-    }
-  } else if (choice === 'bluff') {
-    if (Math.random() < 0.65) {
-      sfxSuccess();
-      addScore(35);
-      showToast('🎭 影帝級演技！主管以為你勁勤力跟個案，爽度 +35！');
-      q.nextTrigger = G.elapsed + 45;
-    } else {
-      sfxCaught();
-      addHp(-14);
-      q.anger++;
-      showToast('💥 追數哥以為你串佢，勁嬲掛線！飯碗 -14%！');
-      q.nextTrigger = G.elapsed + 28;
-    }
+  // 把主管暫時擊退避開連續捉包
+  G.boss.stunT = 3.2; G.boss.alertProg = 0;
+  if (G.boss2) { G.boss2.stunT = 3.2; G.boss2.alertProg = 0; }
+  if (Math.random() < rate) {
+    sfxWin(); addScore(35); setBubble(G.boss, '🤔暫且信你', 2.5);
+    showBanner('✅ 甩鍋成功！+35🐟！');
   } else {
-    sfxWarn();
-    q.anger += 2;
-    showToast('📵 你直接掛線！追數哥暴怒，好快會打去辦事處固話...');
-    q.nextTrigger = G.elapsed + 24;
-  }
-  updateHUD();
-}
-
-function resolveDebtStage2(choice) {
-  document.getElementById('modal-call').classList.add('hidden');
-  if (choice === 'meltdown') {
-    finishGame('debt_shame');
-    return;
-  }
-  G.paused = false;
-  sfxWarn();
-  addHp(-18);
-  G.quests.debt.nextTrigger = G.elapsed + 34;
-  showToast('😅 險象環生搶到聽筒！快去炒股／搶飛籌 $1,200 清還外債！');
-}
-
-function payOffDebtFromModal() {
-  document.getElementById('modal-call').classList.add('hidden');
-  G.paused = false;
-  payOffDebt();
-}
-
-function payOffDebt() {
-  const q = G.quests.debt;
-  if (q.paid || G.money < q.amount) return;
-  G.money -= q.amount;
-  q.paid = true;
-  q.stage = 3;
-  sfxSuccess();
-  launchFireworks();
-  addScore(90);
-  addHp(15);
-  showToast('🎉 外債全數清還！爽度 +90、飯碗 +15%！賺夠 $2,500 可解鎖財富自由結局！');
-  closeQuestDrawer();
-  updateHUD();
-  if (G.money >= 2500) triggerRichQuitOffer();
-}
-
-// --- 支線 2：💔 主管婚外情黑料 ---
-function triggerAffairStage1() {
-  G.quests.affair.stage = 1;
-  openStoryModal({
-    tag: '💔 狗血支線・第 1 幕',
-    emoji: '💋',
-    headerBg: 'bg-purple-700',
-    title: '茶水間的曖昧短訊！',
-    body: '你行過影印機／茶水間，無意中見到主管部手機彈出條訊息：「今晚七點尖沙咀酒店見，唔好畀你老婆知呀 BB 💋」——主管剛好行開咗去廁所！',
-    choices: [
-      { label: '🔍 記低線索，一陣再去茶水間／影印角繼續跟進！（開啟黑料路線）', fn: () => { addScore(25); return { ok: true, msg: '你不動聲色記低晒細節！再去茶水間或影印角搜查，隨時撞破現場！(+25 爽度)' }; } },
-      { label: '🙈 唔關我事，當睇唔到慳返啖氣（安穩 +10 飯碗）', fn: () => { G.quests.affair.stage = 2; G.quests.affair.allyBoss = true; addHp(10); return { ok: true, msg: '主管返嚟見你乜都冇望，對你投以感激目光！飯碗 +10%。' }; } }
-    ]
-  });
-}
-
-function triggerAffairStage2() {
-  G.quests.affair.stage = 2;
-  openStoryModal({
-    tag: '💔 狗血支線・高潮現場',
-    emoji: '📸',
-    headerBg: 'bg-fuchsia-700',
-    title: '當場撞破主管神秘約會！',
-    body: '你喺死角撞正主管同隔離部門已婚女經理拖手遞酒店房卡！兩人驚慌失措望住你，呢一刻全場命運喺你手上：',
-    choices: [
-      {
-        label: '📸 偷偷影低留底做「極機密黑料」（送 1 張免死金牌＋解鎖《反客為主》結局！）',
-        fn: () => {
-          G.quests.affair.hasBlackmail = true;
-          G.items.pass++;
-          addScore(65);
-          updateHUD();
-          return { ok: true, msg: '📸 完美存證！你獲得「極機密黑料」＋假外勤表 ×1！只要撐到 18:00 即可解鎖【反客為主：空降副主管】結局！' };
-        }
-      },
-      {
-        label: '🤐 幫佢睇水裝盲掩護（主管從此對你放水，巡查變慢 30% + 飯碗 +20%）',
-        fn: () => {
-          G.quests.affair.allyBoss = true;
-          addHp(20);
-          addScore(40);
-          return { ok: true, msg: '主管感動到就跪低：「兄弟！今日你想點摸魚都得！」主管巡查速度大減 30%！' };
-        }
-      },
-      {
-        label: '💬 匿名轉發去全辦事處八卦群！（混亂模式：主管忙滅火 25 秒唔會巡查 +90 爽度！）',
-        fn: () => {
-          G.quests.affair.chaotic = true;
-          G.bossStunTimer = 25;
-          G.bossState = 'idle';
-          G.bossRoom = 'office';
-          addScore(90);
-          pushWAMessage('匿名吹水王', '🚨 爆大鑊！有圖有真相，主管同隔離部門經理今晚酒店見！！');
-          return { ok: true, msg: '💥 全場炸鍋！主管急住衝入房滅火，未來 25 秒完全唔得閒理你！爽度狂飆 +90！' };
-        }
-      }
-    ]
-  });
-}
-
-// --- 支線 3：🕵️ 揪出篤灰王（告密者） ---
-function triggerSnitchStart() {
-  G.quests.snitch.stage = 1;
-  openStoryModal({
-    tag: '🕵️ 推理支線・第 1 幕',
-    emoji: '🕵️',
-    headerBg: 'bg-slate-800',
-    title: '辦事處出現「篤灰王」！',
-    body: '你發現有人暗中偷拍你摸魚相攝入主管房門底！快啲去「茶水間 / 影印角 / 天台」搜查搵出 2 條線索揪出內鬼！',
-    choices: [
-      { label: '🔎 收到！即刻展開調查（獲得線索進度 1/2）', fn: () => { G.quests.snitch.clues = 1; addScore(20); return { ok: true, msg: '已鎖定初步範圍！再去其他房間點擊「🔍 搜查」搵多 1 條線索即可當面質詢真兇！' }; } }
-    ]
-  });
-}
-
-function triggerSnitchConfront() {
-  G.quests.snitch.stage = 2;
-  G.quests.snitch.resolved = true;
-  const who = G.quests.snitch.suspect;
-  openStoryModal({
-    tag: '🕵️ 推理支線・真兇現形',
-    emoji: '👉',
-    headerBg: 'bg-indigo-700',
-    title: `真兇原來係「${who}」！`,
-    body: `人贓並獲！你喺影印機旁搵齊證據，原來一直暗中向主管打小報告嘅就係【${who}】！佢見事敗即刻腳震求饒：`,
-    choices: [
-      {
-        label: `🧋 請飲凍檸茶收編佢做你線人（全場主管預警 +1.5 秒＋解鎖《暗影操盤手》結局！）`,
-        fn: () => {
-          G.quests.snitch.lookoutActive = true;
-          addScore(55);
-          return { ok: true, msg: `🤝 ${who} 宣誓效忠成為你嘅把風專員！主管每次出巡都會提早 1.5 秒通知你！` };
-        }
-      },
-      {
-        label: `🔄 反手將佢偷打印私人文件嘅證據甩鍋畀主管（+85 爽度 + 飯碗 +15%）`,
-        fn: () => {
-          G.quests.snitch.lookoutActive = true;
-          addScore(85);
-          addHp(15);
-          return { ok: true, msg: `🔥 主管大罵 ${who} 半個鐘，從此當你係辦事處正人君子！爽度 +85、飯碗 +15%！` };
-        }
-      }
-    ]
-  });
-}
-
-function triggerRichQuitOffer() {
-  if (G._richOffered) return;
-  G._richOffered = true;
-  openStoryModal({
-    tag: '💰 隱藏結局觸發條件達成！',
-    emoji: '🤑',
-    headerBg: 'bg-emerald-600',
-    title: '外債清零＋私房錢破 $2,500！',
-    body: '你炒股搶飛賺到盤滿缽滿，外債亦已清零！你仲洗乜喺辦事處受氣？想唔想即刻瀟灑掉低辭職信，解鎖隱藏結局《財富自由：當場炒老闆魷魚》？',
-    choices: [
-      { label: '✈️ 唔撈啦！即刻炒老闆魷魚（進入《財富自由》結局）', fn: () => { closeModal(); finishGame('rich_quit'); return null; } },
-      { label: '😎 未玩夠，繼續留低摸魚刷高分！', fn: () => { addScore(50); return { ok: true, msg: '霸氣繼續留低享受帶薪摸魚！爽度 +50！' }; } }
-    ]
-  });
-}
-
-/* =========================================================
-   支線進度抽屜 UI
-   ========================================================= */
-function openQuestDrawer() {
-  if (!G.running) return;
-  G.paused = true;
-  const q = G.quests;
-  const list = document.getElementById('quest-list');
-
-  const debtHtml = `
-    <div class="bg-white rounded-2xl p-3 border-2 ${q.debt.paid ? 'border-emerald-300' : 'border-rose-200'} shadow-sm">
-      <div class="flex items-center justify-between">
-        <span class="font-black text-sm text-slate-800">💸 外債追數風雲</span>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${q.debt.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-          ${q.debt.paid ? '✅ 已清還' : `尚欠 $${q.debt.amount}`}
-        </span>
-      </div>
-      <p class="text-xs text-slate-600 mt-1">${q.debt.paid ? '外債清零！儲夠 $2,500 私房錢即可觸發《財富自由》結局。' : '透過「📈 炒港股」、「🛒 搶飛」或「🔍 探索」賺夠 $1,200 還錢，避免追數哥打爆公司固話！'}</p>
-      ${!q.debt.paid ? `<button onclick="payOffDebt()" ${G.money >= q.debt.amount ? '' : 'disabled'} class="mt-2 w-full py-2 rounded-xl font-black text-xs ${G.money >= q.debt.amount ? 'bg-emerald-600 text-white btn-3d shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
-        ${G.money >= q.debt.amount ? `💰 立即轉數快清還 $${q.debt.amount}！` : `目前私房錢 $${G.money} / $${q.debt.amount}`}
-      </button>` : ''}
-    </div>`;
-
-  const affairStatus = q.affair.hasBlackmail ? '📸 已握黑料' : q.affair.allyBoss ? '🤐 主管放水中' : q.affair.chaotic ? '💥 全場吃瓜' : q.affair.stage === 1 ? '🔍 進行中 (1/2)' : '未觸發';
-  const affairHtml = `
-    <div class="bg-white rounded-2xl p-3 border-2 border-purple-200 shadow-sm">
-      <div class="flex items-center justify-between">
-        <span class="font-black text-sm text-slate-800">💔 主管秘密婚外情</span>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">${affairStatus}</span>
-      </div>
-      <p class="text-xs text-slate-600 mt-1">${q.affair.hasBlackmail ? '你手握主管黑料！撐到 18:00 收工即解鎖《反客為主：空降副主管》！' : '多去「☕ 茶水間」同「🖨️ 影印角」點擊搜查，隨時撞破大秘密！'}</p>
-    </div>`;
-
-  const snitchStatus = q.snitch.resolved ? '✅ 已解決' : q.snitch.stage === 1 ? `🔎 線索 ${q.snitch.clues}/2` : '未觸發';
-  const snitchHtml = `
-    <div class="bg-white rounded-2xl p-3 border-2 border-indigo-200 shadow-sm">
-      <div class="flex items-center justify-between">
-        <span class="font-black text-sm text-slate-800">🕵️ 揪出辦事處篤灰王</span>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${snitchStatus}</span>
-      </div>
-      <p class="text-xs text-slate-600 mt-1">${q.snitch.resolved ? `已揪出真兇「${q.snitch.suspect}」，現正為你提供全場把風加成！` : '去唔同房間搜查收集 2 條線索，揪出偷拍你摸魚嘅告密者！'}</p>
-    </div>`;
-
-  list.innerHTML = debtHtml + affairHtml + snitchHtml;
-  document.getElementById('modal-quests').classList.remove('hidden');
-}
-function closeQuestDrawer() {
-  document.getElementById('modal-quests').classList.add('hidden');
-  G.paused = false;
-}
-
-/* =========================================================
-   通用劇情與甩鍋對決彈窗
-   ========================================================= */
-let activeChoices = [];
-function openStoryModal({ tag, emoji, headerBg, title, body, choices }) {
-  G.paused = true;
-  activeChoices = choices;
-  document.getElementById('modal-header').className = `${headerBg || 'bg-indigo-600'} text-white px-4 py-3 flex items-center gap-2.5`;
-  document.getElementById('modal-emoji').textContent = emoji;
-  document.getElementById('modal-tag').textContent = tag;
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').textContent = body;
-  document.getElementById('modal-judge-wrap').classList.add('hidden');
-  document.getElementById('modal-result').classList.add('hidden');
-
-  const box = document.getElementById('modal-choices');
-  box.classList.remove('hidden');
-  box.innerHTML = choices.map((c, i) => `
-    <button onclick="pickStoryChoice(${i})" class="btn-3d w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 text-xs sm:text-sm font-bold text-slate-800">
-      ${c.label}
-    </button>
-  `).join('');
-  document.getElementById('modal-overlay').classList.remove('hidden');
-}
-
-function pickStoryChoice(idx) {
-  const c = activeChoices[idx];
-  if (!c) return;
-  sfxPop();
-  const res = c.fn();
-  if (!res) return;
-  document.getElementById('modal-choices').classList.add('hidden');
-  const rBox = document.getElementById('modal-result-box');
-  rBox.className = `p-3 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed mb-3 ${res.ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
-  rBox.textContent = res.msg;
-  document.getElementById('modal-result').classList.remove('hidden');
-}
-
-function triggerBossCaught() {
-  // 自動消耗假外勤表免死金牌！
-  if (G.items.pass > 0) {
-    G.items.pass--;
-    sfxSuccess();
-    updateHUD();
-    showToast('📄【假外勤表】發動！主管見你有外勤單即刻行開！（完美擋煞！）');
-    return;
-  }
-
-  sfxCaught();
-  const app = document.getElementById('app-container');
-  app.classList.remove('animate-shake', 'animate-red-flash');
-  void app.offsetWidth;
-  app.classList.add('animate-shake', 'animate-red-flash');
-
-  G.paused = true;
-  document.getElementById('modal-header').className = 'bg-rose-600 text-white px-4 py-3 flex items-center gap-2.5';
-  document.getElementById('modal-emoji').textContent = '😡';
-  document.getElementById('modal-tag').textContent = '🚨 當場抓包・甩鍋大作戰';
-  document.getElementById('modal-title').textContent = `主管喺「${ROOM_META[G.room].name}」捉正你！`;
-  document.getElementById('modal-body').textContent = '主管雙手插袋企喺你隔離：「你頭先做緊乜嘢？解釋唔到即刻扣飯碗值！」揀一個最合理嘅甩鍋藉口：';
-  document.getElementById('modal-judge-wrap').classList.add('hidden');
-  document.getElementById('modal-result').classList.add('hidden');
-
-  const box = document.getElementById('modal-choices');
-  box.classList.remove('hidden');
-  let html = '';
-  if (G.quests.affair.hasBlackmail) {
-    html += `<button onclick="pickBlameExcuse(-1)" class="btn-3d w-full text-left p-3 rounded-2xl bg-purple-100 hover:bg-purple-200 border-2 border-purple-500 text-xs sm:text-sm font-black text-purple-900">
-      📸【黑料反殺 100%必勝】：「主管，順便問下今晚尖沙咀酒店訂好未呀？」
-    </button>`;
-  }
-  html += BLAME_EXCUSES.map((ex, i) => `
-    <button onclick="pickBlameExcuse(${i})" class="btn-3d w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 text-xs sm:text-sm font-bold text-slate-800">
-      ${ex.text}
-    </button>
-  `).join('');
-  box.innerHTML = html;
-  document.getElementById('modal-overlay').classList.remove('hidden');
-}
-
-function pickBlameExcuse(idx) {
-  sfxPop();
-  document.getElementById('modal-choices').classList.add('hidden');
-  const jWrap = document.getElementById('modal-judge-wrap');
-  const jBar = document.getElementById('modal-judge-bar');
-  jWrap.classList.remove('hidden');
-  jBar.style.width = '0%';
-  setTimeout(() => { jBar.style.width = '100%'; }, 30);
-
-  setTimeout(() => {
-    jWrap.classList.add('hidden');
-    const rBox = document.getElementById('modal-result-box');
-    const cfg = DIFFS[G.diffKey];
-
-    if (idx === -1) {
-      sfxSuccess();
-      addScore(80);
-      rBox.className = 'p-3 rounded-2xl text-xs sm:text-sm font-bold bg-purple-50 text-purple-900 border border-purple-300 mb-3';
-      rBox.textContent = '📸 主管面青口唇白：「係…係我睇錯，你繼續休息下啦！」（100% 甩鍋反殺！爽度 +80！）';
-    } else {
-      const ex = BLAME_EXCUSES[idx];
-      const win = Math.random() < ex.baseRate;
-      if (win) {
-        sfxSuccess();
-        const bonus = 30 + (G.mod.blameBonus || 0);
-        addScore(bonus);
-        rBox.className = 'p-3 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 mb-3';
-        rBox.textContent = `✅ 甩鍋成功！${ex.win}（爽度 +${bonus}！）`;
-      } else {
-        sfxCaught();
-        G.combo = 0;
-        addHp(-cfg.hpPenalty);
-        rBox.className = 'p-3 rounded-2xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-900 border border-rose-200 mb-3';
-        rBox.textContent = `❌ 穿崩！${ex.lose}（飯碗 -${cfg.hpPenalty}%）`;
-      }
-    }
-    document.getElementById('modal-result').classList.remove('hidden');
-  }, 760);
-}
-
-function closeModal() {
-  document.getElementById('modal-overlay').classList.add('hidden');
-  G.paused = false;
-}
-
-/* =========================================================
-   主管多房間巡邏 AI
-   ========================================================= */
-function updateBossRoomDots() {
-  ['desk', 'pantry', 'copier', 'rooftop'].forEach(r => {
-    const dot = document.getElementById(`boss-dot-${r}`);
-    if (!dot) return;
-    const show = (G.bossState === 'warning' || G.bossState === 'checking') && G.bossTargetRoom === r;
-    dot.classList.toggle('hidden', !show);
-  });
-}
-
-function tickBossAI(dt) {
-  const cfg = DIFFS[G.diffKey];
-  const pill = document.getElementById('stage-status-pill');
-  const txt = document.getElementById('stage-status-text');
-  const dWrap = document.getElementById('stage-danger-wrap');
-  const dBar = document.getElementById('stage-danger-bar');
-
-  if (G.bossStunTimer > 0) {
-    G.bossStunTimer = Math.max(0, G.bossStunTimer - dt);
-    dWrap.classList.add('hidden');
-    pill.className = 'absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-purple-100 text-purple-800 border border-purple-300 flex items-center gap-1';
-    txt.textContent = '💥 八卦群炸鍋！主管躲房滅火中';
-    updateBossRoomDots();
-    return;
-  }
-
-  if (G.lookoutBuff > 0) {
-    G.lookoutBuff = Math.max(0, G.lookoutBuff - dt);
-    dWrap.classList.add('hidden');
-    pill.className = 'absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1';
-    txt.textContent = '🧋 同事把風中，主管唔敢出房';
-    updateBossRoomDots();
-    return;
-  }
-
-  const speedFactor = G.mod.bossSpeed * (G.quests.affair.allyBoss ? 0.7 : 1.0);
-
-  if (G.bossState === 'idle') {
-    G.bossTimer -= dt * speedFactor;
-    dWrap.classList.add('hidden');
-    pill.className = 'absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-white/95 text-slate-700 border border-slate-300 flex items-center gap-1';
-    txt.textContent = '🟢 主管喺房嘆咖啡（安全）';
-    G.bossX = Math.max(-50, G.bossX - dt * 160);
-
-    if (G.bossTimer <= 0) {
-      // 決定主管去邊間房巡查（偏向玩家所在房，但唔會入洗手間）
-      const pool = ['desk', 'desk', 'pantry', 'copier', 'rooftop'];
-      if (G.room !== 'restroom' && Math.random() < 0.65) {
-        G.bossTargetRoom = G.room;
-      } else {
-        G.bossTargetRoom = pool[Math.floor(Math.random() * pool.length)];
-      }
-      G.bossState = 'warning';
-      const extra = (G.shieldBuff > 0 ? 2.0 : 0) + (G.quests.snitch.lookoutActive ? 1.5 : 0);
-      G.bossWarnTotal = cfg.warnTime + extra;
-      G.bossWarnLeft = G.bossWarnTotal;
-      G.bossX = 16;
-      updateBossRoomDots();
-      updateBossKeyUI();
-      if (G.bossTargetRoom === G.room) sfxWarn();
-    }
-  } else if (G.bossState === 'warning') {
-    G.bossWarnLeft -= dt * speedFactor;
-    const ratio = Math.max(0, G.bossWarnLeft / G.bossWarnTotal);
-    const sameRoom = (G.bossTargetRoom === G.room);
-
-    if (sameRoom) {
-      pill.className = 'absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-rose-100 text-rose-800 border border-rose-400 flex items-center gap-1';
-      txt.textContent = `⚠️ 主管直衝「${ROOM_META[G.bossTargetRoom].name}」！`;
-      dWrap.classList.remove('hidden');
-      dBar.style.width = `${ratio * 100}%`;
-    } else {
-      pill.className = 'absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1';
-      txt.textContent = `👀 主管去咗巡「${ROOM_META[G.bossTargetRoom].name}」（你安全！）`;
-      dWrap.classList.add('hidden');
-    }
-
-    if (G.bossWarnLeft <= 0) {
-      G.bossState = 'checking';
-      dWrap.classList.add('hidden');
-      const caught = (G.bossTargetRoom === G.room) && (G.room !== 'restroom') && !(G.room === 'desk' && G.isWorking);
-
-      if (caught) {
-        triggerBossCaught();
-      } else if (G.bossTargetRoom === G.room && G.isWorking) {
-        sfxSuccess();
-        addScore(18);
-        showToast('😎 主管見你瘋狂整 Excel，滿意點頭走開！(+18 爽度)');
-      } else if (G.room === 'restroom') {
-        showToast('🚽 主管喺出面兜咗個圈，完全搵你唔到！');
-      }
-
-      // 主管巡完返回房間
-      G.bossState = 'idle';
-      G.bossRoom = 'office';
-      G.bossTimer = randRange(cfg.bossInterval[0], cfg.bossInterval[1]);
-      updateBossRoomDots();
-      updateBossKeyUI();
-    }
+    sfxBoom(); const hit = DIFFS[G.diffKey].hpHit;
+    addHp(-hit); setBubble(G.boss, '💢扣你飯碗!', 2.5);
+    showBanner(`❌ 藉口穿崩！飯碗 -${hit}%`);
   }
 }
 
 /* =========================================================
-   🎨 60fps 動態辦公室多場景畫布 (#office-stage)
+   結算判定
    ========================================================= */
-const stageCanvas = document.getElementById('office-stage');
-const sCtx = stageCanvas.getContext('2d');
-
-function drawOfficeStage(now) {
-  const rect = stageCanvas.getBoundingClientRect();
-  if (rect.width < 10) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (stageCanvas.width !== Math.round(rect.width * dpr) || stageCanvas.height !== Math.round(rect.height * dpr)) {
-    stageCanvas.width = Math.round(rect.width * dpr);
-    stageCanvas.height = Math.round(rect.height * dpr);
-  }
-  const w = rect.width, h = rect.height;
-  sCtx.save();
-  sCtx.scale(dpr, dpr);
-
-  const dayPct = Math.min(1, G.elapsed / G.duration);
-  const skyTop = dayPct < 0.65 ? '#38bdf8' : (dayPct < 0.85 ? '#f97316' : '#312e81');
-  const skyBot = dayPct < 0.65 ? '#bae6fd' : (dayPct < 0.85 ? '#fde047' : '#6366f1');
-
-  // 依據當前房間畫不同背景
-  if (G.room === 'rooftop') {
-    const grd = sCtx.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, skyTop); grd.addColorStop(1, skyBot);
-    sCtx.fillStyle = grd; sCtx.fillRect(0, 0, w, h);
-    // 太陽/雲
-    sCtx.fillStyle = dayPct > 0.8 ? '#fef08a' : '#fde047';
-    sCtx.beginPath(); sCtx.arc(w * (0.18 + dayPct * 0.6), 24 + dayPct * 22, 12, 0, Math.PI * 2); sCtx.fill();
-    // 遠處城市剪影
-    sCtx.fillStyle = 'rgba(30,41,59,0.28)';
-    for (let i = 0; i < 12; i++) {
-      const bh = 22 + ((i * 19) % 28);
-      sCtx.fillRect(i * (w / 12), h - 26 - bh, w / 12 - 3, bh);
-    }
-    // 天台圍欄地板
-    sCtx.fillStyle = '#94a3b8'; sCtx.fillRect(0, h - 26, w, 26);
-    sCtx.fillStyle = '#64748b'; sCtx.fillRect(0, h - 28, w, 4);
-  } else if (G.room === 'restroom') {
-    sCtx.fillStyle = '#e0f2fe'; sCtx.fillRect(0, 0, w, h);
-    // 磁磚格線
-    sCtx.strokeStyle = 'rgba(14,165,233,0.18)'; sCtx.lineWidth = 1;
-    for (let x = 0; x < w; x += 22) { sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, h); sCtx.stroke(); }
-    for (let y = 0; y < h; y += 22) { sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke(); }
-    // 廁格門
-    sCtx.fillStyle = '#bae6fd'; sCtx.fillRect(w * 0.34, 14, w * 0.32, h - 18);
-    sCtx.strokeStyle = '#0284c7'; sCtx.lineWidth = 2; sCtx.strokeRect(w * 0.34, 14, w * 0.32, h - 18);
-    // 紅鎖頭標誌
-    sCtx.fillStyle = '#e11d48'; sCtx.fillRect(w * 0.45, 22, w * 0.1, 12);
-    sCtx.fillStyle = '#fff'; sCtx.font = 'bold 8px sans-serif'; sCtx.textAlign = 'center';
-    sCtx.fillText('有人', w * 0.5, 31);
-  } else {
-    // 室內牆與地板（辦公桌 / 茶水間 / 影印角）
-    sCtx.fillStyle = G.room === 'pantry' ? '#fef3c7' : (G.room === 'copier' ? '#f1f5f9' : '#e2e8f0');
-    sCtx.fillRect(0, 0, w, h - 22);
-    sCtx.fillStyle = '#cbd5e1';
-    sCtx.fillRect(0, h - 22, w, 22);
-
-    // 窗戶（辦公桌）
-    if (G.room === 'desk') {
-      const wx = w * 0.32, wy = 18, ww = w * 0.30, wh = 44;
-      const wg = sCtx.createLinearGradient(0, wy, 0, wy + wh);
-      wg.addColorStop(0, skyTop); wg.addColorStop(1, skyBot);
-      sCtx.fillStyle = wg; sCtx.fillRect(wx, wy, ww, wh);
-      sCtx.fillStyle = '#fde047';
-      sCtx.beginPath(); sCtx.arc(wx + 14 + dayPct * (ww - 28), wy + 14 + dayPct * 12, 6, 0, Math.PI * 2); sCtx.fill();
-      sCtx.strokeStyle = '#475569'; sCtx.lineWidth = 2; sCtx.strokeRect(wx, wy, ww, wh);
-      // 門
-      sCtx.fillStyle = (G.bossState === 'warning' && G.bossTargetRoom === 'desk') ? '#451a03' : '#78350f';
-      sCtx.fillRect(14, 22, 26, h - 44);
-    } else if (G.room === 'pantry') {
-      // 咖啡機 + 水機
-      sCtx.fillStyle = '#92400e'; sCtx.fillRect(w * 0.34, h - 54, 72, 32);
-      sCtx.fillStyle = '#334155'; sCtx.fillRect(w * 0.37, h - 72, 24, 18);
-      sCtx.fillStyle = '#38bdf8'; sCtx.fillRect(w * 0.52, h - 76, 16, 22);
-    } else if (G.room === 'copier') {
-      // 影印機 + 掃描綠光
-      sCtx.fillStyle = '#64748b'; sCtx.fillRect(w * 0.35, h - 62, 76, 40);
-      sCtx.fillStyle = '#e2e8f0'; sCtx.fillRect(w * 0.38, h - 58, 52, 10);
-      const scanX = w * 0.38 + ((Math.sin(now * 0.005) + 1) * 0.5) * 44;
-      sCtx.fillStyle = '#22c55e'; sCtx.fillRect(scanX, h - 58, 6, 10);
-    }
-  }
-
-  // 畫玩家角色（右側）
-  const px = G.room === 'restroom' ? w * 0.5 : w * 0.78;
-  const py = h - 30;
-  const bob = Math.sin(now * 0.008) * 2;
-  // 身體
-  sCtx.fillStyle = G.isWorking ? '#059669' : '#4f46e5';
-  sCtx.beginPath(); sCtx.arc(px, py + 4 + bob, 13, Math.PI, 0); sCtx.fill();
-  // 頭
-  sCtx.fillStyle = '#fde68a';
-  sCtx.beginPath(); sCtx.arc(px, py - 12 + bob, 10, 0, Math.PI * 2); sCtx.fill();
-  // 假裝認真光環 or 摸魚圖標
-  sCtx.font = '14px sans-serif'; sCtx.textAlign = 'center';
-  if (G.room === 'desk' && G.isWorking) {
-    sCtx.strokeStyle = '#fbbf24'; sCtx.lineWidth = 2;
-    sCtx.beginPath(); sCtx.ellipse(px, py - 25 + bob, 10, 3, 0, 0, Math.PI * 2); sCtx.stroke();
-  } else {
-    const iconMap = { book:'📖', youtube:'📺', whatsapp:'💬', nails:'💅', brows:'✏️', stocks:'📈', ticket:'🛒', sleep:'💤' };
-    const icon = G.room === 'restroom' ? '📱' : (G.room === 'desk' ? iconMap[G.activity] : '🔍');
-    sCtx.fillText(icon, px + 18, py - 16 + bob);
-  }
-  // 辦公桌與電腦
-  if (G.room === 'desk') {
-    sCtx.fillStyle = '#b45309'; sCtx.fillRect(px - 36, h - 26, 62, 10);
-    sCtx.fillStyle = G.isWorking ? '#10b981' : '#38bdf8'; sCtx.fillRect(px - 32, h - 42, 18, 14);
-  }
-
-  // 畫巡邏主管（只在主管鎖定目前房間時走入畫面）
-  if (G.bossState === 'warning' && G.bossTargetRoom === G.room && G.room !== 'restroom') {
-    const prog = 1 - Math.max(0, G.bossWarnLeft / G.bossWarnTotal);
-    const bx = 26 + prog * (px - 86);
-    const by = h - 30;
-    const step = Math.abs(Math.sin(now * 0.018)) * 3;
-    // 紅色視線錐
-    const cone = sCtx.createLinearGradient(bx + 10, by - 12, bx + 95, by - 12);
-    cone.addColorStop(0, 'rgba(239,68,68,0.45)');
-    cone.addColorStop(1, 'rgba(239,68,68,0)');
-    sCtx.fillStyle = cone;
-    sCtx.beginPath();
-    sCtx.moveTo(bx + 8, by - 12);
-    sCtx.lineTo(bx + 96, by - 32);
-    sCtx.lineTo(bx + 96, by + 10);
-    sCtx.closePath(); sCtx.fill();
-
-    // 西裝身體＋紅領帶
-    sCtx.fillStyle = '#1e293b'; sCtx.fillRect(bx - 9, by - 4 - step, 18, 22);
-    sCtx.fillStyle = '#ef4444'; sCtx.fillRect(bx - 2, by - 2 - step, 4, 13);
-    // 頭＋生氣符號
-    sCtx.fillStyle = '#fcd34d'; sCtx.beginPath(); sCtx.arc(bx, by - 14 - step, 10, 0, Math.PI * 2); sCtx.fill();
-    sCtx.fillStyle = '#0f172a'; sCtx.fillRect(bx - 7, by - 17 - step, 14, 3);
-    sCtx.font = '12px sans-serif'; sCtx.fillText('💢', bx + 11, by - 22 - step);
-
-    // 玩家流冷汗
-    if (!G.isWorking) {
-      sCtx.fillStyle = '#38bdf8';
-      sCtx.beginPath(); sCtx.arc(px - 12, py - 18 + (now * 0.03 % 12), 2.5, 0, Math.PI * 2); sCtx.fill();
-    }
-  }
-
-  sCtx.restore();
-}
-
-/* =========================================================
-   結算系統（自動判斷最尊貴的隱藏結局！）
-   ========================================================= */
-function finishGame(forcedEndingId) {
-  G.running = false;
-  G.paused = false;
+function finishGame(forcedId) {
+  G.running = false; G.paused = false;
   cancelAnimationFrame(G.rafId);
-
-  let endId = forcedEndingId;
-  if (!endId) {
-    if (G.quests.affair.hasBlackmail) endId = 'blackmail_boss';
-    else if (G.quests.debt.paid && G.money >= 2500) endId = 'rich_quit';
-    else if (G.score >= 650 && G.hp >= 70) endId = 'time_master';
-    else if (G.quests.snitch.resolved) endId = 'shadow_fixer';
-    else endId = 'chill_survive';
+  let id = forcedId;
+  if (!id) {
+    if (G.affairCount >= 2) id = 'love_master';
+    else if (G.debtPaid && G.money >= 2200) id = 'rich_quit';
+    else if (G.score >= 650 && G.hp >= 75) id = 'stealth_god';
+    else if (G.internFlipped) id = 'shadow_fixer';
+    else id = 'chill_end';
   }
+  const end = ENDINGS.find(e => e.id === id) || ENDINGS[5];
+  const isNew = saveEnding(end.id);
+  const good = !['affair_boom', 'debt_shame', 'fired'].includes(end.id);
+  good ? sfxWin() : sfxBoom();
 
-  const ending = ENDINGS.find(e => e.id === endId) || ENDINGS[4];
-  const isNew = unlockEnding(ending.id);
-  const isGood = !['fired', 'debt_shame', 'toilet_legend'].includes(ending.id);
-
-  if (isGood) {
-    sfxSuccess();
-    launchFireworks();
-    G.lastFrameTime = performance.now();
-    G.rafId = requestAnimationFrame(gameLoop);
-  } else {
-    sfxCaught();
-  }
-
-  document.getElementById('modal-overlay').classList.add('hidden');
-  document.getElementById('modal-call').classList.add('hidden');
-  document.getElementById('modal-quests').classList.add('hidden');
+  document.getElementById('modal-blame').classList.add('hidden');
+  document.getElementById('mini-stock').classList.add('hidden');
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-end').classList.remove('hidden');
-
-  document.getElementById('end-badge').textContent = isNew ? '✨ 新結局解鎖！已收入圖鑑' : `🏆 已收集結局 (${getUnlockedEndings().length}/${ENDINGS.length})`;
-  document.getElementById('end-emoji').textContent = ending.emoji;
-  document.getElementById('end-title').textContent = ending.title;
-  document.getElementById('end-desc').textContent = ending.desc;
+  document.getElementById('end-badge').textContent = isNew ? '✨ 解鎖新結局！' : `🏆 圖鑑 ${getUnlocked().length}/${ENDINGS.length}`;
+  document.getElementById('end-emoji').textContent = end.emoji;
+  document.getElementById('end-title').textContent = end.title;
+  document.getElementById('end-desc').textContent = end.desc;
   document.getElementById('end-score').textContent = G.score;
   document.getElementById('end-money').textContent = `$${G.money}`;
   document.getElementById('end-hp').textContent = `${G.hp}%`;
-
-  const tags = [
-    G.mod.label,
-    G.quests.debt.paid ? '💸 外債已清' : '💸 尚有外債',
-    G.quests.affair.hasBlackmail ? '📸 手握黑料' : (G.quests.affair.allyBoss ? '🤐 主管放水' : ''),
-    G.quests.snitch.resolved ? '🕵️ 揪出內鬼' : ''
-  ].filter(Boolean);
-  document.getElementById('end-summary-tags').innerHTML = tags.map(t =>
-    `<span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-200">${t}</span>`
-  ).join('');
 }
 
 /* =========================================================
-   主遊戲迴圈 (60fps)
+   虛擬搖桿 + 點擊地面行走 + 鍵盤控制
    ========================================================= */
-let passiveAcc = 0;
-function gameLoop(now) {
-  const dt = Math.min(0.08, (now - G.lastFrameTime) / 1000);
-  G.lastFrameTime = now;
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const joyBase = document.getElementById('joy-base');
+const joyKnob = document.getElementById('joy-knob');
 
-  // 全屏粒子更新（結算煙花亦運作）
-  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= p.decay;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    fxCtx.globalAlpha = p.life;
-    fxCtx.fillStyle = p.color;
-    fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.fill();
+function updateJoy(cx, cy) {
+  const r = joyBase.getBoundingClientRect();
+  const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  let dx = cx - ox, dy = cy - oy;
+  const maxD = r.width * 0.36, d = Math.hypot(dx, dy);
+  if (d > maxD) { dx = dx / d * maxD; dy = dy / d * maxD; }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  G.joy.dx = dx / maxD; G.joy.dy = dy / maxD;
+  G.p.target = null;
+}
+joyBase.addEventListener('pointerdown', e => { e.preventDefault(); joyBase.setPointerCapture(e.pointerId); G.joy.active = true; updateJoy(e.clientX, e.clientY); });
+joyBase.addEventListener('pointermove', e => { if (G.joy.active) updateJoy(e.clientX, e.clientY); });
+function endJoy() { G.joy.active = false; G.joy.dx = 0; G.joy.dy = 0; joyKnob.style.transform = 'translate(0,0)'; }
+joyBase.addEventListener('pointerup', endJoy);
+joyBase.addEventListener('pointercancel', endJoy);
+
+// 點擊畫布直接行過去（單手極致自由！）
+canvas.addEventListener('pointerdown', e => {
+  if (!G.running || G.paused) return;
+  const r = canvas.getBoundingClientRect();
+  const tx = ((e.clientX - r.left) / r.width) * VW;
+  const ty = ((e.clientY - r.top) / r.height) * VH;
+  G.p.target = { x: tx, y: ty };
+  burst(tx, ty, '#38bdf8', 5);
+});
+
+window.addEventListener('keydown', e => {
+  G.keys[e.code] = true;
+  if (e.code === 'Space' && G.running && !G.paused) { e.preventDefault(); onActionDown(); }
+});
+window.addEventListener('keyup', e => {
+  G.keys[e.code] = false;
+  if (e.code === 'Space') onActionUp();
+});
+
+/* =========================================================
+   NPC AI 與主更新迴圈
+   ========================================================= */
+function updateNPC(npc, dt) {
+  if (!npc) return;
+  if (npc.bubbleT > 0) npc.bubbleT -= dt;
+  if (npc.stunT > 0) { npc.stunT -= dt; return; }
+
+  // 消防演練 -> 全部衝向門口！
+  if (G.fireDrillT > 0) {
+    npc.target = { x: 180, y: 540 };
+  } else if (G.cat) {
+    // 橘貓分散注意力！
+    npc.angle = Math.atan2(G.cat.y - npc.y, G.cat.x - npc.x);
+    setBubble(npc, '😍好得意!', 0.4);
+    return;
+  } else if (G.roach && Math.hypot(npc.x - G.roach.x, npc.y - G.roach.y) < 90) {
+    // 被曱甴嚇退！
+    const a = Math.atan2(npc.y - G.roach.y, npc.x - G.roach.x);
+    moveWithCollide(npc, Math.cos(a) * npc.speed * 1.2 * dt, Math.sin(a) * npc.speed * 1.2 * dt);
+    setBubble(npc, '😱有曱甴!!', 0.6);
+    return;
   }
-  fxCtx.globalAlpha = 1;
 
-  if (G.running && !G.paused) {
-    G.elapsed += dt;
-    if (G.elapsed >= G.duration) {
-      finishGame();
+  // 踩中水氹 -> 滑倒暈 3.8 秒！
+  if (npc.kind !== 'granny') {
+    const wet = G.puddles.find(pd => Math.hypot(npc.x - pd.x, npc.y - pd.y) < pd.r);
+    if (wet && Math.random() < dt * 2.2) {
+      npc.stunT = 3.8;
+      setBubble(npc, '💫哎呀跣親!', 3.2);
+      sfxPop(); burst(npc.x, npc.y, '#38bdf8', 10);
+      addScore(25, npc.x, npc.y - 16);
       return;
     }
-
-    if (G.comboTimer > 0) {
-      G.comboTimer -= dt;
-      if (G.comboTimer <= 0) G.combo = 0;
-    }
-    if (G.shieldBuff > 0) G.shieldBuff = Math.max(0, G.shieldBuff - dt);
-    if (G.exploreCooldown > 0) G.exploreCooldown = Math.max(0, G.exploreCooldown - dt);
-
-    // 被動摸魚得分
-    if (G.room === 'desk' && !G.isWorking) {
-      passiveAcc += dt * ACTIVITIES[G.activity].rate;
-      if (passiveAcc >= 1) {
-        const add = Math.floor(passiveAcc);
-        passiveAcc -= add;
-        G.score += Math.round(add * DIFFS[G.diffKey].scoreMult * G.mod.scoreMult);
-      }
-    }
-
-    // 洗手間腳麻計時
-    if (G.room === 'restroom') {
-      G.toiletMeter = Math.min(100, G.toiletMeter + dt * 5.2);
-      updateToiletUI();
-      if (G.toiletMeter >= 100) { finishGame('toilet_legend'); return; }
-    } else if (G.toiletMeter > 0) {
-      G.toiletMeter = Math.max(0, G.toiletMeter - dt * 8);
-    }
-
-    // 主管巡邏
-    tickBossAI(dt);
-
-    // 小遊戲即時動態
-    tickStocks(dt);
-    tickSleep(dt);
-
-    // 書本彩蛋 / YT廣告 / WA八卦
-    G.bookHeartTimer -= dt;
-    if (G.bookHeartTimer <= 0) {
-      G.bookHeartTimer = randRange(6, 10);
-      if (G.room === 'desk' && G.activity === 'book' && !G.isWorking) spawnBookHeart();
-    }
-    G.ytAdTimer -= dt;
-    if (G.ytAdTimer <= 0) {
-      G.ytAdTimer = randRange(9, 14);
-      if (G.room === 'desk' && G.activity === 'youtube' && !G.isWorking) {
-        const btn = document.getElementById('yt-skip-ad');
-        btn.classList.remove('hidden');
-        setTimeout(() => btn.classList.add('hidden'), 3800);
-      }
-    }
-    G.waTimer -= dt;
-    if (G.waTimer <= 0) {
-      G.waTimer = randRange(9, 15);
-      const g = WA_GOSSIPS[Math.floor(Math.random() * WA_GOSSIPS.length)];
-      pushWAMessage(g.who, g.msg);
-      if (G.activity !== 'whatsapp' || G.room !== 'desk') {
-        document.getElementById('wa-unread-dot').classList.remove('hidden');
-      }
-    }
-
-    // 💸 外債追數來電支線自動觸發
-    if (!G.quests.debt.paid && G.elapsed >= G.quests.debt.nextTrigger && G.bossState === 'idle') {
-      triggerDebtCall();
-    }
-
-    // 隨機街坊事件
-    G.eventTimer -= dt;
-    if (G.eventTimer <= 0 && G.bossState === 'idle') {
-      G.eventTimer = randRange(26, 36);
-      const ev = NEIGHBOR_EVENTS[Math.floor(Math.random() * NEIGHBOR_EVENTS.length)];
-      openStoryModal({
-        tag: '🏢 辦事處突發小劇場',
-        emoji: ev.emoji,
-        headerBg: 'bg-sky-600',
-        title: ev.title,
-        body: ev.body,
-        choices: ev.choices
-      });
-    }
-
-    updateHUD();
   }
 
-  if (G.running) {
-    drawOfficeStage(now);
-    G.rafId = requestAnimationFrame(gameLoop);
-  } else if (particles.length > 0) {
-    G.rafId = requestAnimationFrame(gameLoop);
+  if (npc.waitT > 0) { npc.waitT -= dt; return; }
+  const dx = npc.target.x - npc.x, dy = npc.target.y - npc.y, d = Math.hypot(dx, dy);
+  if (d < 8) {
+    if (npc.state === 'fix_copier') {
+      npc.waitT = 4.5; npc.state = 'patrol';
+      setBubble(npc, '🔧整好喇', 2);
+    } else if (npc.state === 'snitching') {
+      npc.state = 'patrol';
+      addHp(-15); sfxBoom();
+      showBanner('📸 實習生告密成功！飯碗 -15%！');
+    } else {
+      npc.waitT = 1.0 + Math.random() * 1.5;
+      if (npc.kind === 'boss' && G.mod.partyBuff && Math.random() < 0.45) npc.target = { x: 82, y: 312 };
+      else if (npc.kind === 'boss' && G.bossTrait.prefer && Math.random() < 0.45) npc.target = G.bossTrait.prefer;
+      else npc.target = WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)];
+    }
+  } else {
+    const spd = npc.state === 'snitching' ? npc.speed * 1.35 : npc.speed;
+    npc.angle = Math.atan2(dy, dx);
+    moveWithCollide(npc, (dx / d) * spd * dt, (dy / d) * spd * dt);
+  }
+
+  // 視線偵測（主角／外套假人／地下情對象）
+  if (npc.viewDist > 0 && G.fireDrillT <= 0) {
+    // 正宮睇到秘密對象或曖昧收據 -> 修羅場！
+    if (npc.kind === 'spouse') {
+      if (G.lover && canNPCSee(npc, G.lover.x, G.lover.y)) { finishGame('affair_boom'); return; }
+      const ev = G.pickups.find(k => k.type === 'evidence');
+      if (ev && canNPCSee(npc, ev.x, ev.y)) { finishGame('affair_boom'); return; }
+    }
+    // 偵測玩家（若外套假人喺工位，會先被假人吸引！）
+    if (G.decoy && canNPCSee(npc, G.decoy.x, G.decoy.y) && npc.kind === 'boss') {
+      setBubble(npc, '😇好勤力喎', 1.2);
+    } else if (canNPCSee(npc, G.p.x, G.p.y)) {
+      if (npc.kind === 'boss' || npc.kind === 'boss2') {
+        // 喺自己工位乖乖坐定？當裝忙安全！
+        const atDesk = Math.hypot(G.p.x - SPOTS.myDesk.x, G.p.y - SPOTS.myDesk.y) < 34 && !G.debtCall;
+        if (!atDesk) {
+          npc.alertProg += dt * 1.45;
+          if (npc.alertProg >= 1) triggerCaught('boss');
+        }
+      } else if (npc.kind === 'intern' && G.internTrait.snitch && !G.internFlipped && npc.state === 'patrol') {
+        npc.state = 'snitching'; npc.target = { x: G.boss.x, y: G.boss.y };
+        setBubble(npc, '📸影到你摸魚!', 3);
+        showBanner('🕵️ 被實習生影到！快追上去塞茶或掟紙球！');
+      }
+    } else {
+      npc.alertProg = Math.max(0, npc.alertProg - dt * 0.9);
+    }
   }
 }
 
-updateStartGalleryBadge();
+function update(dt) {
+  G.elapsed += dt;
+  if (G.elapsed >= G.duration) { finishGame(); return; }
+  if (G.p.bubbleT > 0) G.p.bubbleT -= dt;
+  if (G.p.speedBoost > 0) G.p.speedBoost -= dt;
+  if (G.copierCD > 0) G.copierCD -= dt;
+  if (G.copierSmoke > 0) G.copierSmoke -= dt;
+  if (G.blackoutT > 0) G.blackoutT -= dt;
+  if (G.fireDrillT > 0) G.fireDrillT -= dt;
+  if (G.decoy) { G.decoy.ttl -= dt; if (G.decoy.ttl <= 0) G.decoy = null; }
+
+  // 玩家移動（搖桿 / 鍵盤 / 點擊目標）
+  let ix = G.joy.dx, iy = G.joy.dy;
+  if (G.keys.KeyW || G.keys.ArrowUp) iy -= 1;
+  if (G.keys.KeyS || G.keys.ArrowDown) iy += 1;
+  if (G.keys.KeyA || G.keys.ArrowLeft) ix -= 1;
+  if (G.keys.KeyD || G.keys.ArrowRight) ix += 1;
+
+  const baseSpd = (G.p.speedBoost > 0 ? 156 : 112);
+  // 踩水氹滑行小加速！
+  const onPuddle = G.puddles.some(pd => Math.hypot(G.p.x - pd.x, G.p.y - pd.y) < pd.r);
+  const spd = onPuddle ? baseSpd * 1.28 : baseSpd;
+
+  if (Math.hypot(ix, iy) > 0.08) {
+    G.p.target = null;
+    const len = Math.hypot(ix, iy);
+    const vx = (ix / Math.max(1, len)) * spd, vy = (iy / Math.max(1, len)) * spd;
+    G.p.angle = Math.atan2(vy, vx);
+    moveWithCollide(G.p, vx * dt, vy * dt);
+  } else if (G.p.target) {
+    const dx = G.p.target.x - G.p.x, dy = G.p.target.y - G.p.y, d = Math.hypot(dx, dy);
+    if (d < 5) G.p.target = null;
+    else { G.p.angle = Math.atan2(dy, dx); moveWithCollide(G.p, (dx / d) * spd * dt, (dy / d) * spd * dt); }
+  }
+
+  // 洗手間腳麻計時
+  if (isInRestroom(G.p.x, G.p.y)) {
+    G.toiletMeter += dt * 7.2;
+    if (G.toiletMeter >= 100) { finishGame('fired'); return; }
+  } else {
+    G.toiletMeter = Math.max(0, G.toiletMeter - dt * 14);
+  }
+
+  // 📞 追數來電聲浪機制
+  if (G.debtCall) {
+    G.debtCall.timeLeft -= dt;
+    if (G.p.holdingAction && G.nearHint && G.nearHint.type === 'whisper') {
+      G.debtCall.whisperProg += dt * 0.34;
+      G.debtCall.waveR = 24 + Math.sin(G.elapsed * 10) * 5;
+      if (G.debtCall.whisperProg >= 1) {
+        G.debtCall = null; sfxWin(); addScore(50);
+        showBanner('🤫 成功壓聲敷衍追數哥！+50🐟！');
+      }
+    } else {
+      G.debtCall.waveR = 46 + Math.sin(G.elapsed * 12) * 14;
+      // 聲浪碰到主管 -> 驚動扣飯碗！
+      if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) < G.debtCall.waveR + 14) {
+        G.debtCall = null; G.debtFails++;
+        sfxBoom(); addHp(-18);
+        showBanner('📢 追數聲太大被主管聽到！飯碗 -18%！');
+        if (G.debtFails >= 2) { finishGame('debt_shame'); return; }
+      }
+    }
+    if (G.debtCall && G.debtCall.timeLeft <= 0) {
+      G.debtCall = null; G.debtFails++;
+      if (G.debtFails >= 2) { finishGame('debt_shame'); return; }
+      addHp(-14); showBanner('📞 追數哥掛線發火！下次會打公司固話！');
+    }
+  }
+
+  // 紙球飛行與命中檢測
+  for (let i = G.balls.length - 1; i >= 0; i--) {
+    const b = G.balls[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    // 命中垃圾桶 -> 射門得分！
+    if (Math.hypot(b.x - SPOTS.trash.x, b.y - SPOTS.trash.y) < 22) {
+      sfxCoin(); addScore(32, SPOTS.trash.x, SPOTS.trash.y - 12);
+      burst(SPOTS.trash.x, SPOTS.trash.y, '#fbbf24', 12);
+      G.balls.splice(i, 1); continue;
+    }
+    // 命中實習生（截停告密！）或 主管（暈 2 秒搞笑！）
+    if (G.intern && Math.hypot(b.x - G.intern.x, b.y - G.intern.y) < 18) {
+      G.intern.stunT = 3.5; G.intern.state = 'patrol';
+      setBubble(G.intern, '💥邊個掟我!', 2.5); sfxPop(); addScore(30, G.intern.x, G.intern.y - 12);
+      G.balls.splice(i, 1); continue;
+    }
+    if (Math.hypot(b.x - G.boss.x, b.y - G.boss.y) < 18) {
+      G.boss.stunT = 2.2; setBubble(G.boss, '💥邊個掟紙球?!', 2.2); sfxPop();
+      G.balls.splice(i, 1); continue;
+    }
+    if (b.life <= 0 || WALLS.some(w => circleRectHit(b.x, b.y, 4, w))) G.balls.splice(i, 1);
+  }
+
+  // NPC & 隨機事件生命週期
+  updateNPC(G.boss, dt);
+  updateNPC(G.boss2, dt);
+  updateNPC(G.intern, dt);
+  if (G.spouse) { updateNPC(G.spouse, dt); G.spouse.lifeT -= dt; if (G.spouse.lifeT <= 0) G.spouse = null; }
+  if (G.granny) { updateNPC(G.granny, dt); G.granny.lifeT -= dt; if (G.granny.lifeT <= 0) G.granny = null; }
+  if (G.lover) { G.lover.ttl -= dt; if (G.lover.ttl <= 0) G.lover = null; }
+  if (G.cat) {
+    G.cat.ttl -= dt; G.cat.x += G.cat.vx * dt; G.cat.y += G.cat.vy * dt;
+    if (G.cat.x < 35 || G.cat.x > VW - 35) G.cat.vx *= -1;
+    if (G.cat.y < 100 || G.cat.y > 520) G.cat.vy *= -1;
+    if (G.cat.ttl <= 0) G.cat = null;
+  }
+  if (G.roach) {
+    G.roach.ttl -= dt; G.roach.x += G.roach.vx * dt; G.roach.y += G.roach.vy * dt;
+    if (G.roach.x < 35 || G.roach.x > VW - 35) G.roach.vx *= -1;
+    if (G.roach.y < 100 || G.roach.y > 520) G.roach.vy *= -1;
+    if (G.roach.ttl <= 0) G.roach = null;
+  }
+  for (let i = G.pickups.length - 1; i >= 0; i--) {
+    G.pickups[i].ttl -= dt; if (G.pickups[i].ttl <= 0) G.pickups.splice(i, 1);
+  }
+
+  // 不重複事件定時抽牌
+  G.eventTimer -= dt;
+  if (G.eventTimer <= 0) {
+    G.eventTimer = 11 + Math.random() * 4.5;
+    triggerNextEvent();
+  }
+
+  // 股價即時跳動
+  G.stockTick += dt;
+  if (G.stockTick >= 0.7) {
+    G.stockTick = 0;
+    G.stockPrice = Math.max(30, Math.round((G.stockPrice + (100 - G.stockPrice)*0.08 + (Math.random()-0.48)*18) * 10) / 10);
+    G.stockHist.push(G.stockPrice); if (G.stockHist.length > 26) G.stockHist.shift();
+    drawStock();
+  }
+
+  // 飄字與粒子
+  for (let i = G.floats.length - 1; i >= 0; i--) { G.floats[i].y -= dt * 28; G.floats[i].life -= dt * 1.1; if (G.floats[i].life <= 0) G.floats.splice(i, 1); }
+  for (let i = G.particles.length - 1; i >= 0; i--) { const pt = G.particles[i]; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.life -= dt; if (pt.life <= 0) G.particles.splice(i, 1); }
+
+  updateNearContext();
+  updateHUD();
+}
+
+/* =========================================================
+   🎨 精細 9:16 2D 俯視卡通辦事處繪製（還原概念圖質感！）
+   ========================================================= */
+function draw() {
+  const r = canvas.getBoundingClientRect();
+  if (r.width < 10) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+  }
+  ctx.save();
+  ctx.scale(canvas.width / VW, canvas.height / VH);
+
+  // 1. 整體底色與木紋地板
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, VW, VH);
+  ctx.fillStyle = '#e7c598'; ctx.fillRect(20, 76, 320, 476);
+  // 細膩木地板紋
+  ctx.strokeStyle = 'rgba(146,64,14,0.12)'; ctx.lineWidth = 1;
+  for (let y = 92; y < 550; y += 16) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(340, y); ctx.stroke(); }
+
+  // 區域磁磚底色（主管房地毯、茶水間白磚、洗手間藍磚、門口地墊）
+  ctx.fillStyle = '#cbb3a3'; ctx.fillRect(20, 76, 150, 106); // 主管房地毯
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(20, 256, 98, 112); // 茶水間白磚
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(264, 244, 76, 112); // 洗手間藍磚
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(130, 552, 100, 32); // 入口大門地板
+
+  // 2. 傢俬物件（還原概念圖擺設）
+  // 主管房辦公桌 + 發光機密檔案
+  ctx.fillStyle = '#92400e'; ctx.fillRect(46, 114, 92, 30);
+  if (!G.bossFileLooted) {
+    ctx.fillStyle = 'rgba(251,191,36,0.35)';
+    ctx.beginPath(); ctx.arc(92, 128, 16 + Math.sin(G.elapsed*6)*3, 0, Math.PI*2); ctx.fill();
+    ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📂', 92, 134);
+  }
+  // 影印機 + 卡紙冒煙
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(272, 92, 50, 42);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(278, 98, 38, 18);
+  ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🖨️', 297, 122);
+  if (G.copierSmoke > 0) {
+    ctx.fillStyle = 'rgba(241,245,249,0.78)';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(282 + i*8, 86 - ((G.elapsed*30 + i*10)%18), 7, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  // 茶水間廚櫃 + 發光凍檸茶
+  ctx.fillStyle = '#b45309'; ctx.fillRect(26, 262, 86, 24);
+  ctx.fillStyle = 'rgba(251,191,36,0.35)';
+  ctx.beginPath(); ctx.arc(92, 274, 13 + Math.sin(G.elapsed*5)*2, 0, Math.PI*2); ctx.fill();
+  ctx.font = '18px sans-serif'; ctx.fillText('☕', 44, 279); ctx.fillText('🧋', 92, 280);
+  // 洗手間馬桶 + 腳麻環
+  ctx.font = '24px sans-serif'; ctx.fillText('🚽', 302, 294);
+  if (G.toiletMeter > 4) {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(272, 332, 60, 7);
+    ctx.fillStyle = G.toiletMeter > 70 ? '#ef4444' : '#38bdf8';
+    ctx.fillRect(272, 332, 60 * (G.toiletMeter/100), 7);
+  }
+  // 自己工位（中間電腦桌＋垃圾桶）＋ 左右工位
+  ctx.fillStyle = '#b45309'; ctx.fillRect(144, 412, 74, 28);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(166, 404, 30, 14);
+  ctx.font = '16px sans-serif'; ctx.fillText('🗑️', SPOTS.trash.x, SPOTS.trash.y + 5);
+  ctx.fillStyle = '#a16207'; ctx.fillRect(26, 444, 52, 26); ctx.fillRect(282, 444, 52, 26);
+
+  // 3. 走廊水氹
+  G.puddles.forEach(pd => {
+    ctx.fillStyle = 'rgba(56,189,248,0.45)';
+    ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.65, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+
+  // 4. 牆壁與隔板
+  WALLS.forEach(w => {
+    ctx.fillStyle = w.kind === 'glass' ? 'rgba(125,211,252,0.65)' : (w.kind === 'cubicle' ? '#cbd5e1' : '#64748b');
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2; ctx.strokeRect(w.x, w.y, w.w, w.h);
+  });
+
+  // 5. 大盆栽掩體
+  PLANTS.forEach(p => {
+    ctx.fillStyle = '#9a3412'; ctx.beginPath(); ctx.arc(p.x, p.y + 4, p.r * 0.58, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(p.x, p.y - 2, p.r * 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(p.x - 4, p.y - 4, p.r * 0.42, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 6. 地上拾取物（曖昧收據、外賣、紅包）& 外套假人
+  G.pickups.forEach(k => {
+    ctx.fillStyle = k.type === 'evidence' ? 'rgba(244,63,94,0.35)' : 'rgba(251,191,36,0.38)';
+    ctx.beginPath(); ctx.arc(k.x, k.y, 16 + Math.sin(G.elapsed * 7) * 3, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(k.icon, k.x, k.y + 7);
+  });
+  if (G.decoy) {
+    ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧥', G.decoy.x, G.decoy.y + 7);
+  }
+
+  // 7. 繪製 NPC 視線錐（紅＝主管、粉＝正宮、黃＝實習生）
+  [G.boss, G.boss2, G.intern, G.spouse].forEach(npc => {
+    if (!npc || npc.stunT > 0 || npc.viewDist <= 0) return;
+    if (npc.kind === 'intern' && G.internFlipped) return;
+    const dist = (G.mod.dark || G.blackoutT > 0) ? npc.viewDist * 0.58 : npc.viewDist;
+    ctx.save();
+    ctx.translate(npc.x, npc.y);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, dist, npc.angle - npc.viewFov / 2, npc.angle + npc.viewFov / 2);
+    ctx.closePath();
+    ctx.fillStyle = npc.coneColor + '42';
+    ctx.fill();
+    ctx.strokeStyle = npc.coneColor + '99';
+    ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  });
+
+  // 8. 繪製角色（秘密對象、阿婆、橘貓、曱甴、NPCs、玩家）
+  if (G.lover) {
+    ctx.fillStyle = 'rgba(244,114,182,0.35)';
+    ctx.beginPath(); ctx.arc(G.lover.x, G.lover.y, 20 + Math.sin(G.elapsed*7)*3, 0, Math.PI*2); ctx.fill();
+    drawChar(G.lover.x, G.lover.y, '#ec4899', '💋', G.lover.bubble);
+  }
+  if (G.granny) drawChar(G.granny.x, G.granny.y, '#a855f7', '👵', G.granny.bubbleT > 0 ? G.granny.bubble : '');
+  if (G.cat) { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐱', G.cat.x, G.cat.y + 7); }
+  if (G.roach) { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🪳', G.roach.x, G.roach.y + 6); }
+
+  if (G.intern) drawChar(G.intern.x, G.intern.y, G.internFlipped ? '#10b981' : '#eab308', G.internFlipped ? '🤝' : '👀', G.intern.bubbleT > 0 ? G.intern.bubble : '');
+  if (G.spouse) drawChar(G.spouse.x, G.spouse.y, '#db2777', '👠', G.spouse.bubbleT > 0 ? G.spouse.bubble : '🍲搵老公');
+  if (G.boss2)  drawChar(G.boss2.x, G.boss2.y, '#ea580c', '🕶️', G.boss2.bubbleT > 0 ? G.boss2.bubble : '');
+  if (G.boss)   drawChar(G.boss.x, G.boss.y, '#1e293b', G.boss.stunT > 0 ? '💫' : '👔', G.boss.bubbleT > 0 ? G.boss.bubble : '');
+
+  // 主角（含盆栽隱身半透明＋追數聲浪波紋！）
+  if (G.debtCall) {
+    ctx.strokeStyle = G.p.holdingAction ? 'rgba(52,211,153,0.75)' : 'rgba(244,63,94,0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(G.p.x, G.p.y, G.debtCall.waveR, 0, Math.PI * 2); ctx.stroke();
+  }
+  const hidden = isInPlantCover(G.p.x, G.p.y);
+  ctx.globalAlpha = hidden ? 0.62 : 1;
+  drawChar(G.p.x, G.p.y, '#2563eb', hidden ? '🫣' : '😎', G.p.bubbleT > 0 ? G.p.bubble : (hidden ? '🌿隱身中' : ''));
+  ctx.globalAlpha = 1;
+
+  // 紙球與粒子
+  ctx.fillStyle = '#fff';
+  G.balls.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill(); });
+  G.particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha = 1;
+
+  // 停電黑暗手電筒特效！
+  if (G.mod.dark || G.blackoutT > 0) {
+    const grd = ctx.createRadialGradient(G.p.x, G.p.y, 42, G.p.x, G.p.y, 175);
+    grd.addColorStop(0, 'rgba(0,0,0,0)');
+    grd.addColorStop(1, 'rgba(2,6,23,0.82)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, VW, VH);
+  }
+
+  // 畫布內飄字
+  G.floats.forEach(f => {
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = '900 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a'; ctx.fillText(f.txt, f.x + 1, f.y + 1);
+    ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y);
+  });
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+function drawChar(x, y, col, emoji, bubble) {
+  // 陰影
+  ctx.fillStyle = 'rgba(15,23,42,0.28)';
+  ctx.beginPath(); ctx.ellipse(x, y + 11, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+  // Q版圓身體
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(emoji, x, y + 6);
+  // 極簡短漫畫氣泡
+  if (bubble) {
+    ctx.font = '700 10px "Noto Sans TC", sans-serif';
+    const tw = ctx.measureText(bubble).width + 12;
+    const bx = Math.max(18, Math.min(VW - tw - 18, x - tw / 2)), by = y - 34;
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 8); ctx.fill();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.fillText(bubble, bx + 6, by + 12.5);
+  }
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - G.lastT) / 1000);
+  G.lastT = now;
+  if (G.running && !G.paused) update(dt);
+  if (G.running) { draw(); G.rafId = requestAnimationFrame(loop); }
+}
+
+updateGalleryBadge();
 </script>
 </body>
 </html>
