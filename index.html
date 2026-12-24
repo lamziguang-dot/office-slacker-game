@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>地區辦事處摸魚王：甩鍋大作戰（動畫互動版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* 震動與被抓包紅閃特效 */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-10px, -4px) rotate(-1.2deg); }
+      30% { transform: translate(10px, 5px) rotate(1.2deg); }
+      45% { transform: translate(-7px, 3px) rotate(-0.7deg); }
+      60% { transform: translate(7px, -3px) rotate(0.7deg); }
+      75% { transform: translate(-4px, 2px) rotate(0deg); }
+    }
+    .animate-shake { animation: shake 0.48s cubic-bezier(.36,.07,.19,.97) both; }
+
+    @keyframes redFlash {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: inset 0 0 60px 18px rgba(239, 68, 68, 0.85); }
+    }
+    .animate-red-flash { animation: redFlash 0.32s ease-in-out 2; }
+
+    /* 角色與小物件動畫 */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .anim-float { animation: floatBob 2.2s ease-in-out infinite; }
+
+    @keyframes pageFlip {
+      0% { transform: perspective(600px) rotateY(0deg); opacity: 1; }
+      50% { transform: perspective(600px) rotateY(-25deg) scale(0.97); opacity: 0.7; }
+      100% { transform: perspective(600px) rotateY(0deg); opacity: 1; }
+    }
+    .anim-page-flip { animation: pageFlip 0.32s ease-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.78) translateY(16px); opacity: 0; }
+      70% { transform: scale(1.03) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .anim-pop-in { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes danmakuScroll {
+      0% { transform: translateX(110%); }
+      100% { transform: translateX(-140%); }
+    }
+    .danmaku-item {
+      position: absolute;
+      white-space: nowrap;
+      font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      animation: danmakuScroll linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes nailGloss {
+      0% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(1.45); transform: scale(1.12); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+    .nail-pop { animation: nailGloss 0.35s ease-out; }
+
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -16px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1.0); }
+    }
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      z-index: 120;
+      font-weight: 900;
+      animation: floatScore 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35), 0 0 2px #fff;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+    }
+    .boss-btn-urgent { animation: pulseDanger 0.55s infinite; }
+
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      filter: brightness(0.96);
+    }
+
+    .excel-grid td, .excel-grid th {
+      border: 1px solid #cbd5e1;
+      padding: 4px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .excel-grid th {
+      background-color: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="w-full h-[100dvh] flex items-center justify-center p-1 sm:p-3 text-slate-800">
+
+  <!-- 全屏粒子與慶祝煙花畫布 -->
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-[110]"></canvas>
+
+  <!-- 主遊戲容器 -->
+  <div id="app-container" class="w-full max-w-2xl h-full max-h-[96dvh] bg-white rounded-3xl shadow-2xl border-2 border-slate-700/40 overflow-hidden flex flex-col relative">
+
+    <!-- ================= 1. 動畫開始畫面 ================= -->
+    <div id="screen-start" class="flex-1 flex flex-col items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-amber-50 via-white to-sky-50 overflow-y-auto">
+      <div class="text-center w-full">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs mb-2 border border-rose-200">
+          🏢 香港地區辦事處動畫版 • 09:00 - 18:00
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          地區辦事處<span class="text-rose-600">摸魚王</span>
+        </h1>
+        <p class="text-base sm:text-lg font-black text-amber-600 mt-0.5">⚡ 甩鍋大作戰 • 互動動畫版 ⚡</p>
+
+        <!-- 封面動態卡通預覽 -->
+        <div class="mt-3 mx-auto max-w-md rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner bg-gradient-to-b from-sky-100 to-amber-50 p-2 relative">
+          <div class="flex items-center justify-around py-1">
+            <div class="text-center anim-float">
+              <div class="text-4xl">😎</div>
+              <div class="text-[10px] font-black text-indigo-700 bg-white/90 px-2 py-0.5 rounded-full mt-1 shadow-sm">瘋狂摸魚</div>
+            </div>
+            <div class="text-2xl font-black text-amber-500 animate-pulse">VS</div>
+            <div class="text-center anim-float" style="animation-delay:0.5s">
+              <div class="text-4xl">😡</div>
+              <div class="text-[10px] font-black text-rose-700 bg-white/90 px-2 py-0.5 rounded-full mt-1 shadow-sm">巡邏主管</div>
+            </div>
+            <div class="text-2xl font-black text-emerald-500 animate-pulse">➔</div>
+            <div class="text-center anim-float" style="animation-delay:1s">
+              <div class="text-4xl">🎭</div>
+              <div class="text-[10px] font-black text-amber-700 bg-white/90 px-2 py-0.5 rounded-full mt-1 shadow-sm">嫁禍甩鍋</div>
+            </div>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-600 mt-1.5 leading-snug px-2">
+            即時動畫辦公室舞台！盯實門外行緊過嚟嘅主管，一邊玩 <b>5 種互動小遊戲</b> 儲連擊 Combo，一邊靠一鍵切屏同三寸不爛之舌撐到 <b>18:00 收工</b>！
+          </p>
+        </div>
+      </div>
+
+      <!-- 難度選擇 -->
+      <div class="w-full max-w-md my-3 space-y-2.5">
+        <button onclick="startGame('easy')" class="btn-3d w-full text-left p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 shadow-[0_4px_0_#10b981] flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🐣</span>
+            <div>
+              <div class="font-black text-emerald-900 text-sm sm:text-base">簡單：實習摸魚仔</div>
+              <div class="text-[11px] text-emerald-700">主管行得慢（2.3秒預警）、輕鬆玩互動小遊戲</div>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-emerald-500 text-white font-bold text-xs shrink-0">開工</span>
+        </button>
+
+        <button onclick="startGame('medium')" class="btn-3d w-full text-left p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 shadow-[0_4px_0_#f59e0b] flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🦊</span>
+            <div>
+              <div class="font-black text-amber-900 text-sm sm:text-base">中等：資深老油條</div>
+              <div class="text-[11px] text-amber-700">1.5秒預警＋偶爾假動作，考驗反應同甩鍋口才</div>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-amber-500 text-white font-bold text-xs shrink-0">開工</span>
+        </button>
+
+        <button onclick="startGame('hard')" class="btn-3d w-full text-left p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 shadow-[0_4px_0_#e11d48] flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">👹</span>
+            <div>
+              <div class="font-black text-rose-900 text-sm sm:text-base">地獄：辦事處毒瘤</div>
+              <div class="text-[11px] text-rose-700">主管急步殺到（0.95秒預警＋高頻假動作），極限保碗！</div>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-rose-600 text-white font-bold text-xs shrink-0">挑戰</span>
+        </button>
+      </div>
+
+      <div class="w-full max-w-md bg-white/85 rounded-2xl p-2.5 border border-slate-200 text-[11px] text-slate-600 grid grid-cols-3 gap-1.5 text-center">
+        <div>🎮 <b>5 種互動動畫</b><br>滑動／連點賺 Combo</div>
+        <div>👀 <b>盯實門外動畫</b><br>主管行近即撳紅掣</div>
+        <div>🎭 <b>轉盤式甩鍋</b><br>緊張判定保住飯碗</div>
+      </div>
+    </div>
+
+    <!-- ================= 2. 遊戲主畫面 ================= -->
+    <div id="screen-game" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+
+      <!-- 頂部 HUD -->
+      <header class="bg-slate-900 text-white px-3 py-2 flex flex-col gap-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-sm">🕒</span>
+            <div class="flex-1 max-w-[155px]">
+              <div class="flex justify-between text-[10px] font-bold text-slate-300 mb-0.5">
+                <span id="hud-time">09:00</span>
+                <span class="text-amber-400">18:00 收工</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                <div id="hud-time-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 連擊 Combo 徽章 -->
+          <div id="hud-combo-badge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-[10px] animate-pulse">
+            🔥 x1.5
+          </div>
+
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <div class="bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700 flex items-center gap-1">
+              <span>🐟</span><span id="hud-slack" class="text-sky-400">0</span>
+            </div>
+            <div class="bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700 flex items-center gap-1">
+              <span>🔥</span><span id="hud-chaos" class="text-rose-400">0</span>
+            </div>
+            <button id="btn-sound" onclick="toggleSound()" class="bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 rounded-lg border border-slate-700 text-xs">🔊</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold text-slate-300 whitespace-nowrap">🍚 飯碗</span>
+          <div class="flex-1 h-2.5 bg-slate-700 rounded-full overflow-hidden p-0.5">
+            <div id="hud-safety-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <span id="hud-safety-text" class="text-[11px] font-black text-emerald-400 w-9 text-right">100%</span>
+        </div>
+      </header>
+
+      <!-- ★ 即時 60fps 辦公室動畫舞台（主管巡邏走動＋玩家摸魚動作＋天色變化） ★ -->
+      <section class="relative mx-2 mt-2 rounded-2xl overflow-hidden border-2 border-slate-300 bg-slate-800 shrink-0 shadow-md" style="height: 132px;">
+        <canvas id="office-stage" class="w-full h-full block"></canvas>
+        <!-- 狀態提示膠囊 -->
+        <div id="stage-banner" class="absolute top-1.5 left-2 right-2 flex items-center justify-between pointer-events-none">
+          <span id="stage-status-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] sm:text-xs font-black shadow">
+            🚪 走道安全 • 放心摸魚
+          </span>
+          <div id="radar-countdown-wrap" class="hidden flex items-center gap-1.5 bg-rose-600/95 px-2.5 py-0.5 rounded-full shadow">
+            <span class="text-[10px] font-black text-white">快切屏!</span>
+            <div class="w-16 sm:w-24 h-2 bg-rose-950/60 rounded-full overflow-hidden">
+              <div id="radar-countdown-bar" class="h-full bg-amber-300 transition-none" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ★ 互動小遊戲螢幕區 ★ -->
+      <main class="flex-1 mx-2 my-2 rounded-2xl border-[3px] border-slate-800 bg-slate-100 shadow-inner overflow-hidden flex flex-col relative min-h-0">
+        <div id="monitor-topbar" class="bg-slate-800 text-slate-200 px-2.5 py-1 text-[11px] flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="monitor-window-title" class="ml-1.5 font-bold truncate">📖 摸魚小說</span>
+          </div>
+          <span id="monitor-rate-badge" class="px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px] shrink-0">爽度 +2/秒</span>
+        </div>
+
+        <div id="monitor-content" class="flex-1 overflow-hidden relative bg-white">
+          <!-- 動態互動小遊戲畫布與介面 -->
+        </div>
+      </main>
+
+      <!-- 底部操作列：5 種摸魚切換 + 超大紅色一鍵切屏掣 -->
+      <footer class="px-2 pb-2.5 pt-1.5 flex flex-col gap-1.5 shrink-0 bg-slate-50 border-t border-slate-200">
+        <div class="grid grid-cols-5 gap-1.5">
+          <button onclick="selectActivity('book')" id="tab-book" class="activity-tab btn-3d py-1.5 px-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center">
+            <span class="text-base sm:text-lg leading-none">📖</span>
+            <span class="text-[10px] font-bold mt-0.5">看書</span>
+          </button>
+          <button onclick="selectActivity('youtube')" id="tab-youtube" class="activity-tab btn-3d py-1.5 px-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center">
+            <span class="text-base sm:text-lg leading-none">📺</span>
+            <span class="text-[10px] font-bold mt-0.5">YouTube</span>
+          </button>
+          <button onclick="selectActivity('whatsapp')" id="tab-whatsapp" class="activity-tab btn-3d py-1.5 px-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center relative">
+            <span class="text-base sm:text-lg leading-none">💬</span>
+            <span class="text-[10px] font-bold mt-0.5">WhatsApp</span>
+            <span id="wa-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center animate-bounce">!</span>
+          </button>
+          <button onclick="selectActivity('nails')" id="tab-nails" class="activity-tab btn-3d py-1.5 px-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center">
+            <span class="text-base sm:text-lg leading-none">💅</span>
+            <span class="text-[10px] font-bold mt-0.5">做指甲</span>
+          </button>
+          <button onclick="selectActivity('brows')" id="tab-brows" class="activity-tab btn-3d py-1.5 px-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center">
+            <span class="text-base sm:text-lg leading-none">✏️</span>
+            <span class="text-[10px] font-bold mt-0.5">畫眉毛</span>
+          </button>
+        </div>
+
+        <button id="btn-boss-key" onclick="toggleBossKey()" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-base shadow-[0_4px_0_#991b1b] flex items-center justify-center gap-2 tracking-wide">
+          <span>⚡ 一鍵切屏（假裝做嘢）</span>
+          <span class="hidden sm:inline text-[11px] font-bold bg-black/25 px-2 py-0.5 rounded-lg">Space</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- ================= 3. 動態事件 / 甩鍋轉盤彈窗 ================= -->
+    <div id="modal-overlay" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div id="modal-card" class="anim-pop-in w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-slate-200 overflow-hidden flex flex-col max-h-[92%]">
+        <div id="modal-header" class="px-4 py-3 bg-amber-500 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2 font-black text-base">
+            <span id="modal-tag-icon">📢</span>
+            <span id="modal-tag-text">突發事件！</span>
+          </div>
+          <span class="text-[11px] font-bold bg-black/20 px-2.5 py-0.5 rounded-full">時間暫停</span>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3">
+          <div class="flex items-start gap-3">
+            <div id="modal-avatar" class="anim-float w-14 h-14 rounded-2xl bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-3xl shrink-0 shadow-sm">
+              👵
+            </div>
+            <div class="flex-1 bg-slate-50 rounded-2xl rounded-tl-none p-3 border border-slate-200">
+              <div id="modal-speaker" class="font-black text-slate-900 text-xs sm:text-sm mb-1">陳師奶</div>
+              <p id="modal-dialogue" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- 緊張甩鍋判定條動畫 -->
+          <div id="modal-judge-bar" class="hidden rounded-2xl p-3 bg-slate-900 text-white text-center space-y-2">
+            <div class="text-xs font-black text-amber-300 animate-pulse">🥁 主管審核藉口中……</div>
+            <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+              <div id="modal-judge-fill" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-emerald-400 transition-all duration-700" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <div id="modal-result-box" class="hidden rounded-2xl p-3.5 border-2 text-xs sm:text-sm leading-relaxed font-bold"></div>
+          <div id="modal-choices" class="space-y-2"></div>
+
+          <button id="modal-continue-btn" onclick="closeModal()" class="hidden btn-3d w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#334155]">
+            繼續返工摸魚 ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 4. 煙花慶祝結局畫面 ================= -->
+    <div id="screen-end" class="hidden flex-1 flex flex-col items-center justify-center p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white text-center overflow-y-auto">
+      <div id="end-emoji" class="text-6xl mb-2 anim-float">🏆</div>
+      <div id="end-subtitle" class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1">18:00 準時收工！</div>
+      <h2 id="end-title" class="text-2xl sm:text-3xl font-black text-white mb-2">《傳奇甩鍋之王》</h2>
+      <p id="end-desc" class="text-xs sm:text-sm text-slate-300 max-w-md mb-5 leading-relaxed"></p>
+
+      <div class="w-full max-w-md bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/15 grid grid-cols-3 gap-2.5 mb-5">
+        <div class="bg-black/25 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">摸魚爽度</div>
+          <div id="end-slack" class="text-xl font-black text-sky-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-black/25 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">搞事破壞值</div>
+          <div id="end-chaos" class="text-xl font-black text-rose-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-black/25 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">剩餘飯碗</div>
+          <div id="end-safety" class="text-xl font-black text-emerald-400 mt-0.5">0%</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 w-full max-w-md">
+        <button onclick="restartSameDifficulty()" class="btn-3d flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-sm sm:text-base shadow-[0_4px_0_#b45309]">
+          🔄 再玩一次
+        </button>
+        <button onclick="backToStart()" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#334155]">
+          🏠 切換難度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. Web Audio 動感音效引擎
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(680, 'triangle', 0.055, 0.09, 460); },
+      pop(pitch = 0) { this.playTone(540 + pitch * 55, 'sine', 0.08, 0.11, 820 + pitch * 60); },
+      bossKey() { this.playTone(920, 'square', 0.07, 0.09, 1480); },
+      footstep() { this.playTone(170, 'triangle', 0.05, 0.08, 95); },
+      warning() {
+        this.playTone(540, 'sawtooth', 0.11, 0.08, 460);
+        setTimeout(() => this.playTone(620, 'sawtooth', 0.11, 0.08, 520), 130);
+      },
+      msgDing() {
+        this.playTone(880, 'sine', 0.07, 0.09);
+        setTimeout(() => this.playTone(1320, 'sine', 0.11, 0.09), 75);
+      },
+      caught() {
+        this.playTone(300, 'sawtooth', 0.22, 0.16, 110);
+        setTimeout(() => this.playTone(210, 'sawtooth', 0.34, 0.16, 85), 170);
+      },
+      success() {
+        this.playTone(523, 'triangle', 0.09, 0.11);
+        setTimeout(() => this.playTone(659, 'triangle', 0.09, 0.11), 80);
+        setTimeout(() => this.playTone(784, 'triangle', 0.18, 0.12), 160);
+      },
+      fail() {
+        this.playTone(330, 'sawtooth', 0.14, 0.11, 250);
+        setTimeout(() => this.playTone(230, 'sawtooth', 0.26, 0.11, 145), 130);
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('btn-sound').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.click();
+    }
+
+    /* =========================================================================
+       2. 全屏 60fps 粒子特效引擎（星光、愛心、汗滴、慶祝煙花）
+       ========================================================================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const particles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    function spawnParticles(x, y, count = 12, palette = ['#f43f5e', '#f59e0b', '#38bdf8', '#a855f7', '#10b981']) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.8 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.2,
+          size: 4 + Math.random() * 5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 1.0,
+          decay: 0.02 + Math.random() * 0.02,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          shape: Math.random() < 0.5 ? 'rect' : 'circle'
+        });
+      }
+    }
+
+    function launchFireworks() {
+      for (let b = 0; b < 5; b++) {
+        setTimeout(() => {
+          spawnParticles(
+            window.innerWidth * (0.2 + Math.random() * 0.6),
+            window.innerHeight * (0.2 + Math.random() * 0.35),
+            28,
+            ['#fbbf24', '#f43f5e', '#38bdf8', '#34d399', '#e879f9']
+          );
+        }, b * 240);
+      }
+    }
+
+    function updateParticles() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= p.decay;
+        p.rot += p.vrot;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+    }
+
+    /* =========================================================================
+       3. 即時 60fps 辦公室動畫舞台（天空變化＋主管走近＋主角 6 種動作動畫！）
+       ========================================================================= */
+    const stageCanvas = document.getElementById('office-stage');
+    const sCtx = stageCanvas.getContext('2d');
+    let stageLastStep = 0;
+
+    function syncStageSize() {
+      const rect = stageCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (stageCanvas.width !== Math.round(rect.width * dpr) || stageCanvas.height !== Math.round(rect.height * dpr)) {
+          stageCanvas.width = Math.round(rect.width * dpr);
+          stageCanvas.height = Math.round(rect.height * dpr);
+        }
+      }
+    }
+
+    function drawOfficeStage(now) {
+      syncStageSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = stageCanvas.width / dpr;
+      const H = stageCanvas.height / dpr;
+      if (W <= 0 || H <= 0) return;
+
+      sCtx.save();
+      sCtx.scale(dpr, dpr);
+      const t = now * 0.001;
+      const dayPct = Math.max(0, Math.min(1, (state.timeMinutes - 540) / 540));
+
+      // 1) 辦公室牆面與地板
+      const wallGrad = sCtx.createLinearGradient(0, 0, 0, H);
+      wallGrad.addColorStop(0, '#f8fafc');
+      wallGrad.addColorStop(0.72, '#e2e8f0');
+      wallGrad.addColorStop(0.73, '#cbd5e1');
+      wallGrad.addColorStop(1, '#94a3b8');
+      sCtx.fillStyle = wallGrad;
+      sCtx.fillRect(0, 0, W, H);
+
+      // 2) 窗外動態天色（朝早藍天 → 黃昏金橘 → 傍晚暮藍）
+      const winX = W * 0.34, winY = 26, winW = W * 0.32, winH = 54;
+      const skyGrad = sCtx.createLinearGradient(winX, winY, winX, winY + winH);
+      if (dayPct < 0.6) {
+        skyGrad.addColorStop(0, '#38bdf8');
+        skyGrad.addColorStop(1, '#bae6fd');
+      } else if (dayPct < 0.85) {
+        skyGrad.addColorStop(0, '#f97316');
+        skyGrad.addColorStop(1, '#fde68a');
+      } else {
+        skyGrad.addColorStop(0, '#1e1b4b');
+        skyGrad.addColorStop(1, '#4338ca');
+      }
+      sCtx.fillStyle = skyGrad;
+      sCtx.fillRect(winX, winY, winW, winH);
+
+      // 窗外太陽／月亮移動
+      const sunX = winX + 14 + dayPct * (winW - 28);
+      const sunY = winY + 38 - Math.sin(dayPct * Math.PI) * 24;
+      sCtx.fillStyle = dayPct > 0.85 ? '#fef08a' : '#fde047';
+      sCtx.beginPath();
+      sCtx.arc(sunX, sunY, 8, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // 窗外遠景高樓剪影
+      sCtx.fillStyle = dayPct > 0.8 ? '#1e293b' : '#64748b55';
+      const bHeights = [18, 28, 22, 34, 20, 26, 16];
+      const bw = winW / bHeights.length;
+      bHeights.forEach((bh, i) => {
+        sCtx.fillRect(winX + i * bw + 1, winY + winH - bh, bw - 2, bh);
+      });
+      // 窗框
+      sCtx.strokeStyle = '#64748b';
+      sCtx.lineWidth = 3;
+      sCtx.strokeRect(winX, winY, winW, winH);
+      sCtx.beginPath();
+      sCtx.moveTo(winX + winW / 2, winY);
+      sCtx.lineTo(winX + winW / 2, winY + winH);
+      sCtx.stroke();
+
+      // 3) 牆上即時走動時鐘
+      const clkX = W * 0.25, clkY = 46;
+      sCtx.fillStyle = '#ffffff';
+      sCtx.strokeStyle = '#334155';
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+      sCtx.arc(clkX, clkY, 13, 0, Math.PI * 2);
+      sCtx.fill(); sCtx.stroke();
+      const hrAng = ((state.timeMinutes / 60) % 12) / 12 * Math.PI * 2 - Math.PI / 2;
+      const mnAng = (state.timeMinutes % 60) / 60 * Math.PI * 2 - Math.PI / 2;
+      sCtx.strokeStyle = '#0f172a';
+      sCtx.beginPath();
+      sCtx.moveTo(clkX, clkY);
+      sCtx.lineTo(clkX + Math.cos(hrAng) * 6.5, clkY + Math.sin(hrAng) * 6.5);
+      sCtx.moveTo(clkX, clkY);
+      sCtx.lineTo(clkX + Math.cos(mnAng) * 9.5, clkY + Math.sin(mnAng) * 9.5);
+      sCtx.stroke();
+
+      // 4) 左側主管房磨砂玻璃門
+      const doorX = 16, doorY = 26, doorW = 48, doorH = H - 34;
+      const doorOpen = (state.patrolState === 'WARNING' || state.patrolState === 'INSPECTING');
+      sCtx.fillStyle = doorOpen ? '#334155' : '#94a3b8';
+      sCtx.fillRect(doorX, doorY, doorW, doorH);
+      if (!doorOpen) {
+        sCtx.fillStyle = '#cbd5e1';
+        sCtx.fillRect(doorX + 6, doorY + 8, doorW - 12, doorH * 0.45);
+        // 門後悠閒嘆咖啡嘅主管剪影
+        sCtx.fillStyle = '#475569';
+        sCtx.beginPath();
+        sCtx.arc(doorX + doorW * 0.5, doorY + 26, 8, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.fillRect(doorX + doorW * 0.5 - 10, doorY + 35, 20, 14);
+        // 咖啡熱氣動畫
+        sCtx.strokeStyle = '#ffffffaa';
+        sCtx.lineWidth = 1.5;
+        sCtx.beginPath();
+        sCtx.moveTo(doorX + 35, doorY + 34 + Math.sin(t * 4) * 2);
+        sCtx.quadraticCurveTo(doorX + 38, doorY + 28, doorX + 34, doorY + 22);
+        sCtx.stroke();
+      } else {
+        // 開門警示紅光
+        sCtx.fillStyle = 'rgba(239,68,68,0.18)';
+        sCtx.fillRect(doorX, doorY, doorW, doorH);
+      }
+      sCtx.strokeStyle = '#475569';
+      sCtx.lineWidth = 2.5;
+      sCtx.strokeRect(doorX, doorY, doorW, doorH);
+
+      // 5) 動畫主管角色（巡邏走近／假動作／視察點頭！）
+      let bossProgress = 0; // 0 = 門口, 1 = 企喺玩家身後
+      let bossVisible = false;
+      let bossMood = 'angry';
+      if (state.patrolState === 'WARNING') {
+        bossVisible = true;
+        const remain = Math.max(0, state.patrolWarningEnd - now);
+        bossProgress = 1 - (remain / Math.max(1, state.patrolWarningTotal));
+        // 腳步聲節奏
+        if (now - stageLastStep > 280) {
+          stageLastStep = now;
+          SoundFX.footstep();
+        }
+      } else if (state.patrolState === 'INSPECTING') {
+        bossVisible = true;
+        bossProgress = 0.96;
+        bossMood = 'happy';
+      } else if (state.bossFakeoutUntil && now < state.bossFakeoutUntil) {
+        bossVisible = true;
+        bossProgress = 0.35;
+        bossMood = 'water';
+      }
+
+      const deskX = W * 0.72;
+      if (bossVisible) {
+        const bx = doorX + 36 + bossProgress * (deskX - doorX - 96);
+        const bob = state.patrolState === 'WARNING' ? Math.abs(Math.sin(t * 15)) * 5 : 0;
+        const by = H - 30 - bob;
+
+        // 紅色危險掃描視線光束（未切屏時更刺眼！）
+        if (state.patrolState === 'WARNING') {
+          const coneGrad = sCtx.createLinearGradient(bx + 12, by - 26, bx + 95, by);
+          coneGrad.addColorStop(0, state.isWorking ? 'rgba(16,185,129,0.28)' : 'rgba(239,68,68,0.42)');
+          coneGrad.addColorStop(1, 'rgba(239,68,68,0)');
+          sCtx.fillStyle = coneGrad;
+          sCtx.beginPath();
+          sCtx.moveTo(bx + 10, by - 28);
+          sCtx.lineTo(bx + 105, by - 46);
+          sCtx.lineTo(bx + 105, by + 12);
+          sCtx.closePath();
+          sCtx.fill();
+        }
+
+        // 地面影
+        sCtx.fillStyle = 'rgba(15,23,42,0.25)';
+        sCtx.beginPath();
+        sCtx.ellipse(bx, H - 10, 16, 4.5, 0, 0, Math.PI * 2);
+        sCtx.fill();
+
+        // 西裝身軀＋擺動雙腳
+        const stride = state.patrolState === 'WARNING' ? Math.sin(t * 15) * 6 : 0;
+        sCtx.strokeStyle = '#0f172a';
+        sCtx.lineWidth = 4;
+        sCtx.beginPath();
+        sCtx.moveTo(bx - 4, by - 4); sCtx.lineTo(bx - 4 + stride, H - 11);
+        sCtx.moveTo(bx + 4, by - 4); sCtx.lineTo(bx + 4 - stride, H - 11);
+        sCtx.stroke();
+
+        sCtx.fillStyle = '#1e293b';
+        sCtx.beginPath();
+        sCtx.roundRect(bx - 13, by - 30, 26, 28, 7);
+        sCtx.fill();
+        // 紅色領帶
+        sCtx.fillStyle = '#dc2626';
+        sCtx.beginPath();
+        sCtx.moveTo(bx, by - 28); sCtx.lineTo(bx - 3, by - 14); sCtx.lineTo(bx, by - 10); sCtx.lineTo(bx + 3, by - 14);
+        sCtx.fill();
+
+        // 頭＋表情
+        sCtx.fillStyle = '#fde68a';
+        sCtx.beginPath();
+        sCtx.arc(bx, by - 41, 13, 0, Math.PI * 2);
+        sCtx.fill();
+        // 嚴肅眼鏡
+        sCtx.strokeStyle = '#0f172a';
+        sCtx.lineWidth = 1.6;
+        sCtx.strokeRect(bx + 1, by - 45, 8, 5);
+        // 頭頂氣泡
+        sCtx.font = 'bold 13px sans-serif';
+        sCtx.fillText(bossMood === 'happy' ? '👍' : bossMood === 'water' ? '💧' : '💢', bx + 10, by - 50);
+      }
+
+      // 6) 右側主角辦公桌＋動態摸魚／扮工主角動畫！
+      const px = deskX + 18;
+      const py = H - 28;
+      const isPanicking = (state.patrolState === 'WARNING' && !state.isWorking);
+
+      // 辦公椅
+      sCtx.fillStyle = '#334155';
+      sCtx.beginPath();
+      sCtx.roundRect(px + 10, py - 34, 14, 30, 5);
+      sCtx.fill();
+
+      // 主角身體（跟隨動作微晃）
+      const actBob = state.isWorking ? Math.sin(t * 24) * 1.2 : Math.sin(t * 5) * 2.5;
+      sCtx.fillStyle = state.isWorking ? '#0ea5e9' : '#6366f1';
+      sCtx.beginPath();
+      sCtx.roundRect(px - 10, py - 26 + actBob, 24, 26, 8);
+      sCtx.fill();
+
+      // 主角頭
+      const headY = py - 38 + actBob;
+      sCtx.fillStyle = '#fed7aa';
+      sCtx.beginPath();
+      sCtx.arc(px + 1, headY, 13, 0, Math.PI * 2);
+      sCtx.fill();
+      // 頭髮
+      sCtx.fillStyle = '#1e293b';
+      sCtx.beginPath();
+      sCtx.arc(px + 2, headY - 3, 13.5, Math.PI * 1.05, Math.PI * 2.05);
+      sCtx.fill();
+
+      // 主角眼睛與動作道具
+      sCtx.fillStyle = '#0f172a';
+      if (isPanicking) {
+        // 驚慌偷望門外 + 狂飆冷汗！
+        sCtx.beginPath();
+        sCtx.arc(px - 5, headY, 2.5, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.fillStyle = '#38bdf8';
+        const sweatY = headY - 12 + ((t * 40) % 14);
+        sCtx.beginPath();
+        sCtx.arc(px + 14, sweatY, 3, 0, Math.PI * 2);
+        sCtx.fill();
+      } else {
+        sCtx.beginPath();
+        sCtx.arc(px - 5, headY - 1, 2, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+
+      // 根據目前狀態畫出手上道具與頭頂情緒浮標
+      sCtx.font = '14px sans-serif';
+      if (state.isWorking) {
+        // 天使光環＋狂打鍵盤
+        sCtx.strokeStyle = '#fbbf24';
+        sCtx.lineWidth = 2;
+        sCtx.beginPath();
+        sCtx.ellipse(px + 1, headY - 17, 10, 3, 0, 0, Math.PI * 2);
+        sCtx.stroke();
+        if (Math.floor(t * 8) % 2 === 0) {
+          sCtx.font = 'bold 9px sans-serif';
+          sCtx.fillStyle = '#059669';
+          sCtx.fillText('TAP!', px - 36, py - 18);
+        }
+      } else {
+        const iconMap = { book: '📖', youtube: '🎧', whatsapp: '📱', nails: '💅', brows: '🪞' };
+        sCtx.fillText(iconMap[state.currentActivity] || '🐟', px - 22, headY + 4 + Math.sin(t * 7) * 2);
+        if (!isPanicking) {
+          const floatEmoji = state.currentActivity === 'book' ? '💖' : state.currentActivity === 'youtube' ? '🎵' : state.currentActivity === 'whatsapp' ? '😂' : '✨';
+          sCtx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4);
+          sCtx.fillText(floatEmoji, px + 14, headY - 10 - ((t * 14) % 12));
+          sCtx.globalAlpha = 1;
+        }
+      }
+
+      // 辦公桌＋發光電腦螢幕
+      sCtx.fillStyle = '#92400e';
+      sCtx.fillRect(deskX - 38, H - 22, 86, 8);
+      sCtx.fillStyle = '#78350f';
+      sCtx.fillRect(deskX - 34, H - 14, 7, 14);
+      sCtx.fillRect(deskX + 38, H - 14, 7, 14);
+
+      // 螢幕（工作時綠色 Excel，摸魚時繽紛彩光！）
+      sCtx.fillStyle = '#1e293b';
+      sCtx.fillRect(deskX - 30, H - 46, 22, 18);
+      sCtx.fillStyle = state.isWorking ? '#10b981' : (Math.floor(t * 3) % 2 === 0 ? '#f43f5e' : '#38bdf8');
+      sCtx.fillRect(deskX - 28, H - 44, 18, 14);
+      sCtx.fillStyle = '#475569';
+      sCtx.fillRect(deskX - 22, H - 28, 6, 6);
+
+      sCtx.restore();
+    }
+
+    /* =========================================================================
+       4. 遊戲資料設定（保留全部原汁原味港式事件＋升級獎勵）
+       ========================================================================= */
+    const DIFFICULTIES = {
+      easy:   { name: '實習摸魚仔', warningMs: 2300, patrolMin: 7500, patrolMax: 11800, eventMin: 15000, eventMax: 21000, fakeout: 0.00, penaltyMult: 0.75, excuseBonus: 0.14 },
+      medium: { name: '資深老油條', warningMs: 1500, patrolMin: 5200, patrolMax: 8800,  eventMin: 12000, eventMax: 17000, fakeout: 0.16, penaltyMult: 1.00, excuseBonus: 0.02 },
+      hard:   { name: '辦事處毒瘤', warningMs: 950,  patrolMin: 3600, patrolMax: 6600,  eventMin: 10000, eventMax: 14500, fakeout: 0.30, penaltyMult: 1.30, excuseBonus: -0.06 }
+    };
+
+    const ACTIVITIES = {
+      book:     { title: '📖 霸道總裁小說（點擊翻頁＋捉愛心！）', rate: 2.2, label: '爽度 +2.2/秒', caughtName: '偷睇小說' },
+      youtube:  { title: '📺 YouTube（狂點讚＋跳廣告賺分！）', rate: 3.5, label: '爽度 +3.5/秒', caughtName: '煲 YouTube' },
+      whatsapp: { title: '💬 WhatsApp 八婆群組（搶覆爆分！）', rate: 2.8, label: '爽度 +2.8/秒', caughtName: '覆 WhatsApp 吹水' },
+      nails:    { title: '💅 桌底美甲沙龍（滑動／點擊搽甲！）', rate: 4.5, label: '爽度 +4.5/秒', caughtName: '辦公時間整指甲' },
+      brows:    { title: '✏️ 精緻化妝鏡（滑動描出完美眉！）', rate: 6.0, label: '爽度 +6/秒',   caughtName: '對住塊鏡畫眉毛' }
+    };
+
+    const RESIDENT_EVENTS = [
+      {
+        id: 'res_ac', speaker: '陳師奶（3座街坊）', avatar: '👵',
+        dialogue: '「樓上條冷氣機喉滴咗成個禮拜水，滴到我啲衫濕晒，你哋辦事處點跟進㗎？」',
+        choices: [
+          { text: '😈【故意搞砸】「滴水歸天文台管，你直接打去搵台長啦！」', chaos: 35, slack: 15, safety: 0, backfire: '陳師奶真係打咗去天文台俾人笑，而家殺上嚟搵主管投訴你！', result: '陳師奶一臉震驚但信咗！破壞值 +35！' },
+          { text: '😈【敷衍踢波】塞張 2018 年過期表：「寄去離島辦事處啦！」', chaos: 28, slack: 12, safety: 0, backfire: '陳師奶發現張表係 2018 年嘅，喺門口大吵大鬧！', result: '三秒打發走街坊繼續嘆冷氣！破壞值 +28。' },
+          { text: '😇【正經跟進】乖乖幫佢登記轉介食環署', chaos: 0, slack: -10, safety: 6, backfire: null, result: '陳師奶好滿意，飯碗安全度 +6%。' }
+        ]
+      },
+      {
+        id: 'res_elder', speaker: '張伯（獨居長者）', avatar: '👴',
+        dialogue: '「後生仔，我睇唔清想申請長者津貼，幫我核對下份表有冇填錯得唔得？」',
+        choices: [
+          { text: '😈【暗中搞事】將佢出生年份改成 2024 年仲讚佢寫得靚！', chaos: 40, slack: 12, safety: 0, backfire: '社署打嚟問點解有個 2 歲 BB 申請長者津貼，查到係你經手！', result: '張伯笑住走咗，完全唔知自己變咗 2 歲！破壞值 +40。' },
+          { text: '😈【嫌煩趕客】「今日部電腦壞咗，你下個月先再嚟排隊啦！」', chaos: 25, slack: 20, safety: 0, backfire: '張伯周圍同街坊講辦事處態度極差，傳入主管耳仔！', result: '慳返 15 分鐘繼續摸魚！爽度 +20。' },
+          { text: '😇【好心幫手】細心幫張伯核對晒全部資料', chaos: 0, slack: -12, safety: 7, backfire: null, result: '張伯好開心，飯碗安全度 +7%。' }
+        ]
+      },
+      {
+        id: 'res_tour', speaker: '李生（熱心街坊）', avatar: '👨',
+        dialogue: '「想幫屋企 8 個人報名今個星期日嘅『新界一日遊』，係咪朝早 8 點集合？」',
+        choices: [
+          { text: '😈【亂報日期】「改咗期啦！星期六凌晨 5 點碼頭見，唔好遲到！」', chaos: 45, slack: 15, safety: 0, backfire: '李生一家八口凌晨 5 點吹海風，而家全家衝入嚟搵主管算帳！', result: '李生仲多謝你提早通知！破壞值狂飆 +45！' },
+          { text: '😈【收表塞底】收低報名表直接塞入碎紙機底層：「包有位！」', chaos: 35, slack: 15, safety: 0, backfire: '旅行團名單冇李生一家，佢喺大堂拍檯大罵！', result: '完全唔使入電腦，爽快！破壞值 +35。' },
+          { text: '😇【正常辦理】乖乖登記晒 8 個人資料', chaos: 0, slack: -10, safety: 6, backfire: null, result: '手續辦妥，飯碗安全度 +6%。' }
+        ]
+      },
+      {
+        id: 'res_lamp', speaker: '何太（公園晨運客）', avatar: '👩',
+        dialogue: '「樓下公園盞街燈壞咗成個月，夜晚黑媽媽好危險呀，幾時搵人整？」',
+        choices: [
+          { text: '😈【串爆街坊】「夜晚黑好正常，建議買支電筒或者早啲瞓！」', chaos: 38, slack: 15, safety: 0, backfire: '何太寫咗封長信投訴去總部，主管黑晒面行過嚟！', result: '何太俾你窒到講唔出嘢！破壞值 +38。' },
+          { text: '😈【即場嫁禍】「呢單係同事阿強負責，佢話唔想整，你直接搵佢！」', chaos: 30, slack: 12, safety: 2, backfire: null, result: '何太即刻去圍剿阿強！你安全脫身，破壞值 +30！' },
+          { text: '😇【例行公事】記低燈柱編號幫佢報修', chaos: 0, slack: -8, safety: 5, backfire: null, result: '何太收貨走人，飯碗安全度 +5%。' }
+        ]
+      }
+    ];
+
+    const COLLEAGUE_EVENTS = [
+      {
+        id: 'col_poster', speaker: '同事阿強（活動組）', avatar: '🧑‍💼',
+        dialogue: '「老友幫幫手！我要趕去開會，呢份『免費敬老盆菜宴』海報你幫我印 200 份！」',
+        choices: [
+          { text: '😈【暗中改字】偷偷改成『收費 $888 盆菜宴』再印晒 200 份！', chaos: 45, slack: 15, safety: 0, backfire: '街坊以為辦事處呃錢，主管拎住張海報衝過嚟問責！', result: '200 份錯版海報新鮮出爐！破壞值 +45！' },
+          { text: '😈【扮唔記得】「包喺我身上！」（轉頭即刻關 File 繼續摸魚）', chaos: 30, slack: 25, safety: 0, backfire: '聽日要派海報但一份都冇印，阿強同主管齊齊行過嚟！', result: '乜都唔使做！摸魚爽度 +25、破壞值 +30！' },
+          { text: '😇【老實幫手】核對清楚幫佢印好 200 份', chaos: 0, slack: -12, safety: 6, backfire: null, result: '阿強好感激你，飯碗安全度 +6%。' }
+        ]
+      },
+      {
+        id: 'col_excel', speaker: '同事阿儀（行政組）', avatar: '👩‍💼',
+        dialogue: '「我肚痛要去廁所，呢份『街坊滿意度問卷 Excel』爭少少，幫我計總數同 Save 好！」',
+        choices: [
+          { text: '😈【刪走數據】刪一半數據再將總分全部改成 0 分按儲存！', chaos: 48, slack: 15, safety: 0, backfire: '主管睇到滿意度 0 分差啲暈低，查緊邊個改過份 Excel！', result: '完美破壞！破壞值 +48！' },
+          { text: '😈【亂改公式】將所有欄位數字隨機調亂等佢對數對到天光！', chaos: 35, slack: 12, safety: 0, backfire: '阿儀交錯數俾主管鬧爆，扯埋你落水！', result: '表面好整齊其實錯到離譜！破壞值 +35。' },
+          { text: '😇【認真完成】幫阿儀計好條數再 Save 好', chaos: 0, slack: -10, safety: 6, backfire: null, result: '阿儀買咗杯奶茶多謝你，飯碗安全度 +6%。' }
+        ]
+      },
+      {
+        id: 'col_phone', speaker: '同事阿明（聯絡組）', avatar: '🤓',
+        dialogue: '「我落去拎外賣，一陣區議員秘書打嚟確認聽日剪綵流程，你幫我聽電話記低！」',
+        choices: [
+          { text: '😈【轉駁惡搞】將辦事處電話線直接轉駁去快餐店外賣熱線！', chaos: 42, slack: 20, safety: 0, backfire: '秘書打嚟被問要唔要加配凍檸茶，主管震怒！', result: '電話靜晒唔會再響！破壞值 +42！' },
+          { text: '😈【亂答一通】電話一響即刻話：「聽日落大雨取消咗啦！」收線！', chaos: 38, slack: 15, safety: 0, backfire: '聽日大晴天，區議員打嚟問主管點解取消活動！', result: '一句收線效率極高！破壞值 +38。' },
+          { text: '😇【盡責接聽】乖乖聽電話寫低詳細筆記', chaos: 0, slack: -8, safety: 5, backfire: null, result: '阿明好放心，飯碗安全度 +5%。' }
+        ]
+      }
+    ];
+
+    const EXCUSE_POOLS = {
+      book: [
+        { text: '「主管！我研究緊點寫公文先夠感人，等街坊睇到流眼淚呀！」', baseChance: 0.68, chaos: 15 },
+        { text: '「係同事阿明叫我幫佢校對『社區文化稿』，點知佢塞咗本小說入去！」', baseChance: 0.80, chaos: 28 },
+        { text: '「螢幕反光咋主管，我其實睇緊《地區事務條例》！」', baseChance: 0.48, chaos: 10 }
+      ],
+      youtube: [
+        { text: '「我睇 YouTube 係進修點幫街坊解決冷氣滴水問題呀！」', baseChance: 0.72, chaos: 20 },
+        { text: '「頭先阿強借我部電腦查資料唔記得閂 YouTube，我正想幫佢閂！」', baseChance: 0.82, chaos: 30 },
+        { text: '「聽背景音樂打字快三倍，科學研究證明㗎！」', baseChance: 0.48, chaos: 12 }
+      ],
+      whatsapp: [
+        { text: '「我喺 WhatsApp 群組收集緊街坊意見，做地區工作要貼地嘛！」', baseChance: 0.74, chaos: 18 },
+        { text: '「係阿儀係咁 WhatsApp 問公事，我唔覆怕佢話我唔合作！」', baseChance: 0.82, chaos: 30 },
+        { text: '「屋企隻貓唔見咗，覆緊屋企人咋，一秒都冇！」', baseChance: 0.44, chaos: 10 }
+      ],
+      nails: [
+        { text: '「頭先幫街坊釘裝文件整崩隻甲流血，搽緊醫用保護液啫！」', baseChance: 0.72, chaos: 22 },
+        { text: '「阿儀話今日有貴賓視察，叫我執靚雙手代表辦事處形象！」', baseChance: 0.78, chaos: 28 },
+        { text: '「呢支係塗改液嚟㗎！唔小心滴落手指公咋！」', baseChance: 0.42, chaos: 15 }
+      ],
+      brows: [
+        { text: '「隻眼入咗沙對住塊鏡整出嚟咋，支眉筆借嚟頂住眼皮！」', baseChance: 0.70, chaos: 25 },
+        { text: '「阿明話我今日個樣太惡會嚇親街坊，建議我畫柔和啲嘅眉！」', baseChance: 0.80, chaos: 32 },
+        { text: '「試緊新原子筆有冇墨唔小心劃上塊面咋！」', baseChance: 0.40, chaos: 15 }
+      ],
+      backfire: [
+        { text: '「主管！係同事阿明頭先幫我改錯份表，我都一頭霧水！」', baseChance: 0.78, chaos: 35 },
+        { text: '「阿儀話佢會親自跟進，點知佢去飲茶唔記得咗，唔關我事！」', baseChance: 0.74, chaos: 32 },
+        { text: '「係部電腦中毒自動亂改，IT 部應該負全責！」', baseChance: 0.60, chaos: 22 }
+      ]
+    };
+
+    /* =========================================================================
+       5. 核心狀態管理
+       ========================================================================= */
+    let state = {
+      phase: 'START',
+      difficulty: 'medium',
+      timeMinutes: 540,
+      jobSafety: 100,
+      slackScore: 0,
+      chaosScore: 0,
+      combo: 0,
+      comboExpireAt: 0,
+      isWorking: false,
+      currentActivity: 'book',
+      patrolState: 'SAFE',
+      patrolWarningEnd: 0,
+      patrolWarningTotal: 1500,
+      bossFakeoutUntil: 0,
+      nextPatrolAt: 0,
+      nextEventAt: 0,
+      pendingBackfires: [],
+      usedEvents: new Set(),
+      // 小遊戲互動狀態
+      novelPage: 0,
+      ytIndex: 0,
+      ytAdVisible: false,
+      ytProgress: 12,
+      waMessages: [],
+      nailsPainted: [false, false, false, false, false],
+      nailColorIdx: 0,
+      brushPos: { x: 220, y: 125 },
+      browProgress: [0, 0], // 左眉、右眉 0..100
+      browDrawing: false,
+      fireReason: ''
+    };
+
+    let mainLoopId = null;
+    let lastTick = 0;
+
+    function getComboMult() {
+      if (state.combo >= 8) return 2.0;
+      if (state.combo >= 4) return 1.5;
+      return 1.0;
+    }
+
+    function addInteractiveSlack(basePts, emoji, color, ev) {
+      const now = performance.now();
+      state.combo = (now < state.comboExpireAt) ? state.combo + 1 : 1;
+      state.comboExpireAt = now + 3200;
+      const mult = getComboMult();
+      const gained = Math.round(basePts * mult);
+      state.slackScore += gained;
+
+      const x = (ev && ev.clientX) ? ev.clientX : window.innerWidth * (0.42 + Math.random() * 0.16);
+      const y = (ev && ev.clientY) ? ev.clientY : window.innerHeight * 0.56;
+      spawnParticles(x, y, mult > 1 ? 14 : 8, [color, '#fbbf24', '#ffffff']);
+      showFloatText(`${emoji} +${gained}${mult > 1 ? ' (x' + mult + '!)' : ''}`, color, x, y);
+      updateHUD();
+    }
+
+    function startGame(diffKey) {
+      SoundFX.init();
+      SoundFX.success();
+      state.difficulty = diffKey;
+      state.phase = 'PLAYING';
+      state.timeMinutes = 540;
+      state.jobSafety = 100;
+      state.slackScore = 0;
+      state.chaosScore = 0;
+      state.combo = 0;
+      state.isWorking = false;
+      state.currentActivity = 'book';
+      state.patrolState = 'SAFE';
+      state.bossFakeoutUntil = 0;
+      state.pendingBackfires = [];
+      state.usedEvents = new Set();
+      state.novelPage = 0;
+      state.ytIndex = 0;
+      state.ytAdVisible = false;
+      state.ytProgress = 15;
+      state.waMessages = [{ sender: '八婆群組 - 小敏', text: '喂！主管條呔歪咗都冇人敢提佢😂', time: '09:02' }];
+      state.nailsPainted = [false, false, false, false, false];
+      state.nailColorIdx = 0;
+      state.browProgress = [0, 0];
+      state.fireReason = '';
+
+      const now = performance.now();
+      const cfg = DIFFICULTIES[diffKey];
+      state.nextPatrolAt = now + randRange(cfg.patrolMin, cfg.patrolMax);
+      state.nextEventAt = now + randRange(cfg.eventMin * 0.7, cfg.eventMax * 0.9);
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      updateHUD();
+      updateRadarUI('SAFE');
+      selectActivity('book', true);
+      updateBossKeyUI();
+
+      lastTick = performance.now();
+      if (mainLoopId) cancelAnimationFrame(mainLoopId);
+      mainLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    function restartSameDifficulty() { startGame(state.difficulty); }
+    function backToStart() {
+      SoundFX.click();
+      state.phase = 'START';
+      if (mainLoopId) cancelAnimationFrame(mainLoopId);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+    function randRange(min, max) { return min + Math.random() * (max - min); }
+
+    /* =========================================================================
+       6. 60fps 主迴圈
+       ========================================================================= */
+    function gameLoop(now) {
+      updateParticles();
+
+      if (state.phase === 'PLAYING' || state.phase === 'MODAL') {
+        drawOfficeStage(now);
+      }
+
+      if (state.phase !== 'PLAYING') {
+        lastTick = now;
+        mainLoopId = requestAnimationFrame(gameLoop);
+        return;
+      }
+
+      const dt = Math.min((now - lastTick) / 1000, 0.2);
+      lastTick = now;
+
+      // 1. 推進時間（約 2 分 15 秒跑完 09:00 -> 18:00，節奏更緊湊好玩）
+      state.timeMinutes += dt * 4.0;
+      if (state.timeMinutes >= 1080) {
+        state.timeMinutes = 1080;
+        updateHUD();
+        triggerEnding(true);
+        return;
+      }
+
+      // 2. 摸魚累積＋連擊衰減
+      if (now > state.comboExpireAt && state.combo > 0) state.combo = 0;
+      if (!state.isWorking) {
+        state.slackScore += ACTIVITIES[state.currentActivity].rate * dt * getComboMult();
+      }
+
+      // 3. YouTube 進度條與廣告彈出動畫
+      if (state.currentActivity === 'youtube' && !state.isWorking) {
+        state.ytProgress = (state.ytProgress + dt * 7) % 100;
+        const bar = document.getElementById('yt-progress-bar');
+        if (bar) bar.style.width = state.ytProgress + '%';
+        if (!state.ytAdVisible && Math.random() < dt * 0.28) {
+          state.ytAdVisible = true;
+          const adBtn = document.getElementById('yt-skip-ad');
+          if (adBtn) adBtn.classList.remove('hidden');
+        }
+        if (Math.random() < dt * 0.75) spawnDanmaku();
+      }
+
+      // 4. 隨機 WhatsApp 新訊息
+      if (Math.random() < dt * 0.14 && state.waMessages.length < 18) {
+        pushRandomWaMessage();
+      }
+
+      // 5. 主管巡邏邏輯
+      const cfg = DIFFICULTIES[state.difficulty];
+      if (state.patrolState === 'SAFE' && now >= state.nextPatrolAt) {
+        state.patrolState = 'WARNING';
+        state.patrolWarningTotal = cfg.warningMs;
+        state.patrolWarningEnd = now + cfg.warningMs;
+        updateRadarUI('WARNING');
+        SoundFX.warning();
+      } else if (state.patrolState === 'WARNING') {
+        const remain = Math.max(0, state.patrolWarningEnd - now);
+        const pct = (remain / state.patrolWarningTotal) * 100;
+        document.getElementById('radar-countdown-bar').style.width = pct + '%';
+
+        if (remain <= 0) {
+          if (Math.random() < cfg.fakeout) {
+            state.patrolState = 'SAFE';
+            state.bossFakeoutUntil = now + 1700;
+            updateRadarUI('FAKEOUT');
+            state.nextPatrolAt = now + randRange(cfg.patrolMin * 0.7, cfg.patrolMax * 0.9);
+            setTimeout(() => {
+              if (state.patrolState === 'SAFE' && state.phase === 'PLAYING') updateRadarUI('SAFE');
+            }, 1750);
+          } else {
+            handleBossArrival(now);
+          }
+        }
+      }
+
+      // 6. 突發事件
+      if (state.patrolState === 'SAFE' && now >= state.nextEventAt) {
+        state.nextEventAt = now + randRange(cfg.eventMin, cfg.eventMax);
+        triggerRandomEvent();
+      }
+
+      updateHUD();
+      mainLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    function handleBossArrival(now) {
+      const cfg = DIFFICULTIES[state.difficulty];
+      if (state.isWorking) {
+        state.patrolState = 'INSPECTING';
+        updateRadarUI('SAFE_PASS');
+        SoundFX.success();
+        state.slackScore += 12;
+        spawnParticles(window.innerWidth * 0.5, 110, 14, ['#10b981', '#fbbf24', '#38bdf8']);
+        showFloatText('😎 瞞天過海 +12', '#10b981');
+        setTimeout(() => {
+          state.patrolState = 'SAFE';
+          state.nextPatrolAt = performance.now() + randRange(cfg.patrolMin, cfg.patrolMax);
+          if (state.phase === 'PLAYING') updateRadarUI('SAFE');
+        }, 1500);
+      } else {
+        state.patrolState = 'SAFE';
+        state.combo = 0;
+        state.nextPatrolAt = now + randRange(cfg.patrolMin, cfg.patrolMax);
+        updateRadarUI('SAFE');
+        triggerCaughtEffect();
+        openBlameModal('caught', state.currentActivity);
+      }
+    }
+
+    function triggerCaughtEffect() {
+      SoundFX.caught();
+      const app = document.getElementById('app-container');
+      app.classList.remove('animate-shake', 'animate-red-flash');
+      void app.offsetWidth;
+      app.classList.add('animate-shake', 'animate-red-flash');
+    }
+
+    function updateHUD() {
+      const hrs = Math.floor(state.timeMinutes / 60);
+      const mins = Math.floor(state.timeMinutes % 60);
+      document.getElementById('hud-time').textContent = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+      document.getElementById('hud-time-bar').style.width = Math.min(100, Math.max(0, ((state.timeMinutes - 540) / 540) * 100)) + '%';
+      document.getElementById('hud-slack').textContent = Math.floor(state.slackScore);
+      document.getElementById('hud-chaos').textContent = Math.floor(state.chaosScore);
+
+      const cb = document.getElementById('hud-combo-badge');
+      const mult = getComboMult();
+      if (mult > 1 && !state.isWorking) {
+        cb.textContent = `🔥 x${mult} 連擊`;
+        cb.classList.remove('hidden');
+      } else {
+        cb.classList.add('hidden');
+      }
+
+      const safety = Math.max(0, Math.min(100, Math.round(state.jobSafety)));
+      const bar = document.getElementById('hud-safety-bar');
+      const txt = document.getElementById('hud-safety-text');
+      bar.style.width = safety + '%';
+      txt.textContent = safety + '%';
+      bar.className = 'h-full rounded-full transition-all duration-300 ' + (safety > 60 ? 'bg-emerald-500' : safety > 30 ? 'bg-amber-400' : 'bg-rose-500');
+      txt.className = 'text-[11px] font-black w-9 text-right ' + (safety > 60 ? 'text-emerald-400' : safety > 30 ? 'text-amber-300' : 'text-rose-400');
+    }
+
+    function updateRadarUI(mode) {
+      const pill = document.getElementById('stage-status-pill');
+      const cdWrap = document.getElementById('radar-countdown-wrap');
+      const bossBtn = document.getElementById('btn-boss-key');
+      bossBtn.classList.remove('boss-btn-urgent');
+
+      if (mode === 'SAFE') {
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] sm:text-xs font-black shadow';
+        pill.textContent = '🚪 走道安全 • 放心摸魚';
+        cdWrap.classList.add('hidden');
+      } else if (mode === 'WARNING') {
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-xs font-black shadow animate-pulse';
+        pill.textContent = '⚠️ 主管開門行緊過嚟！';
+        cdWrap.classList.remove('hidden');
+        if (!state.isWorking) bossBtn.classList.add('boss-btn-urgent');
+      } else if (mode === 'SAFE_PASS') {
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] sm:text-xs font-black shadow';
+        pill.textContent = '👔 主管：「嗯，好勤力喎！」';
+        cdWrap.classList.add('hidden');
+      } else if (mode === 'FAKEOUT') {
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] sm:text-xs font-black shadow';
+        pill.textContent = '😅 虛驚一場！去斟水啫';
+        cdWrap.classList.add('hidden');
+      }
+    }
+
+    function toggleBossKey() {
+      if (state.phase !== 'PLAYING') return;
+      SoundFX.bossKey();
+      state.isWorking = !state.isWorking;
+      updateBossKeyUI();
+      renderMonitor();
+    }
+
+    function updateBossKeyUI() {
+      const btn = document.getElementById('btn-boss-key');
+      btn.classList.remove('boss-btn-urgent');
+      if (state.isWorking) {
+        btn.className = 'btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-base shadow-[0_4px_0_#065f46] flex items-center justify-center gap-2 tracking-wide';
+        btn.innerHTML = '<span>💼 假裝做嘢中（再按返回摸魚）</span>';
+      } else {
+        btn.className = 'btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-base shadow-[0_4px_0_#991b1b] flex items-center justify-center gap-2 tracking-wide';
+        btn.innerHTML = '<span>⚡ 一鍵切屏（假裝做嘢）</span><span class="hidden sm:inline text-[11px] font-bold bg-black/25 px-2 py-0.5 rounded-lg">Space</span>';
+        if (state.patrolState === 'WARNING') btn.classList.add('boss-btn-urgent');
+      }
+    }
+
+    function selectActivity(actKey, silent = false) {
+      if (state.phase !== 'PLAYING' && !silent) return;
+      if (!silent) SoundFX.click();
+      state.currentActivity = actKey;
+      state.isWorking = false;
+      if (actKey === 'whatsapp') document.getElementById('wa-badge').classList.add('hidden');
+
+      document.querySelectorAll('.activity-tab').forEach(el => {
+        el.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'ring-2', 'ring-indigo-200');
+        el.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById('tab-' + actKey);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+        activeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'ring-2', 'ring-indigo-200');
+      }
+      updateBossKeyUI();
+      renderMonitor();
+    }
+
+    /* =========================================================================
+       7. 五大互動動畫小遊戲畫面（完全告別純文字！）
+       ========================================================================= */
+    function renderMonitor() {
+      const topTitle = document.getElementById('monitor-window-title');
+      const badge = document.getElementById('monitor-rate-badge');
+      const content = document.getElementById('monitor-content');
+
+      if (state.isWorking) {
+        topTitle.textContent = '📊 地區事務個案跟進表_2026_v3.xlsx - Excel';
+        badge.textContent = '🛡️ 安全偽裝中';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px] shrink-0';
+        content.innerHTML = `
+          <div class="bg-emerald-800 text-white text-[10px] px-3 py-1 flex items-center gap-3">
+            <span class="font-bold">檔案</span><span>常用</span><span>插入</span><span>公式</span><span>資料</span>
+          </div>
+          <div class="p-2 overflow-auto bg-white h-full">
+            <table class="excel-grid w-full border-collapse text-slate-700">
+              <thead><tr><th>編號</th><th>街坊</th><th>分類</th><th>摘要</th><th>狀態</th></tr></thead>
+              <tbody>
+                <tr><td>HK-081</td><td>陳大文</td><td>設施</td><td>走廊光管閃爍報修</td><td class="text-emerald-700 font-bold">處理中</td></tr>
+                <tr><td>HK-082</td><td>林婆婆</td><td>福利</td><td>長者咭補領查詢</td><td class="text-emerald-700 font-bold">已完成</td></tr>
+                <tr><td>HK-083</td><td>黃小姐</td><td>衛生</td><td>後巷雜物堆積</td><td class="text-amber-600 font-bold">待覆核</td></tr>
+                <tr><td>HK-084</td><td>張先生</td><td>活動</td><td>社區晚會義工登記</td><td class="text-emerald-700 font-bold">已確認</td></tr>
+                <tr><td>HK-085</td><td>李師奶</td><td>交通</td><td>小巴脫班意見反映</td><td class="text-amber-600 font-bold">草擬中</td></tr>
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      const act = ACTIVITIES[state.currentActivity];
+      topTitle.textContent = act.title;
+      badge.textContent = act.label;
+      badge.className = 'px-2 py-0.5 rounded bg-sky-600 text-white font-bold text-[10px] shrink-0';
+
+      if (state.currentActivity === 'book') renderBookGame(content);
+      else if (state.currentActivity === 'youtube') renderYouTubeGame(content);
+      else if (state.currentActivity === 'whatsapp') renderWhatsAppGame(content);
+      else if (state.currentActivity === 'nails') renderNailsGame(content);
+      else if (state.currentActivity === 'brows') renderBrowsGame(content);
+    }
+
+    // (1) 📖 看書：動態翻頁漫畫書＋隨機飄浮愛心點擊搶分！
+    const NOVEL_SCENES = [
+      { ch: '第108章', emoji: '💘🥤', title: '茶水間霸總壁咚', text: '「女人，呢杯凍檸茶唔准走甜！」' },
+      { ch: '第109章', emoji: '💎👑', title: '隱藏千億繼承人', text: '「其實我係全港最大地產商失散繼承人！」' },
+      { ch: '第110章', emoji: '🙇‍♂️🔥', title: '惡毒主管即場跪低', text: '「對唔住！以後我幫你斟水抹枱！」' },
+      { ch: '第111章', emoji: '💳🐟', title: '買起全棟辦事處', text: '「由今日起，你淨係負責放心摸魚！」' }
+    ];
+    function renderBookGame(el) {
+      const sc = NOVEL_SCENES[state.novelPage % NOVEL_SCENES.length];
+      const hx = 18 + Math.floor(Math.random() * 62);
+      const hy = 18 + Math.floor(Math.random() * 44);
+      el.innerHTML = `
+        <div class="h-full p-3 bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col justify-between relative overflow-hidden">
+          <!-- 互動書本頁面 -->
+          <div id="book-card" onclick="flipBookPage(event)" class="anim-page-flip cursor-pointer flex-1 bg-[#fffdf7] rounded-2xl border-2 border-amber-200 shadow-md p-3 flex flex-col items-center justify-center text-center relative">
+            <div class="text-4xl sm:text-5xl mb-1.5 anim-float">${sc.emoji}</div>
+            <div class="text-[11px] font-black text-rose-500">${sc.ch} • ${sc.title}</div>
+            <div class="text-sm sm:text-base font-bold text-slate-800 mt-1">${sc.text}</div>
+            <div class="mt-2 text-[11px] font-bold text-indigo-600 bg-indigo-50 px-3 py-0.5 rounded-full">👆 點書頁翻下一章 (+7)</div>
+          </div>
+          <!-- 隨機可點擊加分愛心氣泡 -->
+          <button onclick="catchBookHeart(event, this)" style="left:${hx}%; top:${hy}%" class="absolute z-10 w-10 h-10 rounded-full bg-rose-500/90 text-white text-lg shadow-lg flex items-center justify-center animate-bounce border-2 border-white">
+            💖
+          </button>
+        </div>`;
+    }
+    function flipBookPage(ev) {
+      SoundFX.pop(state.combo % 5);
+      state.novelPage++;
+      addInteractiveSlack(7, '📖', '#4f46e5', ev);
+      renderMonitor();
+    }
+    function catchBookHeart(ev, btn) {
+      ev.stopPropagation();
+      SoundFX.success();
+      addInteractiveSlack(14, '💖 心動暴擊', '#e11d48', ev);
+      btn.remove();
+    }
+
+    // (2) 📺 YouTube：動態彈幕影片舞台＋狂按讚＋限時跳廣告小遊戲！
+    const YT_VIDEOS = [
+      { title: '東京狂食 20 間拉麵 Vlog 🍜', bg: 'from-rose-500 via-orange-500 to-amber-500', actor: '🍜', side: '🥢' },
+      { title: '香港 18 區兩餸飯龍蝦實測 🦞', bg: 'from-amber-500 via-yellow-500 to-orange-400', actor: '🦞', side: '🍚' },
+      { title: '爆笑貓咪合集：唔想返工 🐱', bg: 'from-sky-500 via-indigo-500 to-purple-500', actor: '🐱', side: '🧶' }
+    ];
+    const DANMAKU_POOL = ['哈哈哈哈笑死😂', '好正呀！！🔥', '邊個返工偷睇緊👀', '今晚即刻去食！', '摸魚必睇神片🐟', '主管企喺後面呀喂！'];
+    function renderYouTubeGame(el) {
+      const v = YT_VIDEOS[state.ytIndex % YT_VIDEOS.length];
+      el.innerHTML = `
+        <div class="h-full p-2.5 bg-slate-900 text-white flex flex-col justify-between gap-2">
+          <!-- 動畫影片畫面＋滾動彈幕 -->
+          <div id="yt-stage" onclick="likeYouTube(event)" class="cursor-pointer flex-1 rounded-xl bg-gradient-to-br ${v.bg} relative overflow-hidden flex flex-col items-center justify-center shadow-lg">
+            <div class="flex items-center gap-4 text-5xl sm:text-6xl">
+              <span class="anim-float">${v.actor}</span>
+              <span class="anim-float" style="animation-delay:0.4s">${v.side}</span>
+            </div>
+            <div class="mt-1 bg-black/40 px-3 py-0.5 rounded-full text-[11px] font-black">👆 狂點畫面送愛心讚好 (+6)</div>
+
+            <!-- 限時「跳過廣告」互動按鈕 -->
+            <button id="yt-skip-ad" onclick="skipYouTubeAd(event)" class="${state.ytAdVisible ? '' : 'hidden'} btn-3d absolute right-2 bottom-4 z-20 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shadow-lg border-2 border-white animate-bounce">
+              ⏭ 搶先跳廣告 (+16!)
+            </button>
+
+            <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-white/30">
+              <div id="yt-progress-bar" class="h-full bg-red-600" style="width:${state.ytProgress}%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-xs truncate">${v.title}</div>
+            <button onclick="nextYouTube(event)" class="btn-3d shrink-0 px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-black shadow-[0_3px_0_#991b1b]">
+              ⏭ 轉下條片 (+8)
+            </button>
+          </div>
+        </div>`;
+    }
+    function spawnDanmaku() {
+      const stage = document.getElementById('yt-stage');
+      if (!stage) return;
+      const d = document.createElement('div');
+      d.className = 'danmaku-item text-xs sm:text-sm text-white/95';
+      d.style.top = (10 + Math.random() * 62) + '%';
+      d.style.animationDuration = (2.8 + Math.random() * 1.8) + 's';
+      d.textContent = DANMAKU_POOL[Math.floor(Math.random() * DANMAKU_POOL.length)];
+      stage.appendChild(d);
+      setTimeout(() => d.remove(), 4800);
+    }
+    function likeYouTube(ev) {
+      SoundFX.pop(state.combo % 6);
+      addInteractiveSlack(6, '❤️ 讚好', '#f43f5e', ev);
+    }
+    function skipYouTubeAd(ev) {
+      ev.stopPropagation();
+      state.ytAdVisible = false;
+      SoundFX.success();
+      addInteractiveSlack(16, '⏭ 神速跳廣告', '#f59e0b', ev);
+      const btn = document.getElementById('yt-skip-ad');
+      if (btn) btn.classList.add('hidden');
+    }
+    function nextYouTube(ev) {
+      SoundFX.click();
+      state.ytIndex++;
+      state.ytProgress = 0;
+      addInteractiveSlack(8, '📺 轉片', '#ef4444', ev);
+      renderMonitor();
+    }
+
+    // (3) 💬 WhatsApp：泡泡彈出＋表情貼圖連擊拍打！
+    const WA_POOL = [
+      { sender: '死黨阿傑', text: '今晚收工打邊爐定食燒肉？🔥' },
+      { sender: '小敏', text: '阿強頭先俾主管照肺😂 笑死' },
+      { sender: '阿媽', text: '今晚買咗叉燒返嚟食飯！' },
+      { sender: '團購谷', text: '日本士多啤梨仲爭 2 盒🍓' }
+    ];
+    function pushRandomWaMessage() {
+      const pick = WA_POOL[Math.floor(Math.random() * WA_POOL.length)];
+      const hrs = String(Math.floor(state.timeMinutes / 60)).padStart(2, '0');
+      const mins = String(Math.floor(state.timeMinutes % 60)).padStart(2, '0');
+      state.waMessages.push({ sender: pick.sender, text: pick.text, time: `${hrs}:${mins}` });
+      if (state.waMessages.length > 5) state.waMessages.shift();
+      SoundFX.msgDing();
+      if (state.currentActivity === 'whatsapp' && !state.isWorking) renderMonitor();
+      else document.getElementById('wa-badge').classList.remove('hidden');
+    }
+    function renderWhatsAppGame(el) {
+      const msgsHtml = state.waMessages.map(m => `
+        <div class="anim-pop-in ${m.sender === '我' ? 'ml-auto bg-emerald-100 border-emerald-300' : 'mr-auto bg-white border-slate-200'} max-w-[82%] rounded-2xl px-2.5 py-1.5 border shadow-sm">
+          <div class="text-[9px] font-black ${m.sender === '我' ? 'text-emerald-700' : 'text-indigo-600'}">${m.sender}</div>
+          <div class="text-xs text-slate-800 font-medium">${m.text}</div>
+        </div>`).join('');
+
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-[#efeae2]">
+          <div class="flex-1 p-2.5 space-y-1.5 overflow-y-auto">${msgsHtml}</div>
+          <div class="p-2 bg-white/90 border-t border-slate-200 grid grid-cols-4 gap-1.5">
+            <button onclick="replyWhatsApp('😂😂 笑死我！', event)" class="btn-3d py-2 rounded-xl bg-emerald-500 text-white text-xs font-black shadow-[0_3px_0_#047857]">😂 笑死</button>
+            <button onclick="replyWhatsApp('🔥 收工即衝！', event)" class="btn-3d py-2 rounded-xl bg-amber-500 text-white text-xs font-black shadow-[0_3px_0_#b45309]">🔥 即衝</button>
+            <button onclick="replyWhatsApp('☕ 飲杯茶先', event)" class="btn-3d py-2 rounded-xl bg-sky-500 text-white text-xs font-black shadow-[0_3px_0_#0369a1]">☕ 飲茶</button>
+            <button onclick="replyWhatsApp('👀 繼續食花生', event)" class="btn-3d py-2 rounded-xl bg-purple-500 text-white text-xs font-black shadow-[0_3px_0_#6b21a8]">👀 食花生</button>
+          </div>
+        </div>`;
+    }
+    function replyWhatsApp(txt, ev) {
+      SoundFX.pop(state.combo % 5);
+      const hrs = String(Math.floor(state.timeMinutes / 60)).padStart(2, '0');
+      const mins = String(Math.floor(state.timeMinutes % 60)).padStart(2, '0');
+      state.waMessages.push({ sender: '我', text: txt, time: `${hrs}:${mins}` });
+      if (state.waMessages.length > 5) state.waMessages.shift();
+      addInteractiveSlack(9, '💬', '#10b981', ev);
+      renderMonitor();
+    }
+
+    // (4) 💅 做指甲：會自動飛去手指嘅「動畫指甲油掃」＋支援拖拉連掃上色！
+    const NAIL_COLORS = ['#f43f5e', '#ec4899', '#8b5cf6', '#0ea5e9', '#f59e0b'];
+    const NAIL_POS = [
+      { cx: 52, cy: 76, rx: 11, ry: 16 },
+      { cx: 92, cy: 46, rx: 11, ry: 17 },
+      { cx: 132, cy: 34, rx: 12, ry: 18 },
+      { cx: 172, cy: 46, rx: 11, ry: 17 },
+      { cx: 208, cy: 84, rx: 11, ry: 16 }
+    ];
+    function renderNailsGame(el) {
+      const color = NAIL_COLORS[state.nailColorIdx % NAIL_COLORS.length];
+      const nailsSvg = NAIL_POS.map((p, idx) => `
+        <g onclick="paintNail(${idx}, event)" onpointerenter="if(event.buttons) paintNail(${idx}, event)" class="cursor-pointer">
+          <ellipse cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}"
+            fill="${state.nailsPainted[idx] ? color : '#fff1f2'}"
+            stroke="#be123c" stroke-width="2.2" class="${state.nailsPainted[idx] ? 'nail-pop' : ''}"/>
+          ${state.nailsPainted[idx] ? `<ellipse cx="${p.cx - 3}" cy="${p.cy - 4}" rx="3" ry="6" fill="rgba(255,255,255,0.65)"/>` : ''}
+        </g>`).join('');
+
+      el.innerHTML = `
+        <div class="h-full p-2 flex flex-col items-center justify-center bg-gradient-to-b from-pink-50 to-rose-100 select-none">
+          <div class="text-[11px] font-black text-rose-700 mb-1">💅 點擊或手指掃過 5 隻指甲上色（全套 +28 爽度！）</div>
+          <svg viewBox="0 0 265 155" class="w-60 sm:w-72 h-auto overflow-visible touch-none">
+            <rect x="41" y="72" width="22" height="58" rx="11" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <rect x="81" y="40" width="22" height="78" rx="11" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <rect x="120" y="28" width="24" height="88" rx="12" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <rect x="161" y="40" width="22" height="78" rx="11" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <rect x="197" y="78" width="22" height="52" rx="11" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <rect x="48" y="98" width="164" height="52" rx="24" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            ${nailsSvg}
+            <!-- 動態跟隨嘅指甲油掃 -->
+            <g style="transition: transform 0.22s cubic-bezier(0.22,1,0.36,1); transform: translate(${state.brushPos.x}px, ${state.brushPos.y}px) rotate(-25deg);">
+              <rect x="-5" y="-42" width="10" height="32" rx="3" fill="#1e293b"/>
+              <rect x="-2" y="-12" width="4" height="12" fill="#94a3b8"/>
+              <polygon points="-5,0 5,0 3,12 -3,12" fill="${color}"/>
+            </g>
+          </svg>
+        </div>`;
+    }
+    function paintNail(idx, ev) {
+      if (state.nailsPainted[idx]) return;
+      SoundFX.pop(idx);
+      state.nailsPainted[idx] = true;
+      state.brushPos = { x: NAIL_POS[idx].cx + 8, y: NAIL_POS[idx].cy - 10 };
+      addInteractiveSlack(7, '💅', '#ec4899', ev);
+      if (state.nailsPainted.every(Boolean)) {
+        SoundFX.success();
+        addInteractiveSlack(28, '✨ 閃亮美甲全套', '#db2777', ev);
+        setTimeout(() => {
+          state.nailsPainted = [false, false, false, false, false];
+          state.nailColorIdx++;
+          state.brushPos = { x: 225, y: 120 };
+          if (state.currentActivity === 'nails' && !state.isWorking) renderMonitor();
+        }, 420);
+      }
+      renderMonitor();
+    }
+
+    // (5) ✏️ 畫眉毛：雙眉互動化妝鏡（支援點擊／來回滑動畫眉＋自動眨眼動畫！）
+    function renderBrowsGame(el) {
+      const lPct = state.browProgress[0], rPct = state.browProgress[1];
+      const lW = 2 + (lPct / 100) * 6.5;
+      const rW = 2 + (rPct / 100) * 6.5;
+      const bothDone = lPct >= 100 && rPct >= 100;
+      el.innerHTML = `
+        <div class="h-full p-2 flex flex-col items-center justify-center bg-gradient-to-b from-purple-50 to-fuchsia-100">
+          <div class="text-[11px] font-black text-purple-800 mb-1.5">✏️ 點擊左眉／右眉精雕細琢（兩邊畫滿 +35 暴擊！）</div>
+          <div class="bg-white rounded-full w-56 h-36 sm:w-64 sm:h-40 border-4 border-purple-300 shadow-lg flex flex-col items-center justify-center relative">
+            <svg viewBox="0 0 220 120" class="w-48 sm:w-52 h-32 select-none">
+              <!-- 腮紅 -->
+              <ellipse cx="48" cy="84" rx="14" ry="8" fill="#fbcfe8"/>
+              <ellipse cx="172" cy="84" rx="14" ry="8" fill="#fbcfe8"/>
+              <!-- 左眉互動區 -->
+              <g onclick="strokeBrow(0, event)" class="cursor-pointer">
+                <rect x="20" y="20" width="80" height="40" fill="transparent"/>
+                <path d="M 32 48 Q 60 28 92 44" fill="none" stroke="#e9d5ff" stroke-width="11" stroke-linecap="round"/>
+                <path d="M 32 48 Q 60 28 92 44" fill="none" stroke="${lPct >= 100 ? '#7e22ce' : '#4c1d95'}" stroke-width="${lW}" stroke-linecap="round"/>
+              </g>
+              <!-- 右眉互動區 -->
+              <g onclick="strokeBrow(1, event)" class="cursor-pointer">
+                <rect x="120" y="20" width="80" height="40" fill="transparent"/>
+                <path d="M 128 44 Q 160 28 188 48" fill="none" stroke="#e9d5ff" stroke-width="11" stroke-linecap="round"/>
+                <path d="M 128 44 Q 160 28 188 48" fill="none" stroke="${rPct >= 100 ? '#7e22ce' : '#4c1d95'}" stroke-width="${rW}" stroke-linecap="round"/>
+              </g>
+              <!-- 眨眼／滿意大眼 -->
+              ${bothDone
+                ? '<path d="M 52 72 Q 64 62 76 72" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><path d="M 144 72 Q 156 62 168 72" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>'
+                : '<circle cx="64" cy="70" r="8" fill="#1e293b"/><circle cx="61" cy="67" r="2.5" fill="#fff"/><circle cx="156" cy="70" r="8" fill="#1e293b"/><circle cx="153" cy="67" r="2.5" fill="#fff"/>'}
+              <path d="M 94 94 Q 110 108 126 94" fill="none" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+            <div class="text-[10px] font-black text-purple-600 -mt-2">左眉 ${lPct}% ｜ 右眉 ${rPct}%</div>
+          </div>
+        </div>`;
+    }
+    function strokeBrow(sideIdx, ev) {
+      if (state.browProgress[sideIdx] >= 100) return;
+      SoundFX.pop(sideIdx + 2);
+      state.browProgress[sideIdx] = Math.min(100, state.browProgress[sideIdx] + 34);
+      addInteractiveSlack(9, '✏️', '#9333ea', ev);
+      if (state.browProgress[0] >= 100 && state.browProgress[1] >= 100) {
+        SoundFX.success();
+        addInteractiveSlack(35, '✨ 完美韓式平眉', '#7e22ce', ev);
+        setTimeout(() => {
+          state.browProgress = [0, 0];
+          if (state.currentActivity === 'brows' && !state.isWorking) renderMonitor();
+        }, 480);
+      }
+      renderMonitor();
+    }
+
+    /* =========================================================================
+       8. 突發事件與緊張甩鍋判定動畫
+       ========================================================================= */
+    function triggerRandomEvent() {
+      if (state.pendingBackfires.length > 0 && Math.random() < 0.48) {
+        openBlameModal('backfire', state.pendingBackfires.shift());
+        return;
+      }
+      const allPool = [
+        ...RESIDENT_EVENTS.map(e => ({ ...e, kind: 'resident' })),
+        ...COLLEAGUE_EVENTS.map(e => ({ ...e, kind: 'colleague' }))
+      ];
+      let cands = allPool.filter(e => !state.usedEvents.has(e.id));
+      if (!cands.length) { state.usedEvents.clear(); cands = allPool; }
+      const ev = cands[Math.floor(Math.random() * cands.length)];
+      state.usedEvents.add(ev.id);
+      openEventModal(ev);
+    }
+
+    function openEventModal(ev) {
+      state.phase = 'MODAL';
+      SoundFX.msgDing();
+      const isRes = ev.kind === 'resident';
+      document.getElementById('modal-header').className = 'px-4 py-3 text-white flex items-center justify-between shrink-0 ' + (isRes ? 'bg-amber-500' : 'bg-indigo-600');
+      document.getElementById('modal-tag-icon').textContent = isRes ? '🏘️' : '📋';
+      document.getElementById('modal-tag-text').textContent = isRes ? '街坊上門求助！' : '同事交託任務！';
+      document.getElementById('modal-avatar').textContent = ev.avatar;
+      document.getElementById('modal-speaker').textContent = ev.speaker;
+      document.getElementById('modal-dialogue').textContent = ev.dialogue;
+      document.getElementById('modal-judge-bar').classList.add('hidden');
+      document.getElementById('modal-result-box').classList.add('hidden');
+      document.getElementById('modal-continue-btn').classList.add('hidden');
+
+      const choicesEl = document.getElementById('modal-choices');
+      choicesEl.innerHTML = '';
+      ev.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 bg-white text-xs sm:text-sm font-bold text-slate-800 shadow-[0_3px_0_#cbd5e1]';
+        btn.textContent = c.text;
+        btn.onclick = () => resolveEventChoice(c);
+        choicesEl.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function resolveEventChoice(choice) {
+      SoundFX.click();
+      state.chaosScore += choice.chaos;
+      state.slackScore = Math.max(0, state.slackScore + choice.slack);
+      state.jobSafety = Math.min(100, state.jobSafety + choice.safety);
+      if (choice.backfire) state.pendingBackfires.push(choice.backfire);
+      if (choice.chaos > 0) spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.45, 18, ['#f43f5e', '#f59e0b', '#fbbf24']);
+
+      document.getElementById('modal-choices').innerHTML = '';
+      const rb = document.getElementById('modal-result-box');
+      rb.className = 'anim-pop-in rounded-2xl p-3.5 border-2 text-xs sm:text-sm leading-relaxed font-bold ' +
+        (choice.chaos > 0 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800');
+      rb.textContent = choice.result;
+      rb.classList.remove('hidden');
+      document.getElementById('modal-continue-btn').classList.remove('hidden');
+      updateHUD();
+    }
+
+    function openBlameModal(type, detail) {
+      state.phase = 'MODAL';
+      document.getElementById('modal-header').className = 'px-4 py-3 bg-rose-600 text-white flex items-center justify-between shrink-0';
+      document.getElementById('modal-tag-icon').textContent = '🚨';
+      document.getElementById('modal-tag-text').textContent = type === 'caught' ? '當場斷正！快啲甩鍋！' : '東窗事發！主管問責！';
+      document.getElementById('modal-avatar').textContent = '😡';
+      document.getElementById('modal-speaker').textContent = '陳主管（怒氣值 100%）';
+      document.getElementById('modal-dialogue').textContent = type === 'caught'
+        ? `「好呀你！辦公時間居然喺度『${ACTIVITIES[detail].caughtName}』？！快啲同我解釋清楚！」`
+        : `「${detail} 你係咪唔想撈啦？！快啲俾個交代我！」`;
+
+      document.getElementById('modal-judge-bar').classList.add('hidden');
+      document.getElementById('modal-result-box').classList.add('hidden');
+      document.getElementById('modal-continue-btn').classList.add('hidden');
+
+      const pool = type === 'caught' ? (EXCUSE_POOLS[detail] || EXCUSE_POOLS.backfire) : EXCUSE_POOLS.backfire;
+      const choicesEl = document.getElementById('modal-choices');
+      choicesEl.innerHTML = '';
+      pool.forEach(ex => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d w-full text-left p-3 rounded-2xl border-2 border-rose-200 hover:border-rose-500 hover:bg-rose-50 bg-white text-xs sm:text-sm font-bold text-slate-800 shadow-[0_3px_0_#fda4af]';
+        btn.textContent = '🗣️ ' + ex.text;
+        btn.onclick = () => resolveExcuse(ex, type);
+        choicesEl.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function resolveExcuse(ex, type) {
+      document.getElementById('modal-choices').innerHTML = '';
+      const jBar = document.getElementById('modal-judge-bar');
+      const jFill = document.getElementById('modal-judge-fill');
+      jBar.classList.remove('hidden');
+      jFill.style.width = '12%';
+      SoundFX.click();
+
+      setTimeout(() => { jFill.style.width = '92%'; }, 40);
+
+      setTimeout(() => {
+        jBar.classList.add('hidden');
+        const cfg = DIFFICULTIES[state.difficulty];
+        const chance = Math.min(0.92, Math.max(0.25, ex.baseChance + cfg.excuseBonus));
+        const ok = Math.random() < chance;
+        const rb = document.getElementById('modal-result-box');
+
+        if (ok) {
+          SoundFX.success();
+          state.chaosScore += ex.chaos;
+          const smallLoss = Math.round(4 * cfg.penaltyMult);
+          state.jobSafety = Math.max(1, state.jobSafety - smallLoss);
+          document.getElementById('modal-avatar').textContent = '🤔';
+          spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.45, 22, ['#10b981', '#fbbf24', '#38bdf8']);
+          rb.className = 'anim-pop-in rounded-2xl p-3.5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-xs sm:text-sm leading-relaxed font-bold';
+          rb.textContent = `🎭 甩鍋成功！主管半信半疑咁走去照同事肺！成功保碗（微扣 ${smallLoss}%），破壞值 +${ex.chaos}！`;
+        } else {
+          SoundFX.fail();
+          const bigLoss = Math.round((type === 'caught' ? 28 : 32) * cfg.penaltyMult);
+          state.jobSafety -= bigLoss;
+          state.fireReason = type === 'caught' ? '摸魚斷正仲講大話俾主管拆穿！' : '搞砸任務兼激嬲街坊，甩鍋失敗被即時炒魷魚！';
+          document.getElementById('modal-avatar').textContent = '🤬';
+          rb.className = 'anim-pop-in rounded-2xl p-3.5 border-2 bg-rose-100 border-rose-400 text-rose-900 text-xs sm:text-sm leading-relaxed font-bold';
+          rb.textContent = `💥 甩鍋失敗！主管拍檯大罵：「你當我三歲細路呀？！」飯碗大扣 ${bigLoss}%！`;
+        }
+        rb.classList.remove('hidden');
+        document.getElementById('modal-continue-btn').classList.remove('hidden');
+        updateHUD();
+      }, 680);
+    }
+
+    function closeModal() {
+      SoundFX.click();
+      document.getElementById('modal-overlay').classList.add('hidden');
+      if (state.jobSafety <= 0) { triggerEnding(false); return; }
+      state.phase = 'PLAYING';
+      lastTick = performance.now();
+    }
+
+    function triggerEnding(survived) {
+      state.phase = 'END';
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-end').classList.remove('hidden');
+
+      const slack = Math.floor(state.slackScore);
+      const chaos = Math.floor(state.chaosScore);
+      const safety = Math.max(0, Math.round(state.jobSafety));
+      document.getElementById('end-slack').textContent = slack;
+      document.getElementById('end-chaos').textContent = chaos;
+      document.getElementById('end-safety').textContent = safety + '%';
+
+      if (!survived) {
+        SoundFX.fail();
+        document.getElementById('end-emoji').textContent = '📦';
+        document.getElementById('end-subtitle').textContent = 'GAME OVER • 即刻執包袱';
+        document.getElementById('end-title').textContent = '《即刻執包袱》';
+        document.getElementById('end-desc').textContent = state.fireReason || '飯碗安全度歸零，收到大信封啦！';
+        return;
+      }
+
+      SoundFX.success();
+      launchFireworks();
+      document.getElementById('end-subtitle').textContent = `18:00 準時收工！(${DIFFICULTIES[state.difficulty].name})`;
+      if (chaos >= 180 && slack >= 350) {
+        document.getElementById('end-emoji').textContent = '👑';
+        document.getElementById('end-title').textContent = '《傳奇甩鍋之王》';
+        document.getElementById('end-desc').textContent = '辦事處俾你搞到翻天覆地，同事日日食死貓，但主管竟然覺得你最無辜！真正職場傳奇！';
+      } else if (chaos >= 140) {
+        document.getElementById('end-emoji').textContent = '😈';
+        document.getElementById('end-title').textContent = '《辦事處毒瘤（炒唔郁）》';
+        document.getElementById('end-desc').textContent = '街坊見到你兜路走，但你次次都甩到身，仲準時 18:00 打卡收工！';
+      } else if (safety <= 30) {
+        document.getElementById('end-emoji').textContent = '😅';
+        document.getElementById('end-title').textContent = '《極限保碗摸魚怪》';
+        document.getElementById('end-desc').textContent = '差少少收大信封，好彩臨危不亂保住份工！';
+      } else {
+        document.getElementById('end-emoji').textContent = '🐟';
+        document.getElementById('end-title').textContent = '《平安打工仔》';
+        document.getElementById('end-desc').textContent = '穩穩陣陣摸魚平安收工食飯！';
+      }
+    }
+
+    function showFloatText(text, color, x = null, y = null) {
+      const el = document.createElement('div');
+      el.className = 'float-score text-sm sm:text-base';
+      el.style.color = color;
+      el.style.left = (x !== null ? x + 'px' : (42 + Math.random() * 16) + '%');
+      el.style.top = (y !== null ? y + 'px' : '50%');
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.phase === 'PLAYING') {
+        e.preventDefault();
+        toggleBossKey();
+      }
+    });
+  </script>
+</body>
+</html>
