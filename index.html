@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>地區辦事處摸魚王 v3.1｜2D 自由潛行沙盒</title>
+  <title>地區辦事處摸魚王 v4.0｜雙屏融合終極版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,9 @@
       margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background: radial-gradient(circle at top, #1e293b 0%, #070b14 100%);
-      overflow: hidden; touch-action: none; overscroll-behavior: none;
+      overflow: hidden; touch-action: manipulation; overscroll-behavior: none;
     }
+    /* 鎖定 9:16 手機豎屏黃金比例：手機滿屏、電腦居中不變形 */
     #phone-shell {
       width: 100vw;
       height: 100dvh;
@@ -23,7 +24,9 @@
       max-height: 920px;
       position: relative;
       overflow: hidden;
-      background: #1b2434;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
     }
     @media (min-width: 480px) {
       #phone-shell {
@@ -35,234 +38,470 @@
     }
     @keyframes shake {
       0%,100%{transform:translate(0,0)}
-      20%{transform:translate(-7px,3px)}
-      40%{transform:translate(7px,-3px)}
+      20%{transform:translate(-8px,3px)}
+      40%{transform:translate(8px,-3px)}
       60%{transform:translate(-5px,-2px)}
       80%{transform:translate(5px,2px)}
     }
-    .anim-shake { animation: shake 0.36s ease-in-out; }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
     @keyframes popIn {
       0%{transform:scale(0.84) translateY(12px);opacity:0}
       100%{transform:scale(1) translateY(0);opacity:1}
     }
     .anim-pop { animation: popIn 0.22s cubic-bezier(.22,1,.36,1) both; }
-    @keyframes pulseRing {
-      0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.78)}
-      50%{box-shadow:0 0 0 11px rgba(251,191,36,0)}
+    @keyframes phoneRing {
+      0%,100%{transform:rotate(0) scale(1)}
+      20%{transform:rotate(-14deg) scale(1.08)}
+      40%{transform:rotate(14deg) scale(1.08)}
+      60%{transform:rotate(-9deg) scale(1.04)}
+      80%{transform:rotate(9deg) scale(1.04)}
     }
-    .btn-glow { animation: pulseRing 1.1s infinite; }
-    .btn-press { transition: transform 0.07s ease; }
-    .btn-press:active { transform: scale(0.92); }
-    .safe-bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    .anim-ring { animation: phoneRing 0.8s ease-in-out infinite; }
+    @keyframes danmaku {
+      0%{transform:translateX(108%)}
+      100%{transform:translateX(-140%)}
+    }
+    .danmaku-item {
+      position: absolute; white-space: nowrap; font-weight: 900;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9); animation: danmaku linear forwards; pointer-events: none;
+    }
+    @keyframes nailPop {
+      0%{filter:brightness(1)} 50%{filter:brightness(1.5)} 100%{filter:brightness(1)}
+    }
+    .nail-pop { animation: nailPop 0.3s ease-out; }
+    @keyframes floatUp {
+      0%{opacity:1;transform:translate(-50%,0) scale(0.9)}
+      30%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}
+      100%{opacity:0;transform:translate(-50%,-48px) scale(1)}
+    }
+    .float-score {
+      position: fixed; pointer-events: none; z-index: 100; font-weight: 900;
+      animation: floatUp 0.85s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 0 2px #fff;
+    }
+    @keyframes urgentPulse {
+      0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.78)}
+      50%{box-shadow:0 0 0 10px rgba(244,63,94,0)}
+    }
+    .boss-urgent { animation: urgentPulse 0.55s infinite; }
+    .btn-3d { transition: transform 0.07s ease, filter 0.08s ease; }
+    .btn-3d:active { transform: translateY(2px) scale(0.97); filter: brightness(0.95); }
+    .safe-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .excel-grid td, .excel-grid th { border: 1px solid #cbd5e1; padding: 4px 6px; font-size: 10px; white-space: nowrap; }
+    .excel-grid th { background: #f1f5f9; color: #475569; font-weight: 800; }
   </style>
 </head>
 <body class="flex items-center justify-center">
 
-  <div id="phone-shell" class="flex flex-col text-white">
+  <div id="phone-shell" class="text-slate-900">
 
     <!-- ================= 1. 開始畫面 ================= -->
-    <div id="screen-start" class="absolute inset-0 z-30 flex flex-col justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 overflow-y-auto">
+    <div id="screen-start" class="absolute inset-0 z-30 flex flex-col justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white overflow-y-auto">
       <div class="text-center mt-2">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-[11px] font-black shadow">
-          🕹️ v3.1 Q版立體角色 × 絲滑雙指潛行版
+          🔥 v4.0 雙屏融合終極版・零搖桿超順手
         </div>
         <h1 class="text-3xl font-black mt-2 tracking-tight leading-tight">
           地區辦事處<span class="text-amber-400">摸魚王</span>
         </h1>
-        <p class="text-xs font-bold text-rose-300 mt-1">💋 地下情修羅場 × 💸 追數 × 👔 躲視線潛行</p>
+        <p class="text-xs font-bold text-rose-300 mt-1">Q版活劇舞台 × 6大王牌摸魚 × 偷情避正宮</p>
 
         <div class="grid grid-cols-4 gap-1.5 mt-4 bg-white/5 border border-white/10 rounded-2xl p-2.5 text-center">
-          <div><div class="text-2xl">🕹️</div><div class="text-[10px] font-black text-sky-300 mt-0.5">浮動搖桿</div></div>
-          <div><div class="text-2xl">🪴</div><div class="text-[10px] font-black text-emerald-300 mt-0.5">盆栽隱身</div></div>
-          <div><div class="text-2xl">💋</div><div class="text-[10px] font-black text-pink-300 mt-0.5">偷會避正宮</div></div>
-          <div><div class="text-2xl">🖨️</div><div class="text-[10px] font-black text-amber-300 mt-0.5">聲東擊西</div></div>
+          <div><div class="text-2xl">💅</div><div class="text-[10px] font-black text-pink-300 mt-0.5">6大摸魚</div></div>
+          <div><div class="text-2xl">⚡</div><div class="text-[10px] font-black text-amber-300 mt-0.5">秒切Excel</div></div>
+          <div><div class="text-2xl">💋</div><div class="text-[10px] font-black text-rose-300 mt-0.5">偷會避正宮</div></div>
+          <div><div class="text-2xl">🖨️</div><div class="text-[10px] font-black text-sky-300 mt-0.5">點場搞機關</div></div>
         </div>
+        <p class="text-[11px] text-slate-300 mt-2.5 leading-snug">
+          上半屏<b>直接點擊場景</b>整壞影印機／去茶水間偷會／匿廁所；下半屏狂玩王牌摸魚＋一鍵切屏甩鍋！
+        </p>
       </div>
 
       <div class="space-y-2.5 my-3">
         <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-black text-slate-300">🎯 揀難度即刻開局</span>
-          <button onclick="openGallery()" class="btn-press px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+          <span class="text-xs font-black text-slate-300">🎯 揀難度即刻開工</span>
+          <button onclick="openGallery()" class="btn-3d px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black">
             🏆 圖鑑 <span id="start-gallery-cnt">0/8</span>
           </button>
         </div>
 
-        <button onclick="startGame('easy')" class="btn-press w-full p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border-2 border-emerald-400/70 flex items-center justify-between text-left">
+        <button onclick="startGame('easy')" class="btn-3d w-full p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border-2 border-emerald-400/75 flex items-center justify-between text-left">
           <div>
-            <div class="font-black text-emerald-300 text-base">🐣 輕鬆潛行</div>
-            <div class="text-[11px] text-emerald-100/80">慢速巡邏・自帶 $600・易集結局</div>
+            <div class="font-black text-emerald-300 text-base">🐣 輕鬆摸魚仔</div>
+            <div class="text-[11px] text-emerald-100/80">巡查較慢・自帶 $550・爽刷結局</div>
           </div>
-          <span class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">GO</span>
+          <span class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">開工</span>
         </button>
 
-        <button onclick="startGame('normal')" class="btn-press w-full p-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border-2 border-amber-400 flex items-center justify-between text-left">
+        <button onclick="startGame('normal')" class="btn-3d w-full p-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border-2 border-amber-400 flex items-center justify-between text-left">
           <div>
             <div class="font-black text-amber-300 text-base">😎 經典修羅場（推）</div>
-            <div class="text-[11px] text-amber-100/80">13 種不重複實境事件・正宮送湯查崗</div>
+            <div class="text-[11px] text-amber-100/80">12 種不重複實境事件・追數＋正宮突襲</div>
           </div>
-          <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">GO</span>
+          <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">開工</span>
         </button>
 
-        <button onclick="startGame('hard')" class="btn-press w-full p-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border-2 border-rose-500 flex items-center justify-between text-left">
+        <button onclick="startGame('hard')" class="btn-3d w-full p-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border-2 border-rose-500 flex items-center justify-between text-left">
           <div>
-            <div class="font-black text-rose-300 text-base">💀 地獄時間管理</div>
-            <div class="text-[11px] text-rose-100/80">快步主管＋敏銳正宮・爽度 ×1.8</div>
+            <div class="font-black text-rose-300 text-base">💀 北區地獄修羅</div>
+            <div class="text-[11px] text-rose-100/80">閃電巡查・高壓甩鍋・爽度 ×1.8</div>
           </div>
-          <span class="px-3 py-1 rounded-xl bg-rose-500 text-white font-black text-xs">戰</span>
+          <span class="px-3 py-1 rounded-xl bg-rose-500 text-white font-black text-xs">挑戰</span>
         </button>
       </div>
 
       <div class="text-center text-[11px] text-slate-400 font-bold">
-        👆 左手隨意按住拖動即出搖桿・支援雙指同時操作・電腦 WASD＋空白鍵
+        💡 電腦可用空白鍵 <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300">Space</kbd> 秒切假 Excel
       </div>
     </div>
 
-    <!-- ================= 2. 遊戲主畫面 ================= -->
-    <div id="screen-game" class="hidden relative w-full h-full flex flex-col">
+    <!-- ================= 2. 遊戲主畫面（9:16 雙屏黃金結構） ================= -->
+    <div id="screen-game" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-slate-100 relative">
 
-      <!-- 頂部極簡浮動膠囊 HUD -->
-      <div class="absolute top-2 left-2 right-2 z-20 pointer-events-none flex flex-col gap-1">
-        <div class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-500/40 rounded-full px-2.5 py-1.5 shadow-xl flex items-center justify-between gap-1.5 text-xs font-black">
-          <div class="flex items-center gap-1 text-sky-200 tabular-nums shrink-0">
-            <span>🕒</span><span id="hud-time">09:00</span>
-          </div>
-          <div class="flex items-center gap-1 text-cyan-300 tabular-nums shrink-0">
-            <span>🐟</span><span id="hud-score">0</span>
-          </div>
-          <div class="flex items-center gap-0.5 text-emerald-300 tabular-nums shrink-0">
-            <span>💰</span><span id="hud-money">$450</span>
-          </div>
-          <div class="flex items-center gap-1 flex-1 max-w-[76px]">
-            <span class="text-xs">🍚</span>
-            <div class="flex-1 h-2.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
-              <div id="hud-hp-bar" class="h-full bg-emerald-400 w-full transition-all"></div>
-            </div>
-          </div>
-          <button onclick="toggleSound()" id="btn-sound" class="text-sm leading-none px-1">🔊</button>
-        </div>
-
-        <div class="flex items-center justify-between px-1 gap-1">
-          <div id="hud-mod-pill" class="px-2 py-0.5 rounded-full bg-slate-900/82 border border-amber-400/40 text-[10px] font-black text-amber-200 truncate">
-            🌧️ 暴雨日
-          </div>
+      <!-- 頂部精簡 HUD 膠囊 -->
+      <div class="bg-slate-900 text-white px-2.5 pt-1.5 pb-1 shrink-0 border-b border-slate-700">
+        <div class="flex items-center justify-between gap-1.5 text-xs font-black">
           <div class="flex items-center gap-1 shrink-0">
-            <button id="hud-debt-pill" onclick="tryPayDebt()" class="pointer-events-auto px-2 py-0.5 rounded-full bg-rose-600/90 border border-rose-300/60 text-[10px] font-black text-white shadow btn-press">
-              💸欠$1200
-            </button>
-            <div id="hud-love-pill" class="px-2 py-0.5 rounded-full bg-pink-600/88 border border-pink-300/60 text-[10px] font-black text-white shadow">
-              💋0/2
+            <span>🕒</span>
+            <span id="hud-time" class="text-amber-300 tabular-nums">09:00</span>
+            <div class="w-10 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+              <div id="hud-time-bar" class="h-full bg-gradient-to-r from-sky-400 to-rose-400 w-0"></div>
             </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-cyan-300 tabular-nums">🐟<span id="hud-score">0</span></span>
+            <span class="text-emerald-300 tabular-nums">💰<span id="hud-money">$450</span></span>
+            <div class="flex items-center gap-1 w-16">
+              <span class="text-[11px]">🍚</span>
+              <div class="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div id="hud-hp-bar" class="h-full bg-emerald-400 w-full transition-all"></div>
+              </div>
+            </div>
+            <button onclick="toggleSound()" id="btn-sound" class="text-sm leading-none">🔊</button>
+          </div>
+        </div>
+
+        <!-- 第二行極簡狀態標籤 -->
+        <div class="flex items-center justify-between gap-1 mt-1">
+          <span id="hud-mod-pill" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-black text-amber-200 truncate">🌀 載入中</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="hud-debt-pill" onclick="tryPayDebt()" class="px-2 py-0.5 rounded-full bg-rose-600 text-[10px] font-black text-white btn-3d">💸欠$1200</button>
+            <span id="hud-love-pill" class="px-2 py-0.5 rounded-full bg-pink-600 text-[10px] font-black text-white">💋0/2</span>
           </div>
         </div>
       </div>
 
-      <!-- 自動換行事件短通知條 -->
-      <div id="event-banner" class="hidden absolute top-[72px] left-1/2 -translate-x-1/2 z-20 max-w-[92%] px-3 py-1 rounded-2xl bg-slate-950/95 border border-amber-400 text-amber-300 text-[11px] font-black shadow-2xl text-center leading-snug anim-pop">
-        ⚡ 事件通知
-      </div>
+      <!-- ===== 上半屏：Q 版立體活劇辦事處舞台（直接點場內地點觸發輕探索＆機關！） ===== -->
+      <div class="relative shrink-0 bg-slate-800 border-b-2 border-slate-300">
+        <canvas id="stage-canvas" class="w-full h-[182px] sm:h-[200px] block cursor-pointer"></canvas>
 
-      <!-- 主 2D 沙盒畫布 -->
-      <canvas id="game-canvas" class="w-full h-full block"></canvas>
-
-      <!-- 左下角「大面積動態浮動搖桿觸控區」（覆蓋左下 48% 寬 × 36% 高，手指點邊度就喺邊度跟手彈出！） -->
-      <div id="joy-zone" class="absolute left-0 bottom-0 w-[48%] h-[36%] z-20 touch-none select-none">
-        <div id="joy-base" class="absolute w-[108px] h-[108px] rounded-full bg-slate-900/45 border-2 border-white/30 backdrop-blur-[2px] flex items-center justify-center pointer-events-none transition-opacity duration-150"
-             style="left: 20px; bottom: 24px; opacity: 0.82;">
-          <div class="absolute inset-2.5 rounded-full border border-dashed border-white/20"></div>
-          <div id="joy-knob" class="w-12 h-12 rounded-full bg-gradient-to-b from-white to-slate-200 shadow-lg border-2 border-slate-400/60"></div>
-        </div>
-      </div>
-
-      <!-- 右下角獨立雙指操作掣（跟左手搖桿 100% 獨立不干擾！） -->
-      <div class="absolute right-3 bottom-0 z-20 safe-bottom pointer-events-none flex flex-col items-end gap-2">
-        <div class="pointer-events-auto flex items-center gap-2 mr-1">
-          <button id="btn-stock" class="btn-press w-11 h-11 rounded-full bg-slate-900/90 border-2 border-emerald-400/90 shadow-lg flex flex-col items-center justify-center touch-none">
-            <span class="text-base leading-none">📈</span>
-            <span class="text-[9px] font-black text-emerald-300">炒股</span>
-          </button>
-          <button id="btn-ball" class="btn-press w-11 h-11 rounded-full bg-slate-900/90 border-2 border-sky-400/90 shadow-lg flex flex-col items-center justify-center touch-none">
-            <span class="text-base leading-none">🎯</span>
-            <span class="text-[9px] font-black text-sky-300">紙球</span>
-          </button>
+        <!-- 左上角：主管／正宮即時警示膠囊 -->
+        <div id="stage-alert-pill" class="pointer-events-none absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-900/85 text-emerald-300 border border-white/20 shadow">
+          🟢 主管喺房嘆咖啡
         </div>
 
-        <div class="pointer-events-auto flex items-end gap-2.5">
-          <button id="btn-gadget" class="btn-press w-[64px] h-[64px] rounded-full bg-gradient-to-b from-teal-300 to-teal-600 border-[3px] border-white/90 shadow-xl flex flex-col items-center justify-center text-slate-950 touch-none">
-            <span id="gadget-icon" class="text-xl leading-none">🧥</span>
-            <span id="gadget-label" class="text-[10px] font-black leading-tight mt-0.5">外套假人</span>
-          </button>
+        <!-- 右上角：危機倒數條 -->
+        <div id="stage-danger-wrap" class="hidden pointer-events-none absolute top-1.5 right-2 bg-rose-600 text-white px-2 py-0.5 rounded-full shadow-lg flex items-center gap-1 animate-pulse">
+          <span id="stage-danger-txt" class="text-[10px] font-black">快切屏!</span>
+          <div class="w-12 h-1.5 bg-rose-950 rounded-full overflow-hidden">
+            <div id="stage-danger-bar" class="h-full bg-amber-300 w-full"></div>
+          </div>
+        </div>
 
-          <button id="btn-action" class="btn-press w-[80px] h-[80px] rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-[3px] border-white shadow-2xl flex flex-col items-center justify-center text-slate-950 touch-none">
-            <span id="action-icon" class="text-2xl leading-none">⚡</span>
-            <span id="action-label" class="text-[11px] font-black leading-tight mt-0.5">互動</span>
+        <!-- 底部 4 粒透明點位快捷列（直接疊喺對應場景位置下方，一按即跑過去互動！） -->
+        <div class="absolute bottom-1 left-1.5 right-1.5 grid grid-cols-4 gap-1">
+          <button id="spot-btn-copier" onclick="tapStageSpot('copier')" class="btn-3d py-1 px-1 rounded-lg bg-slate-900/80 border border-white/25 text-white text-[10px] font-black flex items-center justify-center gap-0.5 backdrop-blur-xs">
+            <span id="spot-ic-copier">🖨️</span><span id="spot-lb-copier">整卡紙</span>
+          </button>
+          <button id="spot-btn-desk" onclick="tapStageSpot('desk')" class="btn-3d py-1 px-1 rounded-lg bg-indigo-600/90 border border-indigo-300 text-white text-[10px] font-black flex items-center justify-center gap-0.5">
+            <span>💻</span><span>回工位</span>
+          </button>
+          <button id="spot-btn-pantry" onclick="tapStageSpot('pantry')" class="btn-3d py-1 px-1 rounded-lg bg-slate-900/80 border border-white/25 text-white text-[10px] font-black flex items-center justify-center gap-0.5 backdrop-blur-xs">
+            <span id="spot-ic-pantry">🧋</span><span id="spot-lb-pantry">倒凍茶</span>
+          </button>
+          <button id="spot-btn-toilet" onclick="tapStageSpot('toilet')" class="btn-3d py-1 px-1 rounded-lg bg-slate-900/80 border border-white/25 text-white text-[10px] font-black flex items-center justify-center gap-0.5 backdrop-blur-xs">
+            <span>🚽</span><span id="spot-lb-toilet">匿廁所</span>
           </button>
         </div>
       </div>
 
-      <!-- 快閃炒股小面板 -->
-      <div id="mini-stock" class="hidden absolute bottom-[148px] left-3 right-3 z-30 bg-slate-950/95 backdrop-blur-md border-2 border-emerald-400/80 rounded-2xl p-2.5 shadow-2xl anim-pop">
-        <div class="flex items-center justify-between text-xs font-black mb-1">
-          <span id="st-name" class="text-amber-300">📈 魚蛋科 9960</span>
-          <span id="st-price" class="text-emerald-400 tabular-nums">$100</span>
-          <span id="st-hold" class="text-slate-200">持0股</span>
-          <button onclick="closeStockMini()" class="w-6 h-6 rounded-full bg-white/15 text-xs">✕</button>
+      <!-- ===== 下半屏：6大王牌互動摸魚視窗 ／ 秒切假 Excel ===== -->
+      <div class="flex-1 min-h-0 p-2 flex flex-col overflow-hidden relative bg-slate-100">
+
+        <!-- A. 摸魚主視窗 -->
+        <div id="view-slack" class="flex-1 min-h-0 flex flex-col bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-3 py-1 flex items-center justify-between text-[11px] shrink-0">
+            <span id="mon-title" class="font-black truncate">💅 辦公桌底下塗指甲</span>
+            <span id="mon-combo" class="text-amber-300 font-black text-[10px]">+7/秒</span>
+          </div>
+
+          <div class="flex-1 min-h-0 relative overflow-hidden">
+            <!-- 1. 塗指甲 (滑動／點擊 5 指) -->
+            <div id="act-nails" class="act-panel h-full p-2 flex flex-col items-center justify-between bg-gradient-to-b from-pink-50 to-rose-100 relative">
+              <div class="text-[11px] font-black text-rose-700 bg-white/85 px-2.5 py-0.5 rounded-full">💅 滑動或點滿 5 隻手指（塗滿 +38 暴擊！）</div>
+              <div class="relative flex-1 w-full flex items-center justify-center">
+                <svg viewBox="0 0 320 175" class="w-full max-w-[260px] h-full max-h-[165px] touch-none" id="nails-svg">
+                  <path d="M85,172 L85,112 C85,98 100,92 110,92 L215,92 C235,92 245,108 245,128 L240,172 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                  <g class="nail-hit cursor-pointer" data-idx="0" onclick="paintNail(0, event)">
+                    <rect x="64" y="100" width="32" height="50" rx="15" transform="rotate(-24 80 125)" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                    <ellipse id="nail-0" cx="73" cy="106" rx="9" ry="12" transform="rotate(-24 73 106)" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                  </g>
+                  <g class="nail-hit cursor-pointer" data-idx="1" onclick="paintNail(1, event)">
+                    <rect x="102" y="32" width="28" height="70" rx="14" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                    <ellipse id="nail-1" cx="116" cy="46" rx="9.5" ry="13" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                  </g>
+                  <g class="nail-hit cursor-pointer" data-idx="2" onclick="paintNail(2, event)">
+                    <rect x="140" y="18" width="29" height="82" rx="14.5" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                    <ellipse id="nail-2" cx="154.5" cy="33" rx="10" ry="13.5" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                  </g>
+                  <g class="nail-hit cursor-pointer" data-idx="3" onclick="paintNail(3, event)">
+                    <rect x="178" y="28" width="28" height="72" rx="14" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                    <ellipse id="nail-3" cx="192" cy="43" rx="9.5" ry="13" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                  </g>
+                  <g class="nail-hit cursor-pointer" data-idx="4" onclick="paintNail(4, event)">
+                    <rect x="215" y="50" width="25" height="58" rx="12.5" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>
+                    <ellipse id="nail-4" cx="227.5" cy="63" rx="8.5" ry="11.5" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+                  </g>
+                </svg>
+                <div id="nail-brush" class="pointer-events-none absolute text-2xl transition-all duration-150" style="left:50%;top:16%">🖌️</div>
+              </div>
+              <div class="w-full flex justify-between text-[11px] font-black text-rose-700 px-1">
+                <span id="nails-color-lbl">🌸 櫻花粉紅</span>
+                <span id="nails-cnt">0 / 5</span>
+              </div>
+            </div>
+
+            <!-- 2. YouTube 彈幕＋跳廣告 -->
+            <div id="act-youtube" class="act-panel hidden h-full p-2 flex flex-col justify-between bg-slate-900 text-white">
+              <div id="yt-stage" onclick="likeYT(event)" class="flex-1 rounded-xl bg-gradient-to-br from-indigo-900 via-purple-900 to-rose-900 relative overflow-hidden flex flex-col items-center justify-center cursor-pointer border border-white/15">
+                <div id="yt-danmaku" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+                <div id="yt-emoji" class="text-5xl">🍜</div>
+                <div id="yt-title" class="mt-1 px-3 py-0.5 bg-black/55 rounded-full text-xs font-black max-w-[90%] truncate">東京狂食 20 間拉麵 Vlog</div>
+                <div class="text-[10px] text-amber-300 font-bold mt-1">👆 狂點送愛心飄彈幕 (+7)</div>
+                <button id="yt-skip-ad" onclick="skipYTAd(event)" class="hidden absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shadow-lg border-2 border-white animate-pulse z-20">⏭ 跳廣告 (+24!)</button>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <button onclick="likeYT(event)" class="btn-3d py-2 rounded-xl bg-rose-600 text-white font-black text-xs shadow-[0_3px_0_#9f1239]">❤️ 狂讚 (+7)</button>
+                <button onclick="nextYT(event)" class="btn-3d py-2 rounded-xl bg-slate-700 text-white font-black text-xs shadow-[0_3px_0_#334155]">⏭ 轉片 (+9)</button>
+              </div>
+            </div>
+
+            <!-- 3. 八卦群 + 地下情 BB 秒覆 -->
+            <div id="act-chat" class="act-panel hidden h-full flex flex-col bg-[#efeae2]">
+              <div class="bg-[#075e54] text-white px-2.5 py-1 flex items-center justify-between text-[11px] shrink-0">
+                <span class="font-black">💬 辦事處食花生 & 💋秘密BB</span>
+                <span id="chat-bb-badge" class="hidden px-1.5 py-0.5 rounded bg-pink-500 text-[9px] font-black animate-pulse">💋BB查崗快覆!</span>
+              </div>
+              <div id="chat-box" class="flex-1 p-2 overflow-y-auto space-y-1.5 text-xs"></div>
+              <div class="p-1.5 bg-[#f0f2f5] border-t border-slate-300 grid grid-cols-4 gap-1 shrink-0">
+                <button onclick="replyChat('😂 笑死', false, event)" class="btn-3d py-1.5 bg-white rounded-lg font-black text-[11px] border border-slate-300">😂 笑死</button>
+                <button onclick="replyChat('🍿 食花生', false, event)" class="btn-3d py-1.5 bg-white rounded-lg font-black text-[11px] border border-slate-300">🍿 食花生</button>
+                <button onclick="replyChat('💋 BB掛住你', true, event)" class="btn-3d py-1.5 bg-pink-500 text-white rounded-lg font-black text-[11px]">💋 哄BB</button>
+                <button onclick="replyChat('☕ 陣間茶水間', true, event)" class="btn-3d py-1.5 bg-emerald-600 text-white rounded-lg font-black text-[11px]">☕ 約偷會</button>
+              </div>
+            </div>
+
+            <!-- 4. 偷炒港股 (Live K 線) -->
+            <div id="act-stocks" class="act-panel hidden h-full p-2 flex flex-col justify-between bg-slate-950 text-white">
+              <div class="flex items-center justify-between text-xs font-black">
+                <span id="st-name" class="text-amber-300">📈 魚蛋科 9960</span>
+                <span id="st-price" class="text-emerald-400 tabular-nums">$100.0</span>
+                <span id="st-hold" class="text-[11px] text-slate-300">持0股</span>
+              </div>
+              <div class="flex-1 my-1.5 rounded-xl bg-slate-900 border border-slate-700 relative overflow-hidden">
+                <canvas id="stock-canvas" class="w-full h-full block"></canvas>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="buyStock(event)" class="btn-3d py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow-[0_3px_0_#065f46]">🟢 買入</button>
+                <button onclick="sellStock(event)" class="btn-3d py-2 rounded-xl bg-rose-500 text-white font-black text-xs shadow-[0_3px_0_#9f1239]">🔴 套現</button>
+                <button onclick="switchStock()" class="btn-3d py-2 rounded-xl bg-slate-700 text-amber-200 font-black text-xs shadow-[0_3px_0_#334155]">🔄 換股</button>
+              </div>
+            </div>
+
+            <!-- 5. 限時搶紅館飛 -->
+            <div id="act-ticket" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-gradient-to-br from-rose-50 to-amber-50">
+              <div class="flex items-center justify-between text-xs font-black">
+                <span id="tk-title" class="text-rose-700">🎤 紅館山頂位秒殺</span>
+                <span class="text-emerald-700">+$260 外快</span>
+              </div>
+              <div class="flex-1 my-1.5 rounded-xl bg-white border-2 border-rose-200 p-3 flex flex-col items-center justify-center">
+                <div id="tk-txt" class="text-sm font-black text-slate-800 mb-2">狂點搶飛轉手賺私房錢！</div>
+                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="tk-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-600 w-0 transition-all duration-75"></div>
+                </div>
+              </div>
+              <button id="tk-btn" onclick="tapTicket(event)" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-[0_3px_0_#be123c]">
+                ⚡ 狂點搶飛！
+              </button>
+            </div>
+
+            <!-- 6. 睜眼打瞌睡（長按回飯碗血） -->
+            <div id="act-sleep" class="act-panel hidden h-full p-2.5 flex flex-col justify-between bg-gradient-to-b from-indigo-950 to-slate-900 text-white">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-black text-indigo-200">😴 偷睡回飯碗體力</span>
+                <span id="sl-badge" class="px-2 py-0.5 rounded-full bg-indigo-800 text-[10px] font-black">清醒中</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center justify-center">
+                <div id="sl-face" class="text-4xl mb-2">😐</div>
+                <div class="w-full relative h-6 rounded-full bg-slate-800 border-2 border-slate-600 overflow-hidden">
+                  <div class="absolute top-0 bottom-0 left-[38%] right-[28%] bg-emerald-500/45 border-x-2 border-emerald-400"></div>
+                  <div class="absolute top-0 bottom-0 left-[82%] right-0 bg-rose-600/55"></div>
+                  <div id="sl-needle" class="absolute top-0 bottom-0 w-3 -ml-1.5 rounded-full bg-amber-300 shadow" style="left:16%"></div>
+                </div>
+                <div class="w-full flex justify-between text-[10px] text-slate-400 font-bold mt-1">
+                  <span>太清醒</span><span class="text-emerald-300">✨ 完美偷睡回血</span><span class="text-rose-400">💤 呼嚕!</span>
+                </div>
+              </div>
+              <button
+                onpointerdown="setSleep(true, event)" onpointerup="setSleep(false)" onpointerleave="setSleep(false)" onpointercancel="setSleep(false)"
+                class="btn-3d w-full py-2.5 rounded-xl bg-indigo-600 text-white font-black text-xs shadow-[0_3px_0_#312e81] touch-none">
+                💤 長按「點頭打瞌睡」
+              </button>
+            </div>
+          </div>
         </div>
-        <canvas id="stock-canvas" class="w-full h-16 block rounded-lg bg-slate-900 border border-slate-700"></canvas>
-        <div class="grid grid-cols-2 gap-2 mt-2">
-          <button onclick="buyStock()" class="btn-press py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">🟢 買入</button>
-          <button onclick="sellStock()" class="btn-press py-2 rounded-xl bg-rose-500 text-white font-black text-xs">🔴 套現</button>
+
+        <!-- B. 洗手間「帶薪拉屎」安全視窗 -->
+        <div id="view-toilet" class="hidden flex-1 min-h-0 flex flex-col justify-between bg-gradient-to-b from-cyan-50 to-sky-100 rounded-2xl border-2 border-cyan-300 p-3 shadow-md">
+          <div class="bg-white/90 rounded-xl p-2 border border-cyan-200">
+            <div class="flex justify-between text-xs font-black text-cyan-900 mb-1">
+              <span>🛡️ 洗手間鎖門中（主管＆正宮免疫！）</span>
+              <span id="tl-txt" class="text-rose-600">腳麻 0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="tl-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-600 w-0"></div>
+            </div>
+          </div>
+          <div class="flex-1 flex items-center justify-center">
+            <button onclick="tapToilet(event)" class="btn-3d w-44 h-24 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white border-2 border-white shadow-[0_4px_0_#1e3a8a] flex flex-col items-center justify-center">
+              <span class="text-3xl">📱🚽</span>
+              <span class="text-xs font-black mt-1">帶薪狂刷短片 (+14)</span>
+            </button>
+          </div>
+          <button onclick="tapStageSpot('desk')" class="btn-3d w-full py-2 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-[0_3px_0_#065f46]">
+            🚶 沖水洗手，返工位繼續摸
+          </button>
+        </div>
+
+        <!-- C. 假 Excel 偽裝螢幕（Boss Key！） -->
+        <div id="view-work" class="hidden flex-1 min-h-0 flex flex-col bg-white rounded-2xl border-2 border-emerald-600 overflow-hidden shadow-inner">
+          <div class="bg-[#107c41] text-white px-3 py-1 flex items-center justify-between text-[11px] font-black shrink-0">
+            <span>📊 地區事務個案跟進表_2026.xlsx</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded animate-pulse">😇 假裝認真做嘢</span>
+          </div>
+          <div class="flex-1 overflow-auto bg-white">
+            <table class="w-full border-collapse excel-grid text-slate-700">
+              <thead><tr><th>#</th><th>編號</th><th>街坊</th><th>事項</th><th>進度</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>ND-081</td><td>陳太</td><td>醫療券查詢</td><td class="text-emerald-700 font-bold">已跟進</td></tr>
+                <tr><td>2</td><td>ND-082</td><td>李伯</td><td>路燈失靈</td><td class="text-amber-700 font-bold">處理中</td></tr>
+                <tr class="bg-emerald-50"><td>3</td><td>ND-083</td><td>張小姐</td><td>公屋調遷信</td><td class="text-sky-700 font-bold">草擬中</td></tr>
+                <tr><td>4</td><td>ND-084</td><td>黃婆婆</td><td>旅行團報名</td><td class="text-emerald-700 font-bold">已確認</td></tr>
+                <tr><td>5</td><td>ND-085</td><td>何先生</td><td>噪音投訴</td><td class="text-amber-700 font-bold">等回覆</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-emerald-50 py-1 text-center text-[11px] font-black text-emerald-800 border-t border-emerald-200 shrink-0">
+            ✅ 完美偽裝！主管同正宮見到都會讚你乖！
+          </div>
         </div>
       </div>
 
-      <!-- 極簡甩鍋彈窗 -->
-      <div id="modal-blame" class="hidden absolute inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="w-full max-w-[340px] bg-slate-900 border-2 border-rose-500 rounded-3xl p-4 shadow-2xl anim-pop text-center">
-          <div id="blame-emoji" class="text-4xl">😡</div>
-          <h3 id="blame-title" class="text-lg font-black text-rose-400 mt-1">主管視線鎖定你！快甩鍋！</h3>
-          <div id="blame-choices" class="space-y-2 mt-3"></div>
+      <!-- ===== 最底操作列：6格免滑動圖標 ＋ 王牌大紅切屏掣 ===== -->
+      <div class="px-2 pt-0.5 safe-bottom bg-slate-100 shrink-0 space-y-1.5">
+        <div class="grid grid-cols-6 gap-1">
+          <button onclick="selectAct('nails')" id="tab-nails" class="act-tab py-1 rounded-xl border-2 border-indigo-500 bg-indigo-50 flex flex-col items-center btn-3d">
+            <span class="text-base leading-none">💅</span><span class="text-[9px] font-black mt-0.5">塗甲</span>
+          </button>
+          <button onclick="selectAct('youtube')" id="tab-youtube" class="act-tab py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
+            <span class="text-base leading-none">📺</span><span class="text-[9px] font-black mt-0.5">睇片</span>
+          </button>
+          <button onclick="selectAct('chat')" id="tab-chat" class="act-tab relative py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
+            <span id="chat-dot" class="hidden absolute -top-1 -right-0.5 w-3.5 h-3.5 rounded-full bg-pink-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
+            <span class="text-base leading-none">💬</span><span class="text-[9px] font-black mt-0.5">八卦</span>
+          </button>
+          <button onclick="selectAct('stocks')" id="tab-stocks" class="act-tab py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
+            <span class="text-base leading-none">📈</span><span class="text-[9px] font-black mt-0.5 text-emerald-700">炒股</span>
+          </button>
+          <button onclick="selectAct('ticket')" id="tab-ticket" class="act-tab py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
+            <span class="text-base leading-none">🛒</span><span class="text-[9px] font-black mt-0.5 text-rose-700">搶飛</span>
+          </button>
+          <button onclick="selectAct('sleep')" id="tab-sleep" class="act-tab py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d">
+            <span class="text-base leading-none">😴</span><span class="text-[9px] font-black mt-0.5 text-indigo-700">偷睡</span>
+          </button>
+        </div>
+
+        <button id="btn-boss-key" onclick="toggleBossKey()" class="btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-sm shadow-[0_4px_0_#9f1239] flex items-center justify-center gap-2">
+          <span id="bk-ic">⚡</span><span id="bk-lb">一鍵切屏（秒變假 Excel）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 3. 精簡甩鍋／事件彈窗 ================= -->
+    <div id="modal-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] bg-white rounded-3xl shadow-2xl border-2 border-slate-200 overflow-hidden anim-pop">
+        <div id="m-hdr" class="bg-rose-600 text-white px-4 py-2.5 flex items-center gap-2">
+          <span id="m-emoji" class="text-2xl">😡</span>
+          <h3 id="m-title" class="text-base font-black">主管捉正你！</h3>
+        </div>
+        <div class="p-3.5">
+          <p id="m-body" class="text-xs text-slate-700 font-bold leading-relaxed mb-3"></p>
+          <div id="m-judge" class="hidden mb-3 bg-slate-100 rounded-xl p-2 border border-slate-200">
+            <div class="text-[11px] font-black text-indigo-700 text-center mb-1">🤔 主管瞇眼審視你嘅藉口...</div>
+            <div class="w-full h-2.5 bg-slate-300 rounded-full overflow-hidden">
+              <div id="m-jbar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-indigo-600 w-0 transition-all duration-700"></div>
+            </div>
+          </div>
+          <div id="m-choices" class="space-y-2"></div>
+          <div id="m-res" class="hidden">
+            <div id="m-res-box" class="p-2.5 rounded-xl text-xs font-black leading-relaxed mb-2.5"></div>
+            <button onclick="closeModal()" class="btn-3d w-full py-2.5 rounded-xl bg-slate-900 text-white font-black text-xs">繼續返工！</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ================= 3. 結算畫面 ================= -->
-    <div id="screen-end" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-center overflow-y-auto">
+    <!-- ================= 4. 全螢幕震動「追數來電」 ================= -->
+    <div id="modal-call" class="hidden absolute inset-0 bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 z-50 flex flex-col items-center justify-between p-5 text-white">
+      <div class="text-center mt-6">
+        <div class="text-[11px] font-black text-rose-300 tracking-widest animate-pulse">⚠️ 手機瘋狂震動來電</div>
+        <div class="w-20 h-20 mx-auto mt-4 rounded-full bg-rose-600/30 border-4 border-rose-400 flex items-center justify-center text-4xl anim-ring">📞</div>
+        <h3 class="text-2xl font-black mt-3">快貸寶・追數阿強</h3>
+        <p id="call-desc" class="text-xs text-rose-200 mt-1.5 px-3 leading-relaxed"></p>
+      </div>
+      <div id="call-btns" class="w-full space-y-2 mb-4"></div>
+    </div>
+
+    <!-- ================= 5. 結算畫面 ================= -->
+    <div id="screen-end" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-between p-5 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white text-center overflow-y-auto">
       <div class="my-auto w-full">
         <div id="end-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">✨ 新結局解鎖</div>
         <div id="end-emoji" class="text-6xl mt-3">💘</div>
         <h2 id="end-title" class="text-2xl font-black text-amber-300 mt-2">時間管理情聖</h2>
         <p id="end-desc" class="text-xs text-slate-300 mt-2 leading-relaxed px-2"></p>
-
-        <div class="grid grid-cols-3 gap-2 mt-5">
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-            <div class="text-[10px] text-slate-400 font-bold">摸魚爽度</div>
-            <div id="end-score" class="text-lg font-black text-cyan-300 tabular-nums">0</div>
-          </div>
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-            <div class="text-[10px] text-slate-400 font-bold">私房錢</div>
-            <div id="end-money" class="text-lg font-black text-emerald-300 tabular-nums">$0</div>
-          </div>
-          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-            <div class="text-[10px] text-slate-400 font-bold">飯碗值</div>
-            <div id="end-hp" class="text-lg font-black text-amber-300 tabular-nums">100%</div>
-          </div>
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="bg-white/10 rounded-2xl p-2.5"><div class="text-[10px] text-slate-400 font-bold">摸魚爽度</div><div id="end-score" class="text-lg font-black text-cyan-300 tabular-nums">0</div></div>
+          <div class="bg-white/10 rounded-2xl p-2.5"><div class="text-[10px] text-slate-400 font-bold">私房錢</div><div id="end-money" class="text-lg font-black text-emerald-300 tabular-nums">$0</div></div>
+          <div class="bg-white/10 rounded-2xl p-2.5"><div class="text-[10px] text-slate-400 font-bold">飯碗值</div><div id="end-hp" class="text-lg font-black text-amber-300 tabular-nums">100%</div></div>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5 mt-5">
-          <button onclick="restartSame()" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">🔄 再玩一局</button>
-          <button onclick="openGallery()" class="btn-press py-3 rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-lg">🏆 結局圖鑑</button>
+          <button onclick="restartSame()" class="btn-3d py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🔄 再開一局</button>
+          <button onclick="openGallery()" class="btn-3d py-3 rounded-2xl bg-indigo-600 text-white font-black text-sm">🏆 結局圖鑑</button>
         </div>
-        <button onclick="backToStart()" class="mt-3 text-xs font-bold text-slate-400 underline">返主頁</button>
+        <button onclick="backToStart()" class="mt-3 text-xs font-bold text-slate-400 underline">返主選單</button>
       </div>
     </div>
 
-    <!-- ================= 4. 8大結局圖鑑 ================= -->
-    <div id="modal-gallery" class="hidden absolute inset-0 z-50 bg-slate-950/92 backdrop-blur-sm p-4 flex flex-col">
+    <!-- ================= 6. 8大結局圖鑑 ================= -->
+    <div id="modal-gallery" class="hidden absolute inset-0 z-50 bg-slate-950/92 backdrop-blur-sm p-4 flex flex-col text-white">
       <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
         <h3 class="text-base font-black text-amber-300">🏆 8 大離譜結局圖鑑</h3>
         <button onclick="closeGallery()" class="w-8 h-8 rounded-full bg-white/15 font-black text-sm">✕</button>
       </div>
       <div id="gallery-list" class="flex-1 overflow-y-auto space-y-2 py-3"></div>
     </div>
+
+    <!-- 頂部浮動短通知 -->
+    <div id="toast" class="hidden pointer-events-none absolute top-[62px] left-1/2 -translate-x-1/2 z-[60] max-w-[92%] px-3 py-1 rounded-2xl bg-slate-950/95 border border-amber-400 text-amber-300 text-[11px] font-black shadow-2xl text-center leading-snug anim-pop"></div>
   </div>
 
 <script>
@@ -270,46 +509,61 @@
    Web Audio 音效
    ========================================================= */
 let audioCtx = null, soundOn = true;
-function snd(freq, dur = 0.08, type = 'triangle', vol = 0.11, slide = 0) {
+function snd(f, d = 0.08, t = 'triangle', v = 0.11, s = 0) {
   if (!soundOn) return;
   if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
   if (!audioCtx) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
-  g.gain.setValueAtTime(vol, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  o.type = t; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+  if (s) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + s), audioCtx.currentTime + d);
+  g.gain.setValueAtTime(v, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
 }
 const sfxPop = () => snd(580, 0.06, 'triangle', 0.1, 200);
 const sfxCoin = () => { snd(880, 0.07, 'sine', 0.12); setTimeout(() => snd(1320, 0.1, 'sine', 0.11), 55); };
 const sfxWarn = () => { snd(420, 0.11, 'sawtooth', 0.09, -110); setTimeout(() => snd(520, 0.11, 'sawtooth', 0.09, -110), 120); };
 const sfxBoom = () => { snd(180, 0.28, 'sawtooth', 0.15, -90); setTimeout(() => snd(120, 0.3, 'square', 0.13, -40), 120); };
 const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => snd(f, 0.12, 'triangle', 0.11), i * 70));
+const sfxRing = () => [720, 920, 720, 920].forEach((f, i) => setTimeout(() => snd(f, 0.09, 'sine', 0.11), i * 110));
 function toggleSound() { soundOn = !soundOn; document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇'; if (soundOn) sfxPop(); }
 
+let toastT = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+function floatTxt(txt, ev, col = '#0284c7') {
+  const d = document.createElement('div');
+  d.className = 'float-score text-sm'; d.style.color = col; d.textContent = txt;
+  d.style.left = (ev && ev.clientX ? ev.clientX : window.innerWidth / 2) + 'px';
+  d.style.top = (ev && ev.clientY ? ev.clientY - 12 : window.innerHeight * 0.52) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 860);
+}
+
 /* =========================================================
-   8大結局圖鑑
+   8大結局與防重複資料池
    ========================================================= */
 const ENDINGS = [
-  { id: 'love_master', emoji: '💘', title: '時間管理情聖', hint: '完成 2 次秘密偷會＋順利送走正宮，並撐到 18:00', desc: '偷情冇穿崩、正宮讚你乖、主管仲以為你好忙，全北區最癲時間管理大師！' },
-  { id: 'affair_boom', emoji: '💥', title: '修羅場大爆炸', hint: '被上門探班的正宮撞破偷會／見到曖昧證據', desc: '正宮當場拎住保溫湯壺追足你三條走廊，全辦事處街坊拍晒手食花生！' },
-  { id: 'rich_quit', emoji: '💰', title: '財富自由：炒老闆魷魚', hint: '清還 $1,200 外債並儲夠 $2,200 私房錢', desc: '炒港股翻倍清債又袋大把現金！你瀟灑掟低辭職信，聽日飛東京嘆世界！' },
-  { id: 'stealth_god', emoji: '🏆', title: '潛行摸魚傳說', hint: '撐到 18:00 且爽度 ≥ 650、飯碗 ≥ 75%', desc: '一日之間聲東擊西玩殘主管，收工仲獲頒「本月最勤力之星」錦旗！' },
-  { id: 'shadow_fixer', emoji: '🕵️', title: '暗影操盤手', hint: '成功收買／截停篤灰實習生並撐到 18:00', desc: '原本想篤灰嘅實習生已經變咗你手下頭號線人，日日幫你買凍檸茶！' },
-  { id: 'chill_end', emoji: '🕊️', title: '佛系安全收工', hint: '平平安安由 09:00 撐到 18:00 準時打卡', desc: '雖然驚險百出，但人工袋袋平安！聽日繼續喺辦事處打游擊！' },
-  { id: 'debt_shame', emoji: '📢', title: '追數打爆總機', hint: '接追數電話聲浪驚動全場／多次忽略外債危機', desc: '追數哥直接打去辦事處大聲公播你全名，門口排隊攞米嘅阿婆都認得你！' },
-  { id: 'fired', emoji: '🔥', title: '當場斷正收大信封', hint: '飯碗值歸零（或廁所腳麻暈倒）', desc: '主管黑面遞出大信封：「成日見你匿喺盆栽後面，即刻執包袱走人！」' }
+  { id: 'love_master', emoji: '💘', title: '時間管理情聖', hint: '完成 2 次秘密偷會／哄BB＋安全送走正宮，撐到 18:00', desc: '茶水間偷會零穿崩、正宮讚你乖仔、主管以為你超勤力，北區最強時間管理大師！' },
+  { id: 'affair_boom', emoji: '💥', title: '修羅場大爆炸', hint: '正宮拎湯查崗時冇切屏／留低酒店收據／撞破偷會', desc: '正宮當場拎住保溫湯壺追足你三條走廊，全辦事處街坊拍晒手食花生！' },
+  { id: 'rich_quit', emoji: '💰', title: '財富自由：炒老闆魷魚', hint: '清還 $1,200 外債並儲夠 $2,200 私房錢', desc: '炒港股＋搶飛翻倍清債！你瀟灑掟低辭職信：「聽日飛日本，呢份工唔撈啦！」' },
+  { id: 'time_master', emoji: '🏆', title: '傳奇摸魚大師', hint: '撐到 18:00 且爽度 ≥ 650、飯碗 ≥ 75%', desc: '朝九晚六瘋狂摸魚仲順手搞掂晒主管，榮獲辦事處「年度勤力之星」錦旗！' },
+  { id: 'shadow_fixer', emoji: '🕵️', title: '暗影操盤手', hint: '成功反殺／收編篤灰實習生並安穩收工', desc: '原本想告密嘅實習生而家日日幫你買凍檸茶把風，全場情報盡入掌握！' },
+  { id: 'chill_end', emoji: '🕊️', title: '佛系安全收工', hint: '平平安安由 09:00 摸到 18:00 準時打卡', desc: '18:00 準時拍卡走人！人工袋袋平安，明日再戰北區辦事處！' },
+  { id: 'debt_shame', emoji: '📢', title: '追數打爆總機', hint: '激怒追數阿強導致打爆辦事處固話社死', desc: '阿強直接打去辦事處開大聲公叫你全名，連門口攞米嘅陳婆婆都認得你！' },
+  { id: 'fired', emoji: '🔥', title: '當場斷正收大信封', hint: '飯碗值歸零或洗手間腳麻暈倒', desc: '主管黑面遞出大信封：「你啲甩鍋藉口仲離譜過八點檔，即刻走人！」' }
 ];
-const SAVE_KEY = 'office_slacker_v3_endings';
+const SAVE_KEY = 'office_slacker_v4_endings';
 function getUnlocked() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch { return []; } }
 function saveEnding(id) {
   const arr = getUnlocked();
-  if (!arr.includes(id)) { arr.push(id); try { localStorage.setItem(SAVE_KEY, JSON.stringify(arr)); } catch {} updateGalleryBadge(); return true; }
+  if (!arr.includes(id)) { arr.push(id); try { localStorage.setItem(SAVE_KEY, JSON.stringify(arr)); } catch {} updateGalleryCnt(); return true; }
   return false;
 }
-function updateGalleryBadge() { document.getElementById('start-gallery-cnt').textContent = `${getUnlocked().length}/${ENDINGS.length}`; }
+function updateGalleryCnt() { document.getElementById('start-gallery-cnt').textContent = `${getUnlocked().length}/${ENDINGS.length}`; }
 function openGallery() {
   const u = getUnlocked();
   document.getElementById('gallery-list').innerHTML = ENDINGS.map(e => {
@@ -318,7 +572,7 @@ function openGallery() {
       <div class="text-3xl ${ok ? '' : 'grayscale opacity-30'}">${ok ? e.emoji : '🔒'}</div>
       <div class="min-w-0 flex-1">
         <div class="font-black text-sm ${ok ? 'text-amber-300' : 'text-slate-400'}">${ok ? e.title : '？？？'}</div>
-        <div class="text-[11px] ${ok ? 'text-slate-300' : 'text-slate-500'} mt-0.5">${ok ? e.desc : '條件：' + e.hint}</div>
+        <div class="text-[11px] ${ok ? 'text-slate-300' : 'text-slate-500'} mt-0.5">${ok ? e.desc : '提示：' + e.hint}</div>
       </div>
     </div>`;
   }).join('');
@@ -326,543 +580,685 @@ function openGallery() {
 }
 function closeGallery() { document.getElementById('modal-gallery').classList.add('hidden'); }
 
-/* =========================================================
-   3層隨機變數配置
-   ========================================================= */
-const MAP_MODS = [
-  { id: 'rain',     label: '🌧️ 暴雨漏水日',   dark: false, puddles: 3, extraBoss: false, scoreMult: 1.15, copierCD: 12 },
-  { id: 'blackout', label: '🌑 停電手電筒',   dark: true,  puddles: 0, extraBoss: false, scoreMult: 1.30, copierCD: 12 },
-  { id: 'party',    label: '🎂 茶水間生日會', dark: false, puddles: 1, extraBoss: false, scoreMult: 1.15, copierCD: 12, partyBuff: true },
-  { id: 'audit',    label: '🚨 雙人高壓巡查', dark: false, puddles: 0, extraBoss: true,  scoreMult: 1.45, copierCD: 10 },
-  { id: 'lucky',    label: '🧧 滿地利是日',   dark: false, puddles: 0, extraBoss: false, scoreMult: 1.10, copierCD: 12, redPackets: true },
-  { id: 'jam',      label: '🔥 影印機極易壞', dark: false, puddles: 1, extraBoss: false, scoreMult: 1.20, copierCD: 4 }
-];
-const BOSS_TRAITS = [
-  { id: 'coffee', label: '☕咖啡癮', speed: 1.0, prefer: { x: 82, y: 315 } },
-  { id: 'fast',   label: '👟疾走魔', speed: 1.20, prefer: null },
-  { id: 'sleepy', label: '😴飯氣攻心', speed: 0.85, prefer: { x: 96, y: 120 } }
-];
-const INTERN_TRAITS = [
-  { id: 'snitch', label: '👀篤灰鬼', snitch: true },
-  { id: 'boba',   label: '🧋奶茶控', snitch: true, easyBribe: true },
-  { id: 'clumsy', label: '🤡豬隊友', snitch: false }
+const DAILY_MODS = [
+  { label: '🌀 三號風球（爽度×1.25）', scoreMult: 1.25, bossSpd: 1.1 },
+  { label: '🧊 冷氣壞咗（巡查變慢）',   scoreMult: 1.15, bossSpd: 0.85 },
+  { label: '🧧 區議員派利是（+$300）',  scoreMult: 1.05, bossSpd: 1.0, bonusMoney: 300 },
+  { label: '📢 樓下裝修（超易摸魚）',   scoreMult: 1.20, bossSpd: 0.92 },
+  { label: '👀 總部突襲（甩鍋+80分）',  scoreMult: 1.15, bossSpd: 1.05, blameBonus: 80 }
 ];
 const DIFFS = {
-  easy:   { duration: 115, bossSpd: 66, spouseSpd: 62, scoreMult: 1.0, startMoney: 600, hpHit: 18 },
-  normal: { duration: 130, bossSpd: 82, spouseSpd: 76, scoreMult: 1.25, startMoney: 450, hpHit: 24 },
-  hard:   { duration: 145, bossSpd: 100, spouseSpd: 92, scoreMult: 1.8, startMoney: 350, hpHit: 32 }
+  easy:   { dur: 115, bossInt: [12, 18], warn: 4.0, mult: 1.0,  money: 550, hit: 18 },
+  normal: { dur: 130, bossInt: [9, 14],  warn: 3.2, mult: 1.25, money: 450, hit: 24 },
+  hard:   { dur: 145, bossInt: [7, 11],  warn: 2.4, mult: 1.8,  money: 350, hit: 30 }
 };
-
-/* =========================================================
-   邏輯地圖 360 × 640（9:16 黃金比例）
-   ========================================================= */
-const VW = 360, VH = 640;
-const WALLS = [
-  { x: 10, y: 66, w: 340, h: 10, kind: 'wall' },
-  { x: 10, y: 66, w: 10, h: 496, kind: 'wall' },
-  { x: 340, y: 66, w: 10, h: 496, kind: 'wall' },
-  { x: 10, y: 552, w: 120, h: 10, kind: 'wall' },
-  { x: 230, y: 552, w: 120, h: 10, kind: 'wall' },
-
-  // 主管玻璃房
-  { x: 170, y: 76, w: 8, h: 72, kind: 'wall' },
-  { x: 20, y: 182, w: 118, h: 8, kind: 'glass' },
-
-  // 茶水間
-  { x: 20, y: 248, w: 104, h: 8, kind: 'wall' },
-  { x: 118, y: 248, w: 8, h: 52, kind: 'wall' },
-  { x: 20, y: 368, w: 72, h: 8, kind: 'wall' },
-
-  // 洗手間
-  { x: 256, y: 236, w: 84, h: 8, kind: 'wall' },
-  { x: 256, y: 356, w: 84, h: 8, kind: 'wall' },
-  { x: 256, y: 236, w: 8, h: 54, kind: 'wall' },
-
-  // 工位隔板
-  { x: 128, y: 392, w: 104, h: 8, kind: 'cubicle' },
-  { x: 128, y: 392, w: 8, h: 54, kind: 'cubicle' },
-  { x: 256, y: 396, w: 84, h: 8, kind: 'cubicle' }
-];
-
-const PLANTS = [
-  { x: 152, y: 288, r: 19 },
-  { x: 234, y: 266, r: 16 },
-  { x: 234, y: 314, r: 16 },
-  { x: 198, y: 104, r: 16 }
-];
-
-const SPOTS = {
-  bossDesk: { x: 92,  y: 132 },
-  copier:   { x: 294, y: 124 },
-  pantry:   { x: 76,  y: 296 },
-  restroom: { x: 302, y: 302 },
-  myDesk:   { x: 180, y: 446 },
-  trash:    { x: 218, y: 460 },
-  entrance: { x: 180, y: 542 }
+const ACTS = {
+  nails:   { title: '💅 辦公桌底下塗指甲', rate: 7 },
+  youtube: { title: '📺 YouTube 彈幕摸魚', rate: 6 },
+  chat:    { title: '💬 八卦群 & 💋秘密BB', rate: 6 },
+  stocks:  { title: '📈 偷炒港股賺外快', rate: 6 },
+  ticket:  { title: '🛒 搶紅館飛賺黃牛', rate: 7 },
+  sleep:   { title: '😴 睜眼點頭打瞌睡', rate: 5 }
 };
-
-const WAYPOINTS = [
-  { x: 96, y: 136 }, { x: 205, y: 155 }, { x: 286, y: 165 },
-  { x: 200, y: 222 }, { x: 78, y: 316 }, { x: 195, y: 348 },
-  { x: 75, y: 472 }, { x: 180, y: 506 }, { x: 292, y: 496 }
+const NAIL_COLS = [
+  { name: '🌸 櫻花粉紅', hex: '#f472b6' },
+  { name: '🍒 車厘子紅', hex: '#e11d48' },
+  { name: '💜 薰衣草紫', hex: '#a855f7' },
+  { name: '✨ 極光冰藍', hex: '#38bdf8' }
+];
+const YT_LIST = [
+  { e: '🍜', t: '東京狂食 20 間拉麵 Vlog' },
+  { e: '🦞', t: '香港 18 區兩餸飯龍蝦實測' },
+  { e: '🐱', t: '貓咪推翻主管咖啡杯合集' },
+  { e: '✈️', t: '辭職去冰島睇極光攻略' }
+];
+const YT_DM = ['笑死哈哈哈', '睇到流口水🤤', '返工偷睇+1', '小心主管!', '66666', '好想收工'];
+const CHAT_FEED = [
+  { w: '茶水間玲姐', m: '樓下蛋撻新鮮出爐，三點半掃貨？🥧' },
+  { w: 'IT 阿偉', m: '頭先見到主管個樣黑到似墨斗，大家睇路👀' },
+  { w: '文員阿美', m: '聽講今日有人偷偷喺茶水間拍拖喎😳' }
+];
+const STOCKS = [
+  { n: '📈 魚蛋科 9960', b: 100, v: 14 },
+  { n: '🏢 摸魚地產 0888', b: 135, v: 18 },
+  { n: '🪙 霸道幣 SLACK', b: 70, v: 24 }
+];
+const EXCUSES = [
+  { txt: '🖥️「幫陳婆婆查緊政府資助教學片咋！」', rate: 0.65, win: '主管點頭：「緊貼民生，算你識做！」', lose: '主管：「查資助要一邊塗指甲油？」' },
+  { txt: '🔥「係隔離實習生叫我幫佢測電腦咋！」', rate: 0.58, win: '主管：「又係實習生？我去搵佢傾下！」', lose: '主管冷笑：「實習生頭先請咗半日假喎！」' },
+  { txt: '🙏「幫街坊填表填到眼花，抖 5 秒啫！」', rate: 0.72, win: '主管語氣軟化：「咁辛苦？飲啖水先啦。」', lose: '主管指住螢幕：「抖 5 秒仲順手買埋港股？」' }
 ];
 
 /* =========================================================
-   核心遊戲狀態
+   核心狀態 G
    ========================================================= */
+const SPOT_X = { copier: 88, desk: 180, pantry: 274, toilet: 334 };
 const G = {
-  running: false, paused: false, diffKey: 'normal',
-  mod: MAP_MODS[0], bossTrait: BOSS_TRAITS[0], internTrait: INTERN_TRAITS[0],
-  elapsed: 0, duration: 130,
-  score: 0, money: 450, hp: 100,
+  running: false, paused: false, diffKey: 'normal', mod: DAILY_MODS[0],
+  elapsed: 0, dur: 130, score: 0, money: 450, hp: 100,
   debt: 1200, debtPaid: false, debtFails: 0,
   affairCount: 0, internFlipped: false,
+  act: 'nails', isWork: false,
 
-  p: { x: 180, y: 474, r: 12, angle: -Math.PI/2, moving: false, walkPhase: 0, target: null, speedBoost: 0, bubble: '', bubbleT: 0, holdingAction: false },
-  gadget: 'decoy', teaCount: 1, decoy: null,
-  toiletMeter: 0, copierSmoke: 0, copierCD: 0, bossFileLooted: false,
+  // 上半屏 Q版角色位置與動畫
+  spot: 'desk', pX: 180, walkPhase: 0, pBubble: '', pBubbleT: 0,
+  copierSmoke: 0, copierCD: 0, teaPuddle: 0, teaCD: 0,
+  loveReceipt: false, loverHere: false, bbUrgent: false,
+  catT: 0, catX: 20, toiletMeter: 0,
 
-  boss: null, boss2: null, intern: null, spouse: null, lover: null, granny: null, cat: null, roach: null,
-  puddles: [], pickups: [], balls: [], floats: [], particles: [],
-  eventDeck: [], eventTimer: 9, blackoutT: 0, fireDrillT: 0, debtCall: null,
+  // 巡邏角色（主管 Boss 或 正宮 Spouse）
+  patrol: { active: false, who: 'boss', x: 24, left: 0, total: 3.2, slipT: 0, bubble: '' },
+  nextPatrolT: 9,
 
-  stockPrice: 100, stockHist: [], stockShares: 0, stockCost: 0, stockTick: 0,
-  // 多指獨立搖桿狀態
-  joy: { active: false, touchId: null, mouseActive: false, originX: 0, originY: 0, dx: 0, dy: 0 },
-  keys: {},
-  nearHint: null,
+  // 事件牌庫（12張不重複）
+  deck: [], eventT: 11,
+
+  // 6大摸魚狀態
+  nailCol: 0, nails: [false,false,false,false,false],
+  ytIdx: 0, ytAdT: 9, chatT: 7,
+  stIdx: 0, stPrice: 100, stHist: [], stShares: 0, stCost: 0, stTick: 0,
+  tkProg: 0, slVal: 18, slHold: false, slSnoreCD: 0,
+
   lastT: 0, rafId: null
 };
 
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
-function makeNPC(kind, x, y, speed, viewDist, viewFov, coneColor) {
-  return {
-    kind, x, y, r: 12, speed, viewDist, viewFov, coneColor,
-    angle: Math.PI / 2, moving: false, walkPhase: Math.random() * 6,
-    target: WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)],
-    waitT: 0.6, stunT: 0, state: 'patrol', bubble: '', bubbleT: 0, alertProg: 0, lifeT: 999
-  };
-}
+function shuffle(a) { const b = a.slice(); for (let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
 
 function startGame(diffKey) {
   sfxWin();
   const cfg = DIFFS[diffKey] || DIFFS.normal;
-  G.diffKey = diffKey; G.running = true; G.paused = false;
-  G.mod = MAP_MODS[Math.floor(Math.random() * MAP_MODS.length)];
-  G.bossTrait = BOSS_TRAITS[Math.floor(Math.random() * BOSS_TRAITS.length)];
-  G.internTrait = INTERN_TRAITS[Math.floor(Math.random() * INTERN_TRAITS.length)];
+  const mod = DAILY_MODS[Math.floor(Math.random() * DAILY_MODS.length)];
+  G.running = true; G.paused = false; G.diffKey = diffKey; G.mod = mod;
+  G.elapsed = 0; G.dur = cfg.dur; G.score = 0; G.money = cfg.money + (mod.bonusMoney || 0); G.hp = 100;
+  G.debt = 1200; G.debtPaid = false; G.debtFails = 0; G.affairCount = 0; G.internFlipped = false;
+  G.act = 'nails'; G.isWork = false;
 
-  G.elapsed = 0; G.duration = cfg.duration;
-  G.score = 0; G.money = cfg.startMoney; G.hp = 100;
-  G.debt = 1200; G.debtPaid = false; G.debtFails = 0;
-  G.affairCount = 0; G.internFlipped = false;
+  G.spot = 'desk'; G.pX = SPOT_X.desk; G.walkPhase = 0; G.pBubble = '開工摸魚!'; G.pBubbleT = 2;
+  G.copierSmoke = 0; G.copierCD = 0; G.teaPuddle = 0; G.teaCD = 0;
+  G.loveReceipt = false; G.loverHere = false; G.bbUrgent = false;
+  G.catT = 0; G.toiletMeter = 0;
 
-  G.p = { x: 180, y: 474, r: 12, angle: -Math.PI/2, moving: false, walkPhase: 0, target: null, speedBoost: 0, bubble: '開工摸魚!', bubbleT: 2.2, holdingAction: false };
-  G.gadget = 'decoy'; G.teaCount = 1; G.decoy = null;
-  G.toiletMeter = 0; G.copierSmoke = 0; G.copierCD = 0; G.bossFileLooted = false;
-  G.blackoutT = 0; G.fireDrillT = 0; G.debtCall = null;
-  resetJoystick();
+  G.patrol = { active: false, who: 'boss', x: 24, left: 0, total: cfg.warn, slipT: 0, bubble: '' };
+  G.nextPatrolT = 7 + Math.random() * 4;
 
-  G.boss = makeNPC('boss', 96, 132, cfg.bossSpd * G.bossTrait.speed, 112, 0.72, '#ef4444');
-  G.boss2 = G.mod.extraBoss ? makeNPC('boss2', 280, 175, cfg.bossSpd * 0.85, 96, 0.65, '#f97316') : null;
-  G.intern = makeNPC('intern', 250, 488, 62, 86, 0.58, '#facc15');
-  G.spouse = null; G.lover = null; G.granny = null; G.cat = null; G.roach = null;
-
-  G.puddles = [];
-  const pSpots = [{ x: 76, y: 340 }, { x: 192, y: 222 }, { x: 205, y: 360 }];
-  for (let i = 0; i < G.mod.puddles; i++) G.puddles.push({ ...pSpots[i], r: 22 });
-  G.pickups = [];
-  if (G.mod.redPackets) {
-    G.pickups.push({ type: 'redpacket', x: 195, y: 208, ttl: 40, icon: '🧧' });
-    G.pickups.push({ type: 'redpacket', x: 70, y: 472, ttl: 40, icon: '🧧' });
-  }
-  G.balls = []; G.floats = []; G.particles = [];
-
-  G.eventDeck = shuffle([
-    'lover_meet', 'lover_meet_2', 'spouse_visit', 'love_evidence', 'debt_call',
-    'intern_snitch', 'granny_visit', 'orange_cat', 'giant_roach',
-    'food_delivery', 'mop_puddles', 'mini_blackout', 'fire_drill'
+  // 12張「無放回」不重複事件牌庫！
+  G.deck = shuffle([
+    'lover_pantry', 'bb_urgent', 'spouse_ambush', 'love_receipt',
+    'debt_call', 'intern_snitch', 'granny_cat', 'food_delivery',
+    'orange_cat', 'boss_meeting', 'spouse_ambush_2', 'free_tea'
   ]);
-  G.eventTimer = 8.0;
+  G.eventT = 9.5;
 
-  G.stockPrice = 100;
-  G.stockHist = Array.from({ length: 24 }, (_, i) => 100 + Math.sin(i * 0.5) * 6);
-  G.stockShares = 0; G.stockCost = 0; G.stockTick = 0;
+  G.nailCol = 0; resetNails();
+  G.ytIdx = 0; document.getElementById('yt-emoji').textContent = YT_LIST[0].e; document.getElementById('yt-title').textContent = YT_LIST[0].t;
+  document.getElementById('yt-skip-ad').classList.add('hidden');
+  G.ytAdT = 8; G.chatT = 6;
+  document.getElementById('chat-box').innerHTML = '';
+  pushChat('茶水間玲姐', '開工大吉！上半屏隨時可以點去整壞影印機或者匿廁所喎👀');
+  document.getElementById('chat-bb-badge').classList.add('hidden');
+  document.getElementById('chat-dot').classList.add('hidden');
+
+  G.stIdx = 0; G.stPrice = 100; G.stHist = Array.from({length:24},(_,i)=>100+Math.sin(i*0.5)*6);
+  G.stShares = 0; G.stCost = 0; G.stTick = 0; updateStockUI();
+  G.tkProg = 0; document.getElementById('tk-bar').style.width = '0%';
+  G.slVal = 18; G.slHold = false; G.slSnoreCD = 0;
 
   document.getElementById('screen-start').classList.add('hidden');
   document.getElementById('screen-end').classList.add('hidden');
-  document.getElementById('modal-blame').classList.add('hidden');
-  document.getElementById('mini-stock').classList.add('hidden');
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.getElementById('modal-call').classList.add('hidden');
   document.getElementById('screen-game').classList.remove('hidden');
 
-  document.getElementById('hud-mod-pill').textContent = `${G.mod.label}・主管:${G.bossTrait.label}`;
-  updateGadgetUI(); updateHUD();
-  showBanner(`🎴 ${G.mod.label}｜內鬼:${G.internTrait.label}`);
+  document.getElementById('hud-mod-pill').textContent = mod.label;
+  selectAct('nails', true);
+  updateViews(); updateSpotButtons(); updateHUD();
+  showToast(`🎴 今日運勢：${mod.label}`);
 
-  cancelAnimationFrame(G.rafId);
-  G.lastT = performance.now();
+  cancelAnimationFrame(G.rafId); G.lastT = performance.now();
   G.rafId = requestAnimationFrame(loop);
 }
-
 function restartSame() { startGame(G.diffKey); }
 function backToStart() {
-  G.running = false; resetJoystick(); cancelAnimationFrame(G.rafId);
+  G.running = false; cancelAnimationFrame(G.rafId);
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-end').classList.add('hidden');
   document.getElementById('screen-start').classList.remove('hidden');
-  updateGalleryBadge();
-}
-
-let bannerTimer = null;
-function showBanner(msg) {
-  const el = document.getElementById('event-banner');
-  el.textContent = msg; el.classList.remove('hidden');
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-}
-function setBubble(ent, txt, dur = 2.6) { ent.bubble = txt; ent.bubbleT = dur; }
-function addFloat(x, y, txt, color = '#38bdf8') { G.floats.push({ x, y, txt, color, life: 1 }); }
-function burst(x, y, color, n = 10) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 65;
-    G.particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, color, life: 0.7 + Math.random()*0.4, sz: 2.5 + Math.random()*2.5 });
-  }
+  updateGalleryCnt();
 }
 
 /* =========================================================
    分數、金錢、飯碗與 HUD
    ========================================================= */
-function addScore(pts, x = G.p.x, y = G.p.y - 18) {
-  const gain = Math.round(pts * DIFFS[G.diffKey].scoreMult * G.mod.scoreMult);
-  G.score += gain; addFloat(x, y, `+${gain}🐟`, '#38bdf8'); updateHUD();
+function addScore(pts, ev) {
+  const g = Math.round(pts * DIFFS[G.diffKey].mult * G.mod.scoreMult);
+  G.score += g;
+  if (ev) floatTxt(`+${g}🐟`, ev, '#0284c7');
+  updateHUD();
 }
-function addMoney(amt, x = G.p.x, y = G.p.y - 24) {
+function addMoney(amt, ev) {
   G.money = Math.max(0, Math.round(G.money + amt));
-  addFloat(x, y, (amt >= 0 ? `+$${amt}` : `-$${Math.abs(amt)}`), amt >= 0 ? '#34d399' : '#fb7185');
+  if (ev) floatTxt((amt >= 0 ? `+$${amt}` : `-$${Math.abs(amt)}`), ev, amt >= 0 ? '#10b981' : '#e11d48');
   updateHUD();
   if (G.running && G.debtPaid && G.money >= 2200) finishGame('rich_quit');
 }
-function addHp(delta) {
-  G.hp = Math.max(0, Math.min(100, Math.round(G.hp + delta)));
+function addHp(d) {
+  G.hp = Math.max(0, Math.min(100, Math.round(G.hp + d)));
   updateHUD();
-  if (delta < 0) {
-    const sh = document.getElementById('phone-shell');
-    sh.classList.remove('anim-shake'); void sh.offsetWidth; sh.classList.add('anim-shake');
-  }
+  if (d < 0) { const s = document.getElementById('phone-shell'); s.classList.remove('anim-shake'); void s.offsetWidth; s.classList.add('anim-shake'); }
   if (G.hp <= 0 && G.running) finishGame('fired');
 }
 function tryPayDebt() {
   if (!G.running || G.paused || G.debtPaid) return;
-  if (G.money < G.debt) { sfxWarn(); showBanner(`💸 尚差 $${G.debt - G.money}，炒股／搶外賣賺錢！`); return; }
-  G.money -= G.debt; G.debtPaid = true; G.debtCall = null;
-  sfxWin(); burst(G.p.x, G.p.y, '#34d399', 22);
-  addScore(95); addHp(12);
-  showBanner('🎉 外債清零！儲夠 $2,200 觸發財富自由！');
+  if (G.money < G.debt) { sfxWarn(); showToast(`💸 尚差 $${G.debt - G.money}，炒港股／搶飛賺外快！`); return; }
+  G.money -= G.debt; G.debtPaid = true; sfxWin();
+  addScore(95); addHp(14);
+  showToast('🎉 外債全數清零！儲夠 $2,200 解鎖財富自由！');
   updateHUD();
   if (G.money >= 2200) finishGame('rich_quit');
 }
 function updateHUD() {
-  const pct = Math.min(1, G.elapsed / G.duration);
-  const mins = Math.floor(pct * 540);
-  document.getElementById('hud-time').textContent = `${String(9 + Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+  const pct = Math.min(1, G.elapsed / G.dur), mins = Math.floor(pct * 540);
+  document.getElementById('hud-time').textContent = `${String(9 + Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
+  document.getElementById('hud-time-bar').style.width = `${pct * 100}%`;
   document.getElementById('hud-score').textContent = G.score;
   document.getElementById('hud-money').textContent = `$${G.money}`;
   const hb = document.getElementById('hud-hp-bar');
   hb.style.width = `${G.hp}%`;
   hb.className = `h-full transition-all ${G.hp > 55 ? 'bg-emerald-400' : G.hp > 25 ? 'bg-amber-400' : 'bg-rose-500'}`;
-
   const dp = document.getElementById('hud-debt-pill');
-  if (G.debtPaid) {
-    dp.textContent = '✅已清債';
-    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-emerald-600/90 border border-emerald-300/60 text-[10px] font-black text-white shadow';
-  } else if (G.money >= G.debt) {
-    dp.textContent = '💰點我還債!';
-    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-amber-400 border border-white text-[10px] font-black text-slate-950 shadow btn-glow btn-press';
-  } else {
-    dp.textContent = `💸欠$${G.debt}`;
-    dp.className = 'pointer-events-auto px-2 py-0.5 rounded-full bg-rose-600/90 border border-rose-300/60 text-[10px] font-black text-white shadow btn-press';
-  }
+  if (G.debtPaid) { dp.textContent = '✅已清債'; dp.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-black text-white'; }
+  else if (G.money >= G.debt) { dp.textContent = '💰點我還債!'; dp.className = 'px-2 py-0.5 rounded-full bg-amber-400 text-[10px] font-black text-slate-950 animate-pulse btn-3d'; }
+  else { dp.textContent = `💸欠$${G.debt}`; dp.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-[10px] font-black text-white btn-3d'; }
   document.getElementById('hud-love-pill').textContent = `💋${G.affairCount}/2`;
 }
 
 /* =========================================================
-   13種無重複實境事件
+   上半屏輕探索：一鍵點場景（主角自動跑去互動！）
    ========================================================= */
-function triggerNextEvent() {
-  if (G.eventDeck.length === 0) return;
-  const ev = G.eventDeck.shift();
-  sfxWarn();
-  if (ev === 'lover_meet') {
-    G.lover = { x: 82, y: 318, r: 12, ttl: 26, bubble: '💋茶水間等你!', bubbleT: 6 };
-    showBanner('💋 秘密對象溜入茶水間！趁冇人快去偷會！');
-  } else if (ev === 'lover_meet_2') {
-    G.lover = { x: 288, y: 170, r: 12, ttl: 26, bubble: '💋影印角快啲!', bubbleT: 6 };
-    showBanner('💘 秘密對象喺影印角招手！小心正宮同主管！');
-  } else if (ev === 'spouse_visit') {
-    G.spouse = makeNPC('spouse', 180, 536, DIFFS[G.diffKey].spouseSpd, 108, 0.72, '#ec4899');
-    G.spouse.lifeT = 24;
-    setBubble(G.spouse, '🍲老公我送湯!', 5);
-    showBanner('👠 警報！正宮拎湯上門探班（粉紅視線）！');
-  } else if (ev === 'love_evidence') {
-    const pt = Math.random() < 0.5 ? { x: 274, y: 152 } : { x: 180, y: 416 };
-    G.pickups.push({ type: 'evidence', x: pt.x, y: pt.y, ttl: 28, icon: '💌' });
-    showBanner('💌 酒店收據跌咗出嚟！快執去銷毀！');
-  } else if (ev === 'debt_call') {
-    if (!G.debtPaid) {
-      G.debtCall = { timeLeft: 7.5, whisperProg: 0, waveR: 26 };
-      setBubble(G.p, '📞追數哥打嚟!', 3);
-      showBanner('📞 追數來電！長按右下大掣壓低聲線！');
-    } else { triggerNextEvent(); }
-  } else if (ev === 'intern_snitch') {
-    if (!G.internFlipped && G.intern) {
-      G.intern.state = 'snitching'; G.intern.target = { x: G.boss.x, y: G.boss.y };
-      setBubble(G.intern, '📸去篤灰先!', 5);
-      showBanner('🕵️ 實習生拎住相去告密！快掟紙球或塞茶攔截！');
-    } else { triggerNextEvent(); }
-  } else if (ev === 'granny_visit') {
-    G.granny = makeNPC('granny', 180, 535, 36, 0, 0, 'transparent');
-    G.granny.lifeT = 22;
-    setBubble(G.granny, '👵後生幫幫手', 5);
-    showBanner('👵 阿婆上門搵幫手！迎佢加飯碗兼擋主管！');
-  } else if (ev === 'orange_cat') {
-    G.cat = { x: 180, y: 530, vx: 65, vy: -80, ttl: 10 };
-    showBanner('🐱 肥橘貓闖入！全場 NPC 停低逗貓 10 秒！');
-  } else if (ev === 'giant_roach') {
-    G.roach = { x: 75, y: 310, vx: 95, vy: 55, ttl: 9 };
-    showBanner('🪳 巨型曱甴突襲！全體尖叫四散！');
-  } else if (ev === 'food_delivery') {
-    G.pickups.push({ type: 'delivery', x: 180, y: 528, ttl: 20, icon: '📦' });
-    showBanner('📦 門口外賣爆單！快去搶賺 $260！');
-  } else if (ev === 'mop_puddles') {
-    G.puddles.push({ x: 196, y: 230, r: 24 }, { x: 200, y: 356, r: 24 });
-    showBanner('🧹 清潔阿姐拖濕地板！引主管踩水氹滑倒！');
-  } else if (ev === 'mini_blackout') {
-    G.blackoutT = 10;
-    showBanner('⚡ 突然跳掣停電 10 秒！趁黑潛入主管房！');
-  } else if (ev === 'fire_drill') {
-    G.fireDrillT = 9;
-    showBanner('🔔 消防誤鳴！全員衝出門口 9 秒任你摸！');
-  }
-}
-
-/* =========================================================
-   物理碰撞與視線檢測
-   ========================================================= */
-function circleRectHit(cx, cy, cr, r) {
-  const nx = Math.max(r.x, Math.min(cx, r.x + r.w)), ny = Math.max(r.y, Math.min(cy, r.y + r.h));
-  return (cx - nx) ** 2 + (cy - ny) ** 2 < cr * cr;
-}
-function moveWithCollide(ent, dx, dy) {
-  const nx = Math.max(24, Math.min(VW - 24, ent.x + dx));
-  if (!WALLS.some(w => circleRectHit(nx, ent.y, ent.r, w))) ent.x = nx;
-  const ny = Math.max(82, Math.min(542, ent.y + dy));
-  if (!WALLS.some(w => circleRectHit(ent.x, ny, ent.r, w))) ent.y = ny;
-}
-function segIntersectsRect(x1, y1, x2, y2, r) {
-  for (let i = 1; i < 10; i++) {
-    const t = i / 10, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
-    if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return true;
-  }
-  return false;
-}
-function isInPlantCover(x, y) { return PLANTS.some(p => Math.hypot(x - p.x, y - p.y) < p.r + 12); }
-function isInRestroom(x, y) { return x > 260 && y > 240 && y < 355; }
-function canNPCSee(npc, tx, ty) {
-  if (isInRestroom(tx, ty) || isInPlantCover(tx, ty)) return false;
-  const dist = Math.hypot(tx - npc.x, ty - npc.y);
-  const effDist = (G.mod.dark || G.blackoutT > 0) ? npc.viewDist * 0.58 : npc.viewDist;
-  if (dist > effDist) return false;
-  let diff = Math.abs(Math.atan2(ty - npc.y, tx - npc.x) - npc.angle);
-  if (diff > Math.PI) diff = Math.PI * 2 - diff;
-  if (diff > npc.viewFov * 0.5) return false;
-  for (const w of WALLS) if (w.kind !== 'glass' && segIntersectsRect(npc.x, npc.y, tx, ty, w)) return false;
-  return true;
-}
-
-/* =========================================================
-   玩家動作、道具、紙球、炒股
-   ========================================================= */
-function updateNearContext() {
-  const p = G.p;
-  let hint = { icon: '📱', label: '滑手機', type: 'phone' };
-  if (G.debtCall) hint = { icon: '🤫', label: '按住壓聲', type: 'whisper', glow: true };
-  else if (G.lover && Math.hypot(p.x - G.lover.x, p.y - G.lover.y) < 40) hint = { icon: '💋', label: '偷偷約會', type: 'lover', glow: true };
-  else if (G.spouse && Math.hypot(p.x - G.spouse.x, p.y - G.spouse.y) < 44) hint = { icon: '🍲', label: '乖巧迎湯', type: 'spouse_greet', glow: true };
-  else if (G.granny && Math.hypot(p.x - G.granny.x, p.y - G.granny.y) < 44) hint = { icon: '👵', label: '幫阿婆', type: 'granny', glow: true };
-  else if (G.intern && G.intern.state === 'snitching' && Math.hypot(p.x - G.intern.x, p.y - G.intern.y) < 46) hint = { icon: '🧋', label: '塞茶封口', type: 'bribe_intern', glow: true };
-  else {
-    const pk = G.pickups.find(k => Math.hypot(p.x - k.x, p.y - k.y) < 36);
-    if (pk) hint = pk.type === 'evidence' ? { icon: '🔥', label: '銷毀收據', type: 'pickup', obj: pk, glow: true } : { icon: pk.icon, label: '即搶!', type: 'pickup', obj: pk, glow: true };
-    else if (Math.hypot(p.x - SPOTS.copier.x, p.y - SPOTS.copier.y) < 38 && G.copierCD <= 0) hint = { icon: '🖨️', label: '整壞卡紙', type: 'copier', glow: true };
-    else if (Math.hypot(p.x - SPOTS.pantry.x, p.y - SPOTS.pantry.y) < 38) hint = { icon: '🧋', label: '拎凍檸茶', type: 'pantry', glow: true };
-    else if (!G.bossFileLooted && Math.hypot(p.x - SPOTS.bossDesk.x, p.y - SPOTS.bossDesk.y) < 40) hint = { icon: '📂', label: '偷外勤單', type: 'bossDesk', glow: true };
-    else if (isInRestroom(p.x, p.y)) hint = { icon: '🚽', label: '帶薪狂刷', type: 'toilet', glow: true };
-    else if (Math.hypot(p.x - SPOTS.myDesk.x, p.y - SPOTS.myDesk.y) < 42) hint = { icon: '💻', label: '瘋狂摸魚', type: 'desk' };
-  }
-  G.nearHint = hint;
-  document.getElementById('action-icon').textContent = hint.icon;
-  document.getElementById('action-label').textContent = hint.label;
-  document.getElementById('btn-action').classList.toggle('btn-glow', !!hint.glow);
-}
-
-function onActionDown() {
-  if (!G.running || G.paused) return;
-  G.p.holdingAction = true;
-  const h = G.nearHint;
-  if (!h) return;
-  if (h.type === 'whisper') { sfxPop(); }
-  else if (h.type === 'lover' && G.lover) {
-    if (G.spouse && canNPCSee(G.spouse, G.p.x, G.p.y)) { finishGame('affair_boom'); return; }
-    sfxWin(); burst(G.lover.x, G.lover.y, '#f472b6', 18);
-    G.affairCount++; G.lover = null; addScore(85); addHp(10);
-    setBubble(G.p, '💘偷會成功!', 2.5);
-    showBanner(`💋 偷會成功 (${G.affairCount}/2)！+85🐟 +10%飯碗！`);
-    updateHUD();
-  } else if (h.type === 'spouse_greet' && G.spouse) {
-    if (G.lover && Math.hypot(G.spouse.x - G.lover.x, G.spouse.y - G.lover.y) < 95) { finishGame('affair_boom'); return; }
-    sfxWin(); burst(G.spouse.x, G.spouse.y, '#fb7185', 14);
-    G.spouse = null; addHp(16); addScore(45);
-    setBubble(G.p, '🥰多謝靚湯!', 2.5);
-    showBanner('🍲 乖巧送走正宮！飯碗 +16%・爽度 +45！');
-  } else if (h.type === 'granny' && G.granny) {
-    sfxWin(); G.granny = null; addHp(14); addMoney(120); addScore(35);
-    setBubble(G.p, '👵阿婆多謝晒', 2); showBanner('👵 幫完阿婆！飯碗 +14%・利是 +$120！');
-  } else if (h.type === 'bribe_intern' && G.intern) {
-    sfxWin(); G.internFlipped = true; G.intern.state = 'ally';
-    setBubble(G.intern, '🤝大佬我幫你!', 3.5); addScore(65);
-    showBanner('🧋 成功收買實習生！從此唔再篤灰！');
-  } else if (h.type === 'pickup' && h.obj) {
-    const idx = G.pickups.indexOf(h.obj); if (idx >= 0) G.pickups.splice(idx, 1);
-    sfxCoin(); burst(h.obj.x, h.obj.y, '#fbbf24', 14);
-    if (h.obj.type === 'evidence') { addScore(55); setBubble(G.p, '🔥收據已銷毀', 2); showBanner('🔥 銷毀曖昧收據！正宮睇唔到！+55🐟'); }
-    else if (h.obj.type === 'delivery') { addMoney(260); addHp(8); showBanner('📦 搶到外賣紅包！+$260！'); }
-    else { addMoney(180); showBanner('🧧 執到開工利是！+$180！'); }
-  } else if (h.type === 'copier') {
-    sfxWarn(); G.copierSmoke = 10; G.copierCD = G.mod.copierCD;
-    G.boss.state = 'fix_copier'; G.boss.target = { x: SPOTS.copier.x - 10, y: SPOTS.copier.y + 34 };
-    setBubble(G.boss, '🖨️又卡紙?!', 3.5); setBubble(G.p, '😈聲東擊西!', 2);
-    addScore(30); showBanner('🖨️ 影印機冒煙！成功引開主管，快潛入主管房！');
-  } else if (h.type === 'pantry') {
-    sfxCoin(); G.teaCount = Math.min(3, G.teaCount + 1); G.gadget = 'tea'; updateGadgetUI();
-    addScore(15); setBubble(G.p, '🧋拎咗凍檸茶', 1.8);
-  } else if (h.type === 'bossDesk') {
-    sfxWin(); G.bossFileLooted = true; addMoney(320); addScore(75);
-    burst(SPOTS.bossDesk.x, SPOTS.bossDesk.y, '#fbbf24', 18);
-    setBubble(G.p, '📂偷到秘寶!', 2.5); showBanner('📂 成功潛入主管房！+$320・+75🐟！');
-  } else if (h.type === 'toilet') {
-    sfxPop(); addScore(18); if (G.hp < 100 && Math.random() < 0.4) addHp(2);
-    G.toiletMeter = Math.min(100, G.toiletMeter + 8);
-  } else if (h.type === 'desk') {
-    sfxPop(); addScore(14); burst(G.p.x, G.p.y - 10, '#38bdf8', 5);
-  } else {
-    sfxPop(); addScore(9);
-  }
-}
-function onActionUp() { G.p.holdingAction = false; }
-
-function updateGadgetUI() {
-  const ic = document.getElementById('gadget-icon'), lb = document.getElementById('gadget-label');
-  if (G.teaCount > 0 && G.gadget === 'tea') { ic.textContent = '🧋'; lb.textContent = `倒茶x${G.teaCount}`; }
-  else { ic.textContent = '🧥'; lb.textContent = G.decoy ? '已放假人' : '外套假人'; }
-}
-function useGadget() {
-  if (!G.running || G.paused) return;
-  if (G.gadget === 'tea' && G.teaCount > 0) {
-    G.teaCount--;
-    if (G.intern && !G.internFlipped && Math.hypot(G.p.x - G.intern.x, G.p.y - G.intern.y) < 74) {
-      G.internFlipped = true; G.intern.state = 'ally';
-      sfxWin(); setBubble(G.intern, '🧋多謝大佬!', 3); showBanner('🧋 請實習生飲凍檸茶！成功收編！');
-    } else {
-      G.puddles.push({ x: G.p.x, y: G.p.y, r: 22 }); G.p.speedBoost = 5;
-      sfxPop(); setBubble(G.p, '⚡飲茶加速!', 2); showBanner('🧋 倒咗半杯落地陷阱＋加速 5 秒！');
-    }
-    if (G.teaCount === 0) G.gadget = 'decoy';
-    updateGadgetUI();
-  } else {
-    if (G.decoy && G.teaCount > 0) { G.gadget = 'tea'; updateGadgetUI(); return; }
-    G.decoy = { x: G.p.x, y: G.p.y, ttl: 18 };
-    sfxPop(); setBubble(G.p, '🧥擺低替身!', 2); showBanner('🧥 已放外套假人（18秒）吸引主管目光！');
-    if (G.teaCount > 0) G.gadget = 'tea';
-    updateGadgetUI();
-  }
-}
-function throwPaperBall() {
+function tapStageSpot(spot) {
   if (!G.running || G.paused) return;
   sfxPop();
-  G.balls.push({ x: G.p.x, y: G.p.y, vx: Math.cos(G.p.angle) * 235, vy: Math.sin(G.p.angle) * 235, life: 1.1 });
+  G.spot = spot;
+  if (spot !== 'desk') G.isWork = false;
+
+  if (spot === 'copier') {
+    if (G.loveReceipt) {
+      G.loveReceipt = false; sfxWin(); addScore(60);
+      G.pBubble = '🔥收據已碎!'; G.pBubbleT = 2.4;
+      showToast('🔥 趕及喺正宮見到前碎咗酒店收據！+60🐟');
+    } else if (G.copierCD <= 0) {
+      G.copierSmoke = 10; G.copierCD = 15; sfxWarn();
+      G.pBubble = '😈整卡紙引開老細!'; G.pBubbleT = 2.5;
+      if (G.patrol.active && G.patrol.who === 'boss') {
+        G.patrol.active = false; G.nextPatrolT = 11;
+        showToast('🖨️ 影印機冒煙！成功引開主管 11 秒！+35🐟');
+      } else {
+        G.nextPatrolT = Math.max(G.nextPatrolT, 12);
+        showToast('🖨️ 影印機冒煙！主管忙住修機 12 秒唔會嚟！');
+      }
+      addScore(35);
+    } else { showToast(`🖨️ 影印機剛修好，${Math.ceil(G.copierCD)} 秒後再搞事！`); }
+    setTimeout(() => { if (G.running && G.spot === 'copier') { G.spot = 'desk'; updateViews(); updateSpotButtons(); } }, 900);
+  } else if (spot === 'pantry') {
+    if (G.loverHere) {
+      if (G.patrol.active && G.patrol.who === 'spouse') { finishGame('affair_boom'); return; }
+      G.loverHere = false; G.affairCount++; sfxWin(); addScore(90); addHp(10);
+      G.pBubble = '💘茶水間偷會成功!'; G.pBubbleT = 2.6;
+      showToast(`💋 茶水間偷會成功 (${G.affairCount}/2)！+90🐟 +10%飯碗！`);
+    } else if (G.teaCD <= 0) {
+      G.teaPuddle = 14; G.teaCD = 16; sfxCoin();
+      G.pBubble = '🧋倒茶整水氹!'; G.pBubbleT = 2.2;
+      showToast('🧋 茶水間倒咗凍檸茶陷阱！下次主管行過會跣低暈低！');
+      addScore(20);
+    } else { showToast(`🧋 飲咗啖凍檸茶回氣！(${Math.ceil(G.teaCD)}s冷卻)`); }
+    setTimeout(() => { if (G.running && G.spot === 'pantry') { G.spot = 'desk'; updateViews(); updateSpotButtons(); } }, 950);
+  } else if (spot === 'toilet') {
+    G.pBubble = '🚽帶薪拉屎中!'; G.pBubbleT = 2;
+  } else if (spot === 'desk') {
+    G.pBubble = '💻返位繼續摸!'; G.pBubbleT = 1.5;
+  }
+  updateViews(); updateSpotButtons(); updateHUD();
 }
 
-function openStockMini() { if (!G.running) return; document.getElementById('mini-stock').classList.remove('hidden'); drawStock(); }
-function closeStockMini() { document.getElementById('mini-stock').classList.add('hidden'); }
-function buyStock() { const c = Math.round(G.stockPrice); if (G.money < c) { sfxWarn(); return; } sfxPop(); G.money -= c; G.stockShares++; G.stockCost += c; updateHUD(); drawStock(); }
-function sellStock() {
-  if (G.stockShares <= 0) return;
-  const val = Math.round(G.stockShares * G.stockPrice), pnl = val - G.stockCost;
-  G.stockShares = 0; G.stockCost = 0; pnl >= 0 ? sfxCoin() : sfxWarn();
-  addMoney(val); if (pnl > 0) addScore(Math.min(50, Math.round(pnl * 0.4))); drawStock();
+// 直接點擊上半屏畫布也能跑去對應區域！
+document.getElementById('stage-canvas').addEventListener('pointerdown', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const rx = (e.clientX - r.left) / r.width;
+  if (rx < 0.30) tapStageSpot('copier');
+  else if (rx < 0.62) tapStageSpot('desk');
+  else if (rx < 0.84) tapStageSpot('pantry');
+  else tapStageSpot('toilet');
+});
+
+function updateSpotButtons() {
+  const cpBtn = document.getElementById('spot-btn-copier');
+  document.getElementById('spot-ic-copier').textContent = G.loveReceipt ? '💌' : '🖨️';
+  document.getElementById('spot-lb-copier').textContent = G.loveReceipt ? '碎收據!' : (G.copierCD > 0 ? `${Math.ceil(G.copierCD)}s` : '整卡紙');
+  cpBtn.className = `btn-3d py-1 px-1 rounded-lg text-white text-[10px] font-black flex items-center justify-center gap-0.5 ${G.loveReceipt ? 'bg-rose-600 border-2 border-amber-300 animate-pulse' : 'bg-slate-900/80 border border-white/25'}`;
+
+  const pnBtn = document.getElementById('spot-btn-pantry');
+  document.getElementById('spot-ic-pantry').textContent = G.loverHere ? '💋' : '🧋';
+  document.getElementById('spot-lb-pantry').textContent = G.loverHere ? '去偷會!' : (G.teaCD > 0 ? `${Math.ceil(G.teaCD)}s` : '倒凍茶');
+  pnBtn.className = `btn-3d py-1 px-1 rounded-lg text-white text-[10px] font-black flex items-center justify-center gap-0.5 ${G.loverHere ? 'bg-pink-600 border-2 border-amber-300 animate-pulse' : 'bg-slate-900/80 border border-white/25'}`;
+
+  const tlBtn = document.getElementById('spot-btn-toilet');
+  document.getElementById('spot-lb-toilet').textContent = G.spot === 'toilet' ? `腳麻${Math.round(G.toiletMeter)}%` : '匿廁所';
+  tlBtn.className = `btn-3d py-1 px-1 rounded-lg text-white text-[10px] font-black flex items-center justify-center gap-0.5 ${G.spot === 'toilet' ? 'bg-cyan-600 border-2 border-white' : 'bg-slate-900/80 border border-white/25'}`;
+}
+
+function updateViews() {
+  const isToilet = G.spot === 'toilet';
+  document.getElementById('view-toilet').classList.toggle('hidden', !isToilet);
+  document.getElementById('view-work').classList.toggle('hidden', isToilet || !G.isWork);
+  document.getElementById('view-slack').classList.toggle('hidden', isToilet || G.isWork);
+  updateBossKeyBtn();
+}
+
+function toggleBossKey() {
+  if (!G.running || G.paused) return;
+  if (G.spot === 'toilet') G.spot = 'desk';
+  G.isWork = !G.isWork;
+  sfxPop();
+  if (G.isWork) { G.pBubble = '😇認真整Excel!'; G.pBubbleT = 1.8; }
+  updateViews(); updateSpotButtons();
+}
+function updateBossKeyBtn() {
+  const btn = document.getElementById('btn-boss-key');
+  const urgent = G.patrol.active && !G.isWork && G.spot !== 'toilet';
+  if (G.isWork) {
+    btn.className = 'btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-sm shadow-[0_4px_0_#065f46] flex items-center justify-center gap-2';
+    document.getElementById('bk-ic').textContent = '💼';
+    document.getElementById('bk-lb').textContent = '假裝做嘢中（再按繼續摸魚）';
+  } else {
+    btn.className = `btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-sm shadow-[0_4px_0_#9f1239] flex items-center justify-center gap-2 ${urgent ? 'boss-urgent' : ''}`;
+    document.getElementById('bk-ic').textContent = '⚡';
+    document.getElementById('bk-lb').textContent = urgent ? (G.patrol.who === 'spouse' ? '快切屏！正宮嚟送湯啦！' : '快切屏！主管埋身啦！') : '一鍵切屏（秒變假 Excel）';
+  }
+}
+window.addEventListener('keydown', e => { if (e.code === 'Space' && G.running && !G.paused) { e.preventDefault(); toggleBossKey(); } });
+
+/* =========================================================
+   6大王牌互動摸魚邏輯
+   ========================================================= */
+function selectAct(id, silent = false) {
+  if (!silent && !G.running) return;
+  if (G.spot === 'toilet') G.spot = 'desk';
+  G.isWork = false; G.act = id;
+  if (!silent) sfxPop();
+  document.querySelectorAll('.act-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`act-${id}`).classList.remove('hidden');
+  document.querySelectorAll('.act-tab').forEach(b => b.className = 'act-tab relative py-1 rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center btn-3d');
+  document.getElementById(`tab-${id}`).className = 'act-tab relative py-1 rounded-xl border-2 border-indigo-500 bg-indigo-50 flex flex-col items-center btn-3d shadow-sm';
+  document.getElementById('mon-title').textContent = ACTS[id].title;
+  document.getElementById('mon-combo').textContent = `+${ACTS[id].rate}/秒`;
+  if (id === 'chat') document.getElementById('chat-dot').classList.add('hidden');
+  updateViews(); updateSpotButtons();
+  if (id === 'stocks') drawStock();
+}
+
+// 1. 塗指甲
+function resetNails() {
+  G.nails = [false,false,false,false,false];
+  for (let i=0;i<5;i++) { const e = document.getElementById(`nail-${i}`); if (e) e.setAttribute('fill', '#fff1f2'); }
+  document.getElementById('nails-color-lbl').textContent = NAIL_COLS[G.nailCol].name;
+  document.getElementById('nails-cnt').textContent = '0 / 5';
+}
+function paintNail(i, ev) {
+  if (!G.running || G.paused || G.isWork || G.nails[i]) return;
+  G.nails[i] = true; sfxPop();
+  const el = document.getElementById(`nail-${i}`);
+  el.setAttribute('fill', NAIL_COLS[G.nailCol].hex);
+  el.classList.remove('nail-pop'); void el.offsetWidth; el.classList.add('nail-pop');
+  document.getElementById('nail-brush').style.left = `${20 + i * 14}%`;
+  const c = G.nails.filter(Boolean).length;
+  document.getElementById('nails-cnt').textContent = `${c} / 5`;
+  if (c >= 5) { sfxCoin(); addScore(38, ev); G.nailCol = (G.nailCol + 1) % NAIL_COLS.length; setTimeout(resetNails, 380); }
+  else addScore(9, ev);
+}
+document.getElementById('nails-svg').addEventListener('pointermove', e => {
+  if (e.buttons === 0 && e.pointerType === 'mouse') return;
+  const g = document.elementFromPoint(e.clientX, e.clientY)?.closest('.nail-hit');
+  if (g) paintNail(Number(g.dataset.idx), e);
+});
+
+// 2. YouTube
+function likeYT(ev) {
+  if (!G.running || G.paused || G.isWork) return;
+  sfxPop(); addScore(7, ev);
+  const lay = document.getElementById('yt-danmaku');
+  const d = document.createElement('div');
+  d.className = 'danmaku-item text-xs'; d.style.top = `${10 + Math.random()*70}%`;
+  d.style.color = ['#fff','#fde047','#38bdf8','#f472b6'][Math.floor(Math.random()*4)];
+  d.style.animationDuration = `${3 + Math.random()*1.5}s`;
+  d.textContent = YT_DM[Math.floor(Math.random()*YT_DM.length)];
+  lay.appendChild(d); setTimeout(() => d.remove(), 4600);
+}
+function nextYT(ev) {
+  if (!G.running || G.paused || G.isWork) return;
+  sfxPop(); G.ytIdx = (G.ytIdx + 1) % YT_LIST.length;
+  document.getElementById('yt-emoji').textContent = YT_LIST[G.ytIdx].e;
+  document.getElementById('yt-title').textContent = YT_LIST[G.ytIdx].t;
+  addScore(9, ev);
+}
+function skipYTAd(ev) { ev.stopPropagation(); sfxCoin(); document.getElementById('yt-skip-ad').classList.add('hidden'); addScore(24, ev); }
+
+// 3. 八卦群 + 秘密BB
+function pushChat(who, msg, mine = false, pink = false) {
+  const b = document.getElementById('chat-box');
+  const d = document.createElement('div');
+  d.className = `flex ${mine ? 'justify-end' : 'justify-start'} anim-pop`;
+  d.innerHTML = `<div class="max-w-[85%] px-2.5 py-1.5 rounded-xl shadow-sm ${mine ? 'bg-[#d9fdd3]' : (pink ? 'bg-pink-100 border border-pink-300' : 'bg-white')}">
+    ${mine ? '' : `<div class="text-[10px] font-black ${pink ? 'text-pink-700' : 'text-emerald-700'}">${who}</div>`}
+    <div class="text-xs text-slate-800">${msg}</div></div>`;
+  b.appendChild(d); while (b.children.length > 12) b.removeChild(b.firstChild);
+  b.scrollTop = b.scrollHeight;
+}
+function replyChat(txt, isLove, ev) {
+  if (!G.running || G.paused || G.isWork) return;
+  sfxPop(); pushChat('你', txt, true);
+  if (isLove && G.bbUrgent) {
+    G.bbUrgent = false; G.affairCount++; sfxWin();
+    document.getElementById('chat-bb-badge').classList.add('hidden');
+    addScore(65, ev); showToast(`💘 秒哄地下情 BB 成功 (${G.affairCount}/2)！+65🐟`);
+    updateHUD();
+  } else addScore(11, ev);
+}
+
+// 4. 炒港股
+function updateStockUI() {
+  document.getElementById('st-name').textContent = STOCKS[G.stIdx].n;
+  document.getElementById('st-price').textContent = `$${G.stPrice.toFixed(1)}`;
+  const pnl = G.stShares ? Math.round(G.stShares * G.stPrice - G.stCost) : 0;
+  document.getElementById('st-hold').textContent = G.stShares ? `持${G.stShares}股(${pnl>=0?'+':''}$${pnl})` : '持0股';
 }
 function drawStock() {
-  const panel = document.getElementById('mini-stock'); if (panel.classList.contains('hidden')) return;
-  const pnl = G.stockShares > 0 ? Math.round(G.stockShares * G.stockPrice - G.stockCost) : 0;
-  document.getElementById('st-price').textContent = `$${G.stockPrice.toFixed(0)}`;
-  document.getElementById('st-hold').textContent = G.stockShares ? `持${G.stockShares}股(${pnl>=0?'+':''}$${pnl})` : '持0股';
-  const c = document.getElementById('stock-canvas'), r = c.getBoundingClientRect(); if (r.width < 10) return;
+  const c = document.getElementById('stock-canvas'), r = c.getBoundingClientRect();
+  if (r.width < 10) return;
   c.width = r.width * 2; c.height = r.height * 2;
   const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.clearRect(0, 0, r.width, r.height);
-  const arr = G.stockHist, min = Math.min(...arr) - 5, max = Math.max(...arr) + 5;
+  const arr = G.stHist, mn = Math.min(...arr) - 5, mx = Math.max(...arr) + 5;
   ctx.beginPath();
   arr.forEach((v, i) => {
-    const x = 6 + (i / (arr.length - 1)) * (r.width - 12);
-    const y = r.height - 6 - ((v - min) / Math.max(10, max - min)) * (r.height - 12);
+    const x = 8 + (i / (arr.length - 1)) * (r.width - 16);
+    const y = r.height - 8 - ((v - mn) / Math.max(10, mx - mn)) * (r.height - 16);
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = arr[arr.length - 1] >= arr[0] ? '#34d399' : '#fb7185'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = arr[arr.length - 1] >= arr[0] ? '#34d399' : '#fb7185'; ctx.lineWidth = 2.6; ctx.stroke();
+}
+function buyStock(ev) {
+  const c = Math.round(G.stPrice); if (G.money < c) { sfxWarn(); showToast('💸 私房錢唔夠買 1 股！'); return; }
+  sfxPop(); G.money -= c; G.stShares++; G.stCost += c; addScore(6); floatTxt(`-$${c}`, ev, '#fbbf24'); updateStockUI(); updateHUD();
+}
+function sellStock(ev) {
+  if (!G.stShares) return;
+  const v = Math.round(G.stShares * G.stPrice), pnl = v - G.stCost;
+  G.stShares = 0; G.stCost = 0; pnl >= 0 ? sfxCoin() : sfxWarn();
+  addMoney(v, ev); if (pnl > 0) addScore(Math.min(55, Math.round(pnl * 0.4)));
+  showToast(pnl >= 0 ? `🤑 止賺 +$${pnl}！` : `😭 損手 -$${Math.abs(pnl)}`);
+  updateStockUI();
+}
+function switchStock() {
+  if (G.stShares) sellStock();
+  G.stIdx = (G.stIdx + 1) % STOCKS.length; G.stPrice = STOCKS[G.stIdx].b;
+  G.stHist = Array.from({length:24},(_,i)=>G.stPrice+Math.cos(i*0.5)*6);
+  sfxPop(); updateStockUI(); drawStock();
 }
 
-function triggerCaught(who) {
-  if (who === 'spouse') { finishGame('affair_boom'); return; }
-  G.paused = true; resetJoystick(); sfxBoom();
-  document.getElementById('blame-emoji').textContent = '😡';
-  document.getElementById('blame-title').textContent = '主管視線鎖定你！快甩鍋！';
-  const opts = [
-    { txt: '🖨️「我去幫阿婆影印咋！」', rate: 0.65 },
-    { txt: '🔥「實習生叫我搵文件！」', rate: 0.60 },
-    { txt: '☕「幫你沖杯凍檸茶啫！」', rate: 0.72 }
-  ];
-  document.getElementById('blame-choices').innerHTML = opts.map(o =>
-    `<button onclick="pickBlame(${o.rate})" class="btn-press w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-slate-950 border border-slate-600 font-black text-xs text-white">${o.txt}</button>`
-  ).join('');
-  document.getElementById('modal-blame').classList.remove('hidden');
-}
-function pickBlame(rate) {
-  document.getElementById('modal-blame').classList.add('hidden'); G.paused = false;
-  G.boss.stunT = 3.2; G.boss.alertProg = 0;
-  if (G.boss2) { G.boss2.stunT = 3.2; G.boss2.alertProg = 0; }
-  if (Math.random() < rate) { sfxWin(); addScore(35); setBubble(G.boss, '🤔暫且信你', 2.5); showBanner('✅ 甩鍋成功！+35🐟！'); }
-  else { sfxBoom(); const hit = DIFFS[G.diffKey].hpHit; addHp(-hit); setBubble(G.boss, '💢扣你飯碗!', 2.5); showBanner(`❌ 藉口穿崩！飯碗 -${hit}%`); }
+// 5. 搶紅館飛
+function tapTicket(ev) {
+  if (!G.running || G.paused || G.isWork) return;
+  sfxPop(); G.tkProg = Math.min(100, G.tkProg + 17);
+  document.getElementById('tk-bar').style.width = `${G.tkProg}%`;
+  document.getElementById('tk-txt').textContent = G.tkProg < 65 ? '🔥 伺服器塞車！繼續狂點！' : '⚡ 就入到付款頁！衝！';
+  addScore(5);
+  if (G.tkProg >= 100) {
+    sfxCoin(); G.tkProg = 0; document.getElementById('tk-bar').style.width = '0%';
+    addScore(45, ev); addMoney(260);
+    showToast('🎉 搶飛成功！轉手賺 +$260 & +45🐟！');
+  }
 }
 
+// 6. 打瞌睡 & 廁所刷手機
+function setSleep(v, ev) { if (ev) ev.preventDefault(); G.slHold = v; }
+function tapToilet(ev) {
+  if (!G.running || G.paused || G.spot !== 'toilet') return;
+  sfxPop(); addScore(14, ev); if (G.hp < 100 && Math.random() < 0.4) addHp(2);
+  G.toiletMeter = Math.min(100, G.toiletMeter + 6);
+  updateToiletUI();
+  if (G.toiletMeter >= 100) finishGame('fired');
+}
+function updateToiletUI() {
+  const m = Math.round(G.toiletMeter);
+  document.getElementById('tl-txt').textContent = m > 75 ? `⚠️同事敲門! 腳麻${m}%` : `腳麻 ${m}%`;
+  document.getElementById('tl-bar').style.width = `${m}%`;
+}
+
+/* =========================================================
+   12種不重複實境突發事件 & 追數震動來電 & 甩鍋對決
+   ========================================================= */
+function triggerNextEvent() {
+  if (!G.deck.length || G.patrol.active) return;
+  const ev = G.deck.shift();
+  if (ev === 'lover_pantry') {
+    G.loverHere = true; sfxPop(); updateSpotButtons();
+    showToast('💋 秘密對象溜入茶水間揮手！點上半屏「去偷會!」');
+  } else if (ev === 'bb_urgent') {
+    G.bbUrgent = true; sfxWarn();
+    pushChat('💋 秘密 BB', '喂！做咩唔覆機？唔覆我即刻上你辦事處搵你！💢', false, true);
+    document.getElementById('chat-bb-badge').classList.remove('hidden');
+    if (G.act !== 'chat') document.getElementById('chat-dot').classList.remove('hidden');
+    showToast('💋 秘密 BB 查崗！快去「💬 八卦」按「哄BB」！');
+  } else if (ev === 'spouse_ambush' || ev === 'spouse_ambush_2') {
+    startPatrol('spouse');
+  } else if (ev === 'love_receipt') {
+    G.loveReceipt = true; sfxWarn(); updateSpotButtons();
+    showToast('💌 酒店收據卡喺影印機！快點上半屏「碎收據!」');
+  } else if (ev === 'debt_call') {
+    if (!G.debtPaid) openDebtCall(); else triggerNextEvent();
+  } else if (ev === 'intern_snitch') {
+    if (!G.internFlipped) openStoryModal('🕵️', 'bg-indigo-700', '篤灰實習生偷拍你！', '實習生影到你摸魚相，正想遞畀主管！點拆招？', [
+      { l: '🧋 塞 $180 請佢飲凍檸茶收編（從此變你線人！）', f: () => { if (G.money >= 180) { G.money -= 180; G.internFlipped = true; addScore(55); updateHUD(); return { ok: true, m: '🤝 實習生收茶變忠心線人！主管巡查預警 +1 秒！' }; } return { ok: false, m: '💸 私房錢唔夠 $180！被佢影相篤灰，飯碗 -14%！', pen: 14 }; } },
+      { l: '🔄 反手將佢偷打印私人嘢甩鍋畀主管（+75🐟）', f: () => { G.internFlipped = true; addScore(75); addHp(8); return { ok: true, m: '🔥 主管捉住實習生訓話半個鐘！爽度 +75、飯碗 +8%！' }; } }
+    ]);
+  } else if (ev === 'granny_cat') {
+    openStoryModal('👵', 'bg-sky-600', '陳婆婆上門搵走失橘貓', '陳婆婆：「後生仔！可唔可以幫我印 10 張尋貓啟事？」', [
+      { l: '💖 熱心幫手印（得靚湯 飯碗+14%、+30🐟）', f: () => { addHp(14); addScore(30); return { ok: true, m: '👵 陳婆婆送壺靚湯畀你仲喺主管面前大讚你！' }; } },
+      { l: '⚡ 推畀隔離同事做（慳時間 +20🐟）', f: () => { addScore(20); return { ok: true, m: '😎 你安坐工位繼續摸魚！爽度 +20！' }; } }
+    ]);
+  } else if (ev === 'food_delivery') {
+    addMoney(240); sfxCoin(); showToast('📦 幫同事收外賣賺貼士！私房錢 +$240！');
+  } else if (ev === 'orange_cat') {
+    G.catT = 10; G.catX = 10; sfxWin(); G.nextPatrolT = Math.max(G.nextPatrolT, 11);
+    showToast('🐱 肥橘貓闖入辦事處！全員停低逗貓 10 秒安全摸魚！');
+  } else if (ev === 'boss_meeting') {
+    G.nextPatrolT = Math.max(G.nextPatrolT, 13); sfxWin();
+    showToast('📞 主管入房開長途電話會！13 秒超長安全期！');
+  } else if (ev === 'free_tea') {
+    G.teaPuddle = 12; addHp(10); sfxCoin();
+    showToast('🧋 區議員請全場飲凍檸茶！飯碗 +10% 兼順手倒水氹！');
+  }
+}
+
+function openDebtCall() {
+  G.paused = true; sfxRing();
+  const safe = G.spot === 'toilet';
+  document.getElementById('call-desc').textContent = safe
+    ? '「喂！爭 $1,200 幾時還？」好彩你匿喺洗手間冇人聽到！'
+    : '「喂！爭我哋 $1,200 幾時還？再拖我就打去你辦事處固話！」';
+  let html = '';
+  if (G.money >= G.debt) html += `<button onclick="resolveCall('pay')" class="btn-3d w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs">💰 轉數快即還 $${G.debt}！（清債解脫！）</button>`;
+  html += `<button onclick="resolveCall('smooth')" class="btn-3d w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs">🤫 壓低聲線敷衍：「收工前實過數！」${safe ? '（廁所100%穩！）' : ''}</button>`;
+  html += `<button onclick="resolveCall('bluff')" class="btn-3d w-full py-3 rounded-2xl bg-sky-500 text-white font-black text-xs">🎭 扮街坊投訴演戲：「陳生路燈我跟緊！」（+40🐟）</button>`;
+  html += `<button onclick="resolveCall('hang')" class="btn-3d w-full py-3 rounded-2xl bg-rose-700 text-white font-black text-xs">📵 直接掛線唔理佢（高風險社死！）</button>`;
+  document.getElementById('call-btns').innerHTML = html;
+  document.getElementById('modal-call').classList.remove('hidden');
+}
+function resolveCall(c) {
+  document.getElementById('modal-call').classList.add('hidden'); G.paused = false;
+  if (c === 'pay') { tryPayDebt(); return; }
+  if (c === 'smooth') {
+    if (G.spot === 'toilet' || Math.random() < 0.72) { sfxWin(); addScore(25); showToast('🤫 成功穩住追數哥！快炒股籌夠 $1,200 還債！'); }
+    else { sfxBoom(); addHp(-12); showToast('😰 隔離同事聽到你借財仔，飯碗 -12%！'); }
+  } else if (c === 'bluff') {
+    if (Math.random() < 0.65) { sfxWin(); addScore(40); showToast('🎭 影帝演技騙過全場！爽度 +40！'); }
+    else { sfxBoom(); addHp(-15); G.debtFails++; showToast('💥 穿崩！阿強勁嬲掛線，飯碗 -15%！'); }
+  } else {
+    G.debtFails += 2;
+    if (G.debtFails >= 2) { finishGame('debt_shame'); return; }
+  }
+}
+
+let storyFns = [];
+function openStoryModal(emoji, hdrBg, title, body, choices) {
+  G.paused = true; storyFns = choices;
+  document.getElementById('m-hdr').className = `${hdrBg} text-white px-4 py-2.5 flex items-center gap-2`;
+  document.getElementById('m-emoji').textContent = emoji;
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-body').textContent = body;
+  document.getElementById('m-judge').classList.add('hidden');
+  document.getElementById('m-res').classList.add('hidden');
+  const box = document.getElementById('m-choices'); box.classList.remove('hidden');
+  box.innerHTML = choices.map((c, i) => `<button onclick="pickStory(${i})" class="btn-3d w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 text-xs font-black text-slate-800">${c.l}</button>`).join('');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function pickStory(i) {
+  sfxPop(); const r = storyFns[i].f();
+  if (r.pen) addHp(-r.pen);
+  document.getElementById('m-choices').classList.add('hidden');
+  const rb = document.getElementById('m-res-box');
+  rb.className = `p-2.5 rounded-xl text-xs font-black mb-2.5 ${r.ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`;
+  rb.textContent = r.m;
+  document.getElementById('m-res').classList.remove('hidden');
+}
+
+function triggerBossBlame() {
+  G.paused = true; sfxBoom();
+  document.getElementById('m-hdr').className = 'bg-rose-600 text-white px-4 py-2.5 flex items-center gap-2';
+  document.getElementById('m-emoji').textContent = '😡';
+  document.getElementById('m-title').textContent = '主管捉正你摸魚！快甩鍋！';
+  document.getElementById('m-body').textContent = '主管企喺你後面黑晒面，即刻揀個最合理藉口：';
+  document.getElementById('m-judge').classList.add('hidden');
+  document.getElementById('m-res').classList.add('hidden');
+  const box = document.getElementById('m-choices'); box.classList.remove('hidden');
+  box.innerHTML = EXCUSES.map((e, i) => `<button onclick="pickBlame(${i})" class="btn-3d w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-rose-50 border-2 border-slate-200 text-xs font-black text-slate-800">${e.txt}</button>`).join('');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function pickBlame(i) {
+  sfxPop(); document.getElementById('m-choices').classList.add('hidden');
+  const j = document.getElementById('m-judge'), jb = document.getElementById('m-jbar');
+  j.classList.remove('hidden'); jb.style.width = '0%';
+  setTimeout(() => { jb.style.width = '100%'; }, 30);
+  setTimeout(() => {
+    j.classList.add('hidden');
+    const ex = EXCUSES[i], ok = Math.random() < ex.rate;
+    const rb = document.getElementById('m-res-box');
+    if (ok) {
+      sfxWin(); const bonus = 30 + (G.mod.blameBonus || 0); addScore(bonus);
+      rb.className = 'p-2.5 rounded-xl text-xs font-black bg-emerald-50 text-emerald-900 border border-emerald-200 mb-2.5';
+      rb.textContent = `✅ 甩鍋成功！${ex.win} (+${bonus}🐟)`;
+    } else {
+      sfxBoom(); const hit = DIFFS[G.diffKey].hit; addHp(-hit);
+      rb.className = 'p-2.5 rounded-xl text-xs font-black bg-rose-50 text-rose-900 border border-rose-200 mb-2.5';
+      rb.textContent = `❌ 穿崩！${ex.lose} (飯碗 -${hit}%)`;
+    }
+    document.getElementById('m-res').classList.remove('hidden');
+  }, 720);
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); G.paused = false; }
+
+/* =========================================================
+   主管 & 正宮巡邏系統
+   ========================================================= */
+function startPatrol(who) {
+  const cfg = DIFFS[G.diffKey];
+  const extra = G.internFlipped ? 1.0 : 0;
+  G.patrol = {
+    active: true, who, x: who === 'boss' ? 22 : 340,
+    total: cfg.warn + extra, left: cfg.warn + extra, slipT: 0,
+    bubble: who === 'spouse' ? '🍲老公我送湯!' : '👀巡下班友先'
+  };
+  sfxWarn(); updateBossKeyBtn();
+}
+
+function tickPatrol(dt) {
+  const pill = document.getElementById('stage-alert-pill');
+  const dw = document.getElementById('stage-danger-wrap');
+  const db = document.getElementById('stage-danger-bar');
+  const cfg = DIFFS[G.diffKey];
+
+  if (!G.patrol.active) {
+    dw.classList.add('hidden');
+    pill.className = 'pointer-events-none absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-900/85 text-emerald-300 border border-white/20 shadow';
+    pill.textContent = G.catT > 0 ? '🐱 全場逗貓中（安全！）' : '🟢 主管喺房嘆咖啡';
+    G.nextPatrolT -= dt * G.mod.bossSpd;
+    if (G.nextPatrolT <= 0 && G.catT <= 0) startPatrol('boss');
+    return;
+  }
+
+  // 踩到凍檸茶水氹 -> 滑倒暈開！
+  if (G.patrol.who === 'boss' && G.teaPuddle > 0 && G.patrol.left < G.patrol.total * 0.55) {
+    G.teaPuddle = 0; G.patrol.active = false; G.nextPatrolT = 11;
+    sfxWin(); addScore(45);
+    showToast('💫 主管踩到凍檸茶水氹跣低暈咗！+45🐟 安全 11 秒！');
+    updateBossKeyBtn(); return;
+  }
+
+  G.patrol.left -= dt * G.mod.bossSpd;
+  const prog = 1 - Math.max(0, G.patrol.left / G.patrol.total);
+  G.patrol.x = G.patrol.who === 'boss' ? (24 + prog * 136) : (340 - prog * 140);
+
+  dw.classList.remove('hidden');
+  document.getElementById('stage-danger-txt').textContent = G.patrol.who === 'spouse' ? '正宮嚟緊!' : '快切屏!';
+  db.style.width = `${Math.max(0, 1 - prog) * 100}%`;
+  pill.className = `pointer-events-none absolute top-1.5 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-black shadow border ${G.patrol.who === 'spouse' ? 'bg-pink-600 text-white border-pink-200' : 'bg-rose-600 text-white border-amber-300'}`;
+  pill.textContent = G.patrol.who === 'spouse' ? '👠 正宮拎湯上門查崗！' : '⚠️ 主管推門行緊過嚟！';
+
+  if (G.patrol.left <= 0) {
+    const who = G.patrol.who;
+    G.patrol.active = false;
+    G.nextPatrolT = cfg.bossInt[0] + Math.random() * (cfg.bossInt[1] - cfg.bossInt[0]);
+    updateBossKeyBtn();
+
+    if (who === 'spouse') {
+      // 正宮檢查：若留低酒店收據 OR 秘密對象仲喺茶水間 OR 仲喺度聊八卦/未切屏 -> 修羅場！
+      if (G.loveReceipt || G.loverHere || (!G.isWork && G.spot !== 'toilet' && G.act === 'chat')) {
+        finishGame('affair_boom'); return;
+      }
+      sfxWin(); addHp(15); addScore(55);
+      showToast('🍲 正宮見你咁乖做緊嘢，擺低靚湯笑住走！飯碗 +15% +55🐟！');
+    } else {
+      if (G.spot === 'toilet') {
+        showToast('🚽 主管喺出面兜咗個圈，完全搵你唔到！');
+      } else if (G.isWork) {
+        sfxWin(); addScore(20);
+        showToast('😇 主管見你瘋狂整 Excel，滿意點頭走開！+20🐟');
+      } else {
+        triggerBossBlame();
+      }
+    }
+  }
+}
+
+/* =========================================================
+   結算畫面
+   ========================================================= */
 function finishGame(forcedId) {
-  G.running = false; G.paused = false; resetJoystick(); cancelAnimationFrame(G.rafId);
+  G.running = false; G.paused = false; cancelAnimationFrame(G.rafId);
   let id = forcedId;
   if (!id) {
     if (G.affairCount >= 2) id = 'love_master';
     else if (G.debtPaid && G.money >= 2200) id = 'rich_quit';
-    else if (G.score >= 650 && G.hp >= 75) id = 'stealth_god';
+    else if (G.score >= 650 && G.hp >= 75) id = 'time_master';
     else if (G.internFlipped) id = 'shadow_fixer';
     else id = 'chill_end';
   }
   const end = ENDINGS.find(e => e.id === id) || ENDINGS[5];
   const isNew = saveEnding(end.id);
-  const good = !['affair_boom', 'debt_shame', 'fired'].includes(end.id);
+  const good = !['affair_boom','debt_shame','fired'].includes(end.id);
   good ? sfxWin() : sfxBoom();
-  document.getElementById('modal-blame').classList.add('hidden');
-  document.getElementById('mini-stock').classList.add('hidden');
+
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.getElementById('modal-call').classList.add('hidden');
   document.getElementById('screen-game').classList.add('hidden');
   document.getElementById('screen-end').classList.remove('hidden');
   document.getElementById('end-badge').textContent = isNew ? '✨ 解鎖新結局！' : `🏆 圖鑑 ${getUnlocked().length}/${ENDINGS.length}`;
@@ -875,743 +1271,275 @@ function finishGame(forcedId) {
 }
 
 /* =========================================================
-   🕹️ 真・多指絲滑動態浮動搖桿引擎（徹底解決手機斷觸＆雙指衝突！）
+   🎨 上半屏 60fps Q 版全身立體卡通活劇舞台 (#stage-canvas)
    ========================================================= */
-const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
-const joyZone = document.getElementById('joy-zone');
-const joyBase = document.getElementById('joy-base');
-const joyKnob = document.getElementById('joy-knob');
+const sCanvas = document.getElementById('stage-canvas');
+const sCtx = sCanvas.getContext('2d');
+const SW = 360, SH = 180;
 
-function resetJoystick() {
-  G.joy.active = false; G.joy.touchId = null; G.joy.mouseActive = false;
-  G.joy.dx = 0; G.joy.dy = 0;
-  joyKnob.style.transform = 'translate(0px, 0px)';
-  joyBase.style.left = '20px';
-  joyBase.style.bottom = '24px';
-  joyBase.style.top = 'auto';
-  joyBase.style.opacity = '0.72';
-}
-
-function positionFloatingJoy(clientX, clientY) {
-  const zr = joyZone.getBoundingClientRect();
-  const lx = Math.max(54, Math.min(zr.width - 54, clientX - zr.left));
-  const ly = Math.max(54, Math.min(zr.height - 54, clientY - zr.top));
-  joyBase.style.left = `${lx - 54}px`;
-  joyBase.style.top = `${ly - 54}px`;
-  joyBase.style.bottom = 'auto';
-  joyBase.style.opacity = '1';
-  G.joy.originX = zr.left + lx;
-  G.joy.originY = zr.top + ly;
-}
-
-function moveJoyKnob(clientX, clientY) {
-  const maxD = 42;
-  let dx = clientX - G.joy.originX, dy = clientY - G.joy.originY;
-  const d = Math.hypot(dx, dy);
-  if (d > maxD) { dx = (dx / d) * maxD; dy = (dy / d) * maxD; }
-  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  // 加入微小死區平滑
-  if (d < 4) { G.joy.dx = 0; G.joy.dy = 0; }
-  else { G.joy.dx = dx / maxD; G.joy.dy = dy / maxD; }
-  G.p.target = null;
-}
-
-// 1) 原生 Touch Events（iOS Safari / Android Chrome / 微信 / WhatsApp 100% 獨立追蹤 touch.identifier！）
-joyZone.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  if (!G.running || G.paused || G.joy.touchId !== null) return;
-  const t = e.changedTouches[0];
-  G.joy.active = true;
-  G.joy.touchId = t.identifier;
-  positionFloatingJoy(t.clientX, t.clientY);
-  moveJoyKnob(t.clientX, t.clientY);
-}, { passive: false });
-
-window.addEventListener('touchmove', (e) => {
-  if (G.joy.touchId === null) return;
-  for (let i = 0; i < e.changedTouches.length; i++) {
-    const t = e.changedTouches[i];
-    if (t.identifier === G.joy.touchId) {
-      e.preventDefault();
-      moveJoyKnob(t.clientX, t.clientY);
-      return;
-    }
-  }
-}, { passive: false });
-
-function handleTouchEnd(e) {
-  if (G.joy.touchId === null) return;
-  for (let i = 0; i < e.changedTouches.length; i++) {
-    if (e.changedTouches[i].identifier === G.joy.touchId) {
-      resetJoystick();
-      return;
-    }
-  }
-}
-window.addEventListener('touchend', handleTouchEnd, { passive: true });
-window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-window.addEventListener('blur', resetJoystick);
-
-// 2) 電腦滑鼠拖動搖桿支援
-joyZone.addEventListener('mousedown', (e) => {
-  if (!G.running || G.paused) return;
-  G.joy.active = true; G.joy.mouseActive = true;
-  positionFloatingJoy(e.clientX, e.clientY);
-  moveJoyKnob(e.clientX, e.clientY);
-});
-window.addEventListener('mousemove', (e) => { if (G.joy.mouseActive) moveJoyKnob(e.clientX, e.clientY); });
-window.addEventListener('mouseup', () => { if (G.joy.mouseActive) resetJoystick(); });
-
-// 3) 右下角按鈕綁定獨立觸控（支援左手拉搖桿同時右手狂按！）
-function bindMultiTouchBtn(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); onDown(); }, { passive: false });
-  if (onUp) {
-    el.addEventListener('touchend', (e) => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp(), { passive: true });
-  }
-  el.addEventListener('mousedown', (e) => { e.stopPropagation(); onDown(); });
-  if (onUp) {
-    el.addEventListener('mouseup', () => onUp());
-    el.addEventListener('mouseleave', () => onUp());
-  }
-}
-bindMultiTouchBtn('btn-action', onActionDown, onActionUp);
-bindMultiTouchBtn('btn-gadget', useGadget);
-bindMultiTouchBtn('btn-ball', throwPaperBall);
-bindMultiTouchBtn('btn-stock', openStockMini);
-
-// 4) 畫布點擊直走（不跟左下搖桿衝突！）
-canvas.addEventListener('pointerdown', (e) => {
-  if (!G.running || G.paused || G.joy.active) return;
-  const r = canvas.getBoundingClientRect();
-  const tx = ((e.clientX - r.left) / r.width) * VW;
-  const ty = ((e.clientY - r.top) / r.height) * VH;
-  G.p.target = { x: tx, y: ty };
-  burst(tx, ty, '#38bdf8', 5);
-});
-
-window.addEventListener('keydown', e => {
-  G.keys[e.code] = true;
-  if (e.code === 'Space' && G.running && !G.paused) { e.preventDefault(); onActionDown(); }
-});
-window.addEventListener('keyup', e => { G.keys[e.code] = false; if (e.code === 'Space') onActionUp(); });
-
-/* =========================================================
-   NPC AI 與主更新迴圈
-   ========================================================= */
-function updateNPC(npc, dt) {
-  if (!npc) return;
-  npc.moving = false;
-  if (npc.bubbleT > 0) npc.bubbleT -= dt;
-  if (npc.stunT > 0) { npc.stunT -= dt; return; }
-
-  if (G.fireDrillT > 0) npc.target = { x: 180, y: 540 };
-  else if (G.cat) { npc.angle = Math.atan2(G.cat.y - npc.y, G.cat.x - npc.x); setBubble(npc, '😍好得意!', 0.4); return; }
-  else if (G.roach && Math.hypot(npc.x - G.roach.x, npc.y - G.roach.y) < 90) {
-    const a = Math.atan2(npc.y - G.roach.y, npc.x - G.roach.x);
-    moveWithCollide(npc, Math.cos(a) * npc.speed * 1.2 * dt, Math.sin(a) * npc.speed * 1.2 * dt);
-    npc.moving = true; npc.walkPhase += dt * 14;
-    setBubble(npc, '😱有曱甴!!', 0.6); return;
-  }
-
-  if (npc.kind !== 'granny') {
-    const wet = G.puddles.find(pd => Math.hypot(npc.x - pd.x, npc.y - pd.y) < pd.r);
-    if (wet && Math.random() < dt * 2.2) {
-      npc.stunT = 3.8; setBubble(npc, '💫哎呀跣親!', 3.2);
-      sfxPop(); burst(npc.x, npc.y, '#38bdf8', 10); addScore(25, npc.x, npc.y - 16); return;
-    }
-  }
-
-  if (npc.waitT > 0) { npc.waitT -= dt; return; }
-  const dx = npc.target.x - npc.x, dy = npc.target.y - npc.y, d = Math.hypot(dx, dy);
-  if (d < 8) {
-    if (npc.state === 'fix_copier') { npc.waitT = 4.5; npc.state = 'patrol'; setBubble(npc, '🔧整好喇', 2); }
-    else if (npc.state === 'snitching') { npc.state = 'patrol'; addHp(-15); sfxBoom(); showBanner('📸 實習生告密成功！飯碗 -15%！'); }
-    else {
-      npc.waitT = 1.0 + Math.random() * 1.5;
-      if (npc.kind === 'boss' && G.mod.partyBuff && Math.random() < 0.45) npc.target = { x: 82, y: 312 };
-      else if (npc.kind === 'boss' && G.bossTrait.prefer && Math.random() < 0.45) npc.target = G.bossTrait.prefer;
-      else npc.target = WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)];
-    }
+function drawChibi(x, y, cfg) {
+  const { phase=0, moving=false, hair='#5c341d', style='spiky', shirt='#fff', jacket=null, tie='#2563eb', pants='#1e3a8a', mood='normal', prop=null, bubble='', halo=false } = cfg;
+  const sw = moving ? Math.sin(phase) * 4.5 : 0;
+  const bob = moving ? Math.abs(Math.sin(phase)) * 2.5 : Math.sin(G.elapsed * 3.5 + x) * 0.8;
+  sCtx.save(); sCtx.translate(x, y);
+  // 陰影
+  sCtx.fillStyle = 'rgba(15,23,42,0.28)'; sCtx.beginPath(); sCtx.ellipse(0, 14, 12, 4.5, 0, 0, Math.PI*2); sCtx.fill();
+  // 腳
+  sCtx.strokeStyle = '#1e293b'; sCtx.lineWidth = 1.6; sCtx.fillStyle = pants;
+  sCtx.beginPath(); sCtx.roundRect(-6.5, 4+sw*0.4, 5.2, 9, 2.5); sCtx.fill(); sCtx.stroke();
+  sCtx.beginPath(); sCtx.roundRect(1.3, 4-sw*0.4, 5.2, 9, 2.5); sCtx.fill(); sCtx.stroke();
+  // 身體
+  sCtx.translate(0, -bob);
+  sCtx.fillStyle = jacket || shirt;
+  sCtx.beginPath(); sCtx.roundRect(-10, -7, 20, 14, 5); sCtx.fill(); sCtx.stroke();
+  if (jacket) { sCtx.fillStyle = shirt; sCtx.beginPath(); sCtx.moveTo(-4,-7); sCtx.lineTo(4,-7); sCtx.lineTo(0,2); sCtx.closePath(); sCtx.fill(); }
+  if (tie) { sCtx.fillStyle = tie; sCtx.beginPath(); sCtx.moveTo(-1.8,-6); sCtx.lineTo(1.8,-6); sCtx.lineTo(2.4,3); sCtx.lineTo(0,5); sCtx.lineTo(-2.4,3); sCtx.closePath(); sCtx.fill(); }
+  // 雙手
+  sCtx.fillStyle = jacket || shirt;
+  sCtx.beginPath(); sCtx.roundRect(-13, -4-sw*0.35, 4.2, 8.5, 2); sCtx.fill(); sCtx.stroke();
+  sCtx.beginPath(); sCtx.roundRect(8.8, -4+sw*0.35, 4.2, 8.5, 2); sCtx.fill(); sCtx.stroke();
+  if (prop === 'thermos') { sCtx.fillStyle = '#f43f5e'; sCtx.beginPath(); sCtx.roundRect(9.5, -2, 7, 10, 2); sCtx.fill(); sCtx.stroke(); }
+  if (prop === 'phone') { sCtx.fillStyle = '#0f172a'; sCtx.fillRect(9.5, -1, 5.5, 8.5); sCtx.fillStyle = '#38bdf8'; sCtx.fillRect(10.5, 0.5, 3.5, 5.5); }
+  // 頭
+  sCtx.fillStyle = '#fde0c2'; sCtx.beginPath(); sCtx.arc(0, -16, 11, 0, Math.PI*2); sCtx.fill(); sCtx.stroke();
+  // 髮型
+  sCtx.fillStyle = hair;
+  if (style === 'boss') {
+    sCtx.beginPath(); sCtx.arc(0, -18.5, 11, Math.PI*1.05, Math.PI*1.95); sCtx.closePath(); sCtx.fill(); sCtx.stroke();
+    sCtx.fillStyle = '#94a3b8'; sCtx.fillRect(-10.5, -18, 2.8, 5); sCtx.fillRect(7.7, -18, 2.8, 5);
+  } else if (style === 'wavy' || style === 'bob') {
+    sCtx.beginPath(); sCtx.arc(0, -17.5, 11.6, Math.PI*0.85, Math.PI*2.15); sCtx.fill();
+    sCtx.beginPath(); sCtx.roundRect(-12, -17, 4.8, style === 'wavy' ? 14 : 9, 2.5); sCtx.fill();
+    sCtx.beginPath(); sCtx.roundRect(7.2, -17, 4.8, style === 'wavy' ? 14 : 9, 2.5); sCtx.fill();
   } else {
-    const spd = npc.state === 'snitching' ? npc.speed * 1.35 : npc.speed;
-    npc.angle = Math.atan2(dy, dx);
-    moveWithCollide(npc, (dx / d) * spd * dt, (dy / d) * spd * dt);
-    npc.moving = true; npc.walkPhase += dt * 11;
+    sCtx.beginPath(); sCtx.arc(0, -18, 11.2, Math.PI*0.95, Math.PI*2.05);
+    sCtx.lineTo(8,-15); sCtx.lineTo(3,-19); sCtx.lineTo(-1,-15.5); sCtx.lineTo(-5,-19); sCtx.lineTo(-9,-15);
+    sCtx.closePath(); sCtx.fill(); sCtx.stroke();
   }
-
-  if (npc.viewDist > 0 && G.fireDrillT <= 0) {
-    if (npc.kind === 'spouse') {
-      if (G.lover && canNPCSee(npc, G.lover.x, G.lover.y)) { finishGame('affair_boom'); return; }
-      const ev = G.pickups.find(k => k.type === 'evidence');
-      if (ev && canNPCSee(npc, ev.x, ev.y)) { finishGame('affair_boom'); return; }
-    }
-    if (G.decoy && canNPCSee(npc, G.decoy.x, G.decoy.y) && npc.kind === 'boss') {
-      setBubble(npc, '😇好勤力喎', 1.2);
-    } else if (canNPCSee(npc, G.p.x, G.p.y)) {
-      if (npc.kind === 'boss' || npc.kind === 'boss2') {
-        const atDesk = Math.hypot(G.p.x - SPOTS.myDesk.x, G.p.y - SPOTS.myDesk.y) < 34 && !G.debtCall;
-        if (!atDesk) { npc.alertProg += dt * 1.45; if (npc.alertProg >= 1) triggerCaught('boss'); }
-      } else if (npc.kind === 'intern' && G.internTrait.snitch && !G.internFlipped && npc.state === 'patrol') {
-        npc.state = 'snitching'; npc.target = { x: G.boss.x, y: G.boss.y };
-        setBubble(npc, '📸影到你摸魚!', 3); showBanner('🕵️ 被實習生影到！快追上去塞茶或掟紙球！');
-      }
-    } else { npc.alertProg = Math.max(0, npc.alertProg - dt * 0.9); }
-  }
-}
-
-function update(dt) {
-  G.elapsed += dt;
-  if (G.elapsed >= G.duration) { finishGame(); return; }
-  if (G.p.bubbleT > 0) G.p.bubbleT -= dt;
-  if (G.p.speedBoost > 0) G.p.speedBoost -= dt;
-  if (G.copierCD > 0) G.copierCD -= dt;
-  if (G.copierSmoke > 0) G.copierSmoke -= dt;
-  if (G.blackoutT > 0) G.blackoutT -= dt;
-  if (G.fireDrillT > 0) G.fireDrillT -= dt;
-  if (G.decoy) { G.decoy.ttl -= dt; if (G.decoy.ttl <= 0) G.decoy = null; }
-
-  let ix = G.joy.dx, iy = G.joy.dy;
-  if (G.keys.KeyW || G.keys.ArrowUp) iy -= 1;
-  if (G.keys.KeyS || G.keys.ArrowDown) iy += 1;
-  if (G.keys.KeyA || G.keys.ArrowLeft) ix -= 1;
-  if (G.keys.KeyD || G.keys.ArrowRight) ix += 1;
-
-  const baseSpd = G.p.speedBoost > 0 ? 158 : 116;
-  const onPuddle = G.puddles.some(pd => Math.hypot(G.p.x - pd.x, G.p.y - pd.y) < pd.r);
-  const spd = onPuddle ? baseSpd * 1.28 : baseSpd;
-
-  G.p.moving = false;
-  if (Math.hypot(ix, iy) > 0.06) {
-    G.p.target = null;
-    const len = Math.hypot(ix, iy);
-    const scale = Math.min(1, len);
-    const vx = (ix / len) * spd * scale, vy = (iy / len) * spd * scale;
-    G.p.angle = Math.atan2(vy, vx);
-    moveWithCollide(G.p, vx * dt, vy * dt);
-    G.p.moving = true; G.p.walkPhase += dt * 13 * scale;
-  } else if (G.p.target) {
-    const dx = G.p.target.x - G.p.x, dy = G.p.target.y - G.p.y, d = Math.hypot(dx, dy);
-    if (d < 5) G.p.target = null;
-    else {
-      G.p.angle = Math.atan2(dy, dx);
-      moveWithCollide(G.p, (dx / d) * spd * dt, (dy / d) * spd * dt);
-      G.p.moving = true; G.p.walkPhase += dt * 13;
-    }
-  }
-
-  if (isInRestroom(G.p.x, G.p.y)) {
-    G.toiletMeter += dt * 7.2;
-    if (G.toiletMeter >= 100) { finishGame('fired'); return; }
-  } else G.toiletMeter = Math.max(0, G.toiletMeter - dt * 14);
-
-  if (G.debtCall) {
-    G.debtCall.timeLeft -= dt;
-    if (G.p.holdingAction && G.nearHint && G.nearHint.type === 'whisper') {
-      G.debtCall.whisperProg += dt * 0.34;
-      G.debtCall.waveR = 24 + Math.sin(G.elapsed * 10) * 5;
-      if (G.debtCall.whisperProg >= 1) { G.debtCall = null; sfxWin(); addScore(50); showBanner('🤫 成功壓聲敷衍追數哥！+50🐟！'); }
-    } else {
-      G.debtCall.waveR = 46 + Math.sin(G.elapsed * 12) * 14;
-      if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) < G.debtCall.waveR + 14) {
-        G.debtCall = null; G.debtFails++; sfxBoom(); addHp(-18);
-        showBanner('📢 追數聲太大被主管聽到！飯碗 -18%！');
-        if (G.debtFails >= 2) { finishGame('debt_shame'); return; }
-      }
-    }
-    if (G.debtCall && G.debtCall.timeLeft <= 0) {
-      G.debtCall = null; G.debtFails++;
-      if (G.debtFails >= 2) { finishGame('debt_shame'); return; }
-      addHp(-14); showBanner('📞 追數哥掛線發火！下次會打公司固話！');
-    }
-  }
-
-  for (let i = G.balls.length - 1; i >= 0; i--) {
-    const b = G.balls[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (Math.hypot(b.x - SPOTS.trash.x, b.y - SPOTS.trash.y) < 22) {
-      sfxCoin(); addScore(32, SPOTS.trash.x, SPOTS.trash.y - 12); burst(SPOTS.trash.x, SPOTS.trash.y, '#fbbf24', 12);
-      G.balls.splice(i, 1); continue;
-    }
-    if (G.intern && Math.hypot(b.x - G.intern.x, b.y - G.intern.y) < 18) {
-      G.intern.stunT = 3.5; G.intern.state = 'patrol'; setBubble(G.intern, '💥邊個掟我!', 2.5);
-      sfxPop(); addScore(30, G.intern.x, G.intern.y - 12); G.balls.splice(i, 1); continue;
-    }
-    if (Math.hypot(b.x - G.boss.x, b.y - G.boss.y) < 18) {
-      G.boss.stunT = 2.2; setBubble(G.boss, '💥邊個掟紙球?!', 2.2); sfxPop(); G.balls.splice(i, 1); continue;
-    }
-    if (b.life <= 0 || WALLS.some(w => circleRectHit(b.x, b.y, 4, w))) G.balls.splice(i, 1);
-  }
-
-  updateNPC(G.boss, dt); updateNPC(G.boss2, dt); updateNPC(G.intern, dt);
-  if (G.spouse) { updateNPC(G.spouse, dt); G.spouse.lifeT -= dt; if (G.spouse.lifeT <= 0) G.spouse = null; }
-  if (G.granny) { updateNPC(G.granny, dt); G.granny.lifeT -= dt; if (G.granny.lifeT <= 0) G.granny = null; }
-  if (G.lover) { G.lover.ttl -= dt; if (G.lover.ttl <= 0) G.lover = null; }
-  if (G.cat) {
-    G.cat.ttl -= dt; G.cat.x += G.cat.vx * dt; G.cat.y += G.cat.vy * dt;
-    if (G.cat.x < 35 || G.cat.x > VW - 35) G.cat.vx *= -1;
-    if (G.cat.y < 100 || G.cat.y > 520) G.cat.vy *= -1;
-    if (G.cat.ttl <= 0) G.cat = null;
-  }
-  if (G.roach) {
-    G.roach.ttl -= dt; G.roach.x += G.roach.vx * dt; G.roach.y += G.roach.vy * dt;
-    if (G.roach.x < 35 || G.roach.x > VW - 35) G.roach.vx *= -1;
-    if (G.roach.y < 100 || G.roach.y > 520) G.roach.vy *= -1;
-    if (G.roach.ttl <= 0) G.roach = null;
-  }
-  for (let i = G.pickups.length - 1; i >= 0; i--) { G.pickups[i].ttl -= dt; if (G.pickups[i].ttl <= 0) G.pickups.splice(i, 1); }
-
-  G.eventTimer -= dt;
-  if (G.eventTimer <= 0) { G.eventTimer = 11 + Math.random() * 4.5; triggerNextEvent(); }
-
-  G.stockTick += dt;
-  if (G.stockTick >= 0.7) {
-    G.stockTick = 0;
-    G.stockPrice = Math.max(30, Math.round((G.stockPrice + (100 - G.stockPrice)*0.08 + (Math.random()-0.48)*18) * 10) / 10);
-    G.stockHist.push(G.stockPrice); if (G.stockHist.length > 26) G.stockHist.shift();
-    drawStock();
-  }
-
-  for (let i = G.floats.length - 1; i >= 0; i--) { G.floats[i].y -= dt * 28; G.floats[i].life -= dt * 1.1; if (G.floats[i].life <= 0) G.floats.splice(i, 1); }
-  for (let i = G.particles.length - 1; i >= 0; i--) { const pt = G.particles[i]; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.life -= dt; if (pt.life <= 0) G.particles.splice(i, 1); }
-
-  updateNearContext(); updateHUD();
-}
-
-/* =========================================================
-   🎨 精細 2D Q版全身卡通角色建模繪製引擎（還原概念圖！）
-   ========================================================= */
-function drawChibi(cfg) {
-  const { x, y, phase = 0, moving = false, dir = 1, skin = '#fde0c2', hair = '#4a2c1d', hairStyle = 'short',
-          shirt = '#ffffff', tie = '#2563eb', jacket = null, pants = '#334155',
-          mood = 'normal', prop = null, bubble = '', stun = false, alpha = 1 } = cfg;
-
-  const swing = moving ? Math.sin(phase) * 4.2 : 0;
-  const bob = moving ? Math.abs(Math.sin(phase)) * 2.2 : Math.sin(G.elapsed * 3.5 + x) * 0.8;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(x, y);
-
-  // 柔和腳底陰影
-  ctx.fillStyle = 'rgba(15,23,42,0.32)';
-  ctx.beginPath(); ctx.ellipse(0, 12, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-
-  // 雙腳與鞋子（帶走路擺動動畫！）
-  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
-  ctx.fillStyle = pants;
-  ctx.beginPath(); ctx.roundRect(-6.5, 4 + swing * 0.45, 5.2, 8.5, 2.5); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(1.3, 4 - swing * 0.45, 5.2, 8.5, 2.5); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath(); ctx.ellipse(-4, 12.2 + swing * 0.45, 3.6, 2.1, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(4, 12.2 - swing * 0.45, 3.6, 2.1, 0, 0, Math.PI * 2); ctx.fill();
-
-  // 身體（襯衫 / 西裝 / 洋裝）
-  ctx.translate(0, -bob);
-  ctx.fillStyle = jacket || shirt;
-  ctx.beginPath(); ctx.roundRect(-9.5, -5.5, 19, 13, 5); ctx.fill(); ctx.stroke();
-
-  // 襯衫領口 + 領帶
-  if (jacket) {
-    ctx.fillStyle = shirt;
-    ctx.beginPath(); ctx.moveTo(-4, -5.5); ctx.lineTo(4, -5.5); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill();
-  }
-  if (tie) {
-    ctx.fillStyle = tie;
-    ctx.beginPath(); ctx.moveTo(-1.8, -4.5); ctx.lineTo(1.8, -4.5); ctx.lineTo(2.4, 3.5); ctx.lineTo(0, 5.5); ctx.lineTo(-2.4, 3.5); ctx.closePath(); ctx.fill();
-  }
-
-  // 雙手（帶擺動）
-  ctx.fillStyle = jacket || shirt;
-  ctx.beginPath(); ctx.roundRect(-12.5, -3.5 - swing * 0.4, 4.2, 8, 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(8.3, -3.5 + swing * 0.4, 4.2, 8, 2); ctx.fill(); ctx.stroke();
-  // 小手掌
-  ctx.fillStyle = skin;
-  ctx.beginPath(); ctx.arc(-10.4, 4.8 - swing * 0.4, 2.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(10.4, 4.8 + swing * 0.4, 2.2, 0, Math.PI * 2); ctx.fill();
-
-  // 手持小道具（手機 / 保溫湯壺 / 相機）
-  if (prop === 'phone') {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(8.5, 0, 5.5, 8.5);
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(9.5, 1.2, 3.5, 6);
-  } else if (prop === 'thermos') {
-    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.roundRect(9, -2, 6.5, 10, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(9.5, -3.5, 5.5, 2.5);
-  } else if (prop === 'camera') {
-    ctx.fillStyle = '#334155'; ctx.fillRect(8, 0, 8, 6);
-    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(12, 3, 2, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Q版大頭
-  ctx.fillStyle = skin;
-  ctx.beginPath(); ctx.arc(0, -14.5, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  // 髮型（多種獨立造型！）
-  ctx.fillStyle = hair;
-  if (hairStyle === 'spiky') {
-    ctx.beginPath();
-    ctx.arc(0, -16.5, 10.6, Math.PI * 0.95, Math.PI * 2.05);
-    ctx.lineTo(8, -14); ctx.lineTo(4, -18); ctx.lineTo(0, -14.5); ctx.lineTo(-4, -18.5); ctx.lineTo(-9, -14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (hairStyle === 'boss') {
-    ctx.beginPath(); ctx.arc(0, -17.2, 10.5, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // 兩側灰白鬢角
-    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-10.2, -17, 2.6, 5); ctx.fillRect(7.6, -17, 2.6, 5);
-  } else if (hairStyle === 'wavy' || hairStyle === 'bob') {
-    ctx.beginPath(); ctx.arc(0, -16, 11.2, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-11.5, -16, 4.5, hairStyle === 'wavy' ? 14 : 9, 2.5); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(7, -16, 4.5, hairStyle === 'wavy' ? 14 : 9, 2.5); ctx.fill();
-    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(0, -16, 11.2, Math.PI * 0.95, Math.PI * 2.05); ctx.stroke();
-  } else if (hairStyle === 'bun') {
-    ctx.beginPath(); ctx.arc(0, -25.5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -16.5, 10.6, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.beginPath(); ctx.arc(0, -16.2, 10.6, Math.PI * 0.95, Math.PI * 2.05); ctx.fill(); ctx.stroke();
-  }
-
-  // 五官表情（眼睛、腮紅、嘴巴、眼鏡）
-  ctx.fillStyle = '#0f172a';
+  // 五官
+  sCtx.fillStyle = '#0f172a';
   if (mood === 'wink') {
-    ctx.beginPath(); ctx.arc(-3.5, -13.5, 1.7, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(1.8, -13.5); ctx.lineTo(5.2, -13.5); ctx.stroke();
+    sCtx.beginPath(); sCtx.arc(-3.6,-15,1.8,0,Math.PI*2); sCtx.fill();
+    sCtx.beginPath(); sCtx.moveTo(1.8,-15); sCtx.lineTo(5.4,-15); sCtx.stroke();
   } else {
-    ctx.beginPath(); ctx.arc(-3.6, -13.5, 1.7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(3.6, -13.5, 1.7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(-3.1, -14.1, 0.6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(4.1, -14.1, 0.6, 0, Math.PI * 2); ctx.fill();
+    sCtx.beginPath(); sCtx.arc(-3.6,-15,1.8,0,Math.PI*2); sCtx.fill();
+    sCtx.beginPath(); sCtx.arc(3.6,-15,1.8,0,Math.PI*2); sCtx.fill();
   }
   if (mood === 'angry') {
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(-6.2, -17); ctx.lineTo(-1.5, -15.5); ctx.moveTo(6.2, -17); ctx.lineTo(1.5, -15.5); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -8.5, 2.8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    sCtx.beginPath(); sCtx.moveTo(-6.5,-18.5); sCtx.lineTo(-1.5,-17); sCtx.moveTo(6.5,-18.5); sCtx.lineTo(1.5,-17); sCtx.stroke();
   } else {
-    ctx.fillStyle = 'rgba(244,114,182,0.45)';
-    ctx.beginPath(); ctx.ellipse(-6.2, -11.2, 2.2, 1.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(6.2, -11.2, 2.2, 1.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = mood === 'wink' ? '#e11d48' : '#0f172a'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, -10.5, 2.8, 0.15, Math.PI - 0.15); ctx.stroke();
+    sCtx.fillStyle = 'rgba(244,114,182,0.45)';
+    sCtx.beginPath(); sCtx.ellipse(-6.5,-12.5,2.3,1.2,0,0,Math.PI*2); sCtx.fill();
+    sCtx.beginPath(); sCtx.ellipse(6.5,-12.5,2.3,1.2,0,0,Math.PI*2); sCtx.fill();
+    sCtx.beginPath(); sCtx.arc(0,-11.5,3,0.15,Math.PI-0.15); sCtx.stroke();
   }
-  if (hairStyle === 'bun') {
-    // 阿婆圓框眼鏡
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(-3.6, -13.5, 3.1, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(3.6, -13.5, 3.1, 0, Math.PI * 2); ctx.stroke();
+  if (halo) {
+    sCtx.strokeStyle = '#fbbf24'; sCtx.lineWidth = 2.4;
+    sCtx.beginPath(); sCtx.ellipse(0, -31, 11, 3.5, 0, 0, Math.PI*2); sCtx.stroke();
   }
-  if (stun) {
-    // 頭頂轉圈金星！
-    for (let i = 0; i < 3; i++) {
-      const a = G.elapsed * 6 + i * 2.1;
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(Math.cos(a) * 9, -27 + Math.sin(a) * 3, 2.2, 0, Math.PI * 2); ctx.fill();
+  sCtx.restore();
+  if (bubble) {
+    sCtx.save(); sCtx.font = '700 10px "Noto Sans TC", sans-serif';
+    const tw = sCtx.measureText(bubble).width + 12;
+    const bx = Math.max(8, Math.min(SW - tw - 8, x - tw/2)), by = y - 50;
+    sCtx.fillStyle = '#fff'; sCtx.beginPath(); sCtx.roundRect(bx, by, tw, 18, 8); sCtx.fill();
+    sCtx.strokeStyle = '#1e293b'; sCtx.lineWidth = 1.4; sCtx.stroke();
+    sCtx.fillStyle = '#0f172a'; sCtx.textAlign = 'left'; sCtx.fillText(bubble, bx + 6, by + 12.5);
+    sCtx.restore();
+  }
+}
+
+function drawStage() {
+  const r = sCanvas.getBoundingClientRect(); if (r.width < 10) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (sCanvas.width !== Math.round(r.width * dpr) || sCanvas.height !== Math.round(r.height * dpr)) {
+    sCanvas.width = Math.round(r.width * dpr); sCanvas.height = Math.round(r.height * dpr);
+  }
+  sCtx.save(); sCtx.scale(sCanvas.width / SW, sCanvas.height / SH);
+
+  // 1. 辦公室背景牆＋隨時間變色的城市大窗（09:00 藍天 → 18:00 黃昏）
+  const pct = Math.min(1, G.elapsed / G.dur);
+  sCtx.fillStyle = '#f1f5f9'; sCtx.fillRect(0, 0, SW, 118);
+  sCtx.fillStyle = '#e6c499'; sCtx.fillRect(0, 118, SW, 62);
+  sCtx.strokeStyle = 'rgba(120,53,15,0.14)'; sCtx.lineWidth = 1;
+  for (let y = 130; y < 180; y += 12) { sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(SW, y); sCtx.stroke(); }
+
+  // 城市大窗
+  const wg = sCtx.createLinearGradient(0, 26, 0, 88);
+  wg.addColorStop(0, pct < 0.6 ? '#38bdf8' : pct < 0.85 ? '#fb923c' : '#312e81');
+  wg.addColorStop(1, pct < 0.6 ? '#e0f2fe' : pct < 0.85 ? '#fde047' : '#6366f1');
+  sCtx.fillStyle = wg; sCtx.fillRect(122, 26, 118, 60);
+  sCtx.fillStyle = '#fde047'; sCtx.beginPath(); sCtx.arc(138 + pct * 86, 40 + pct * 22, 8, 0, Math.PI*2); sCtx.fill();
+  sCtx.fillStyle = 'rgba(30,41,59,0.22)';
+  [128,148,166,188,208,224].forEach((bx,i)=>{ const bh=16+(i*7)%20; sCtx.fillRect(bx,86-bh,14,bh); });
+  sCtx.strokeStyle = '#64748b'; sCtx.lineWidth = 2; sCtx.strokeRect(122, 26, 118, 60);
+
+  // 2. 四大場景設施（主管門｜影印機｜工位電腦桌｜茶水間｜洗手間）
+  // 主管房木門（左）
+  sCtx.fillStyle = (G.patrol.active && G.patrol.who === 'boss') ? '#451a03' : '#9a633c';
+  sCtx.fillRect(6, 44, 34, 74); sCtx.strokeStyle = '#451a03'; sCtx.lineWidth = 1.6; sCtx.strokeRect(6, 44, 34, 74);
+  sCtx.fillStyle = '#bae6fd'; sCtx.fillRect(11, 52, 24, 24);
+  // 影印機（左中）
+  sCtx.fillStyle = '#cbd5e1'; sCtx.beginPath(); sCtx.roundRect(62, 74, 46, 44, 5); sCtx.fill();
+  sCtx.strokeStyle = '#334155'; sCtx.stroke();
+  sCtx.fillStyle = '#f8fafc'; sCtx.fillRect(67, 79, 36, 14);
+  sCtx.fillStyle = G.copierSmoke > 0 ? '#ef4444' : '#22c55e'; sCtx.beginPath(); sCtx.arc(96, 102, 3, 0, Math.PI*2); sCtx.fill();
+  if (G.copierSmoke > 0) {
+    sCtx.fillStyle = 'rgba(241,245,249,0.85)';
+    for (let i=0;i<3;i++) { sCtx.beginPath(); sCtx.arc(72+i*10, 68 - ((G.elapsed*30+i*10)%18), 6.5, 0, Math.PI*2); sCtx.fill(); }
+  }
+  if (G.loveReceipt) {
+    sCtx.fillStyle = 'rgba(244,63,94,0.35)'; sCtx.beginPath(); sCtx.arc(85, 72, 14+Math.sin(G.elapsed*7)*3, 0, Math.PI*2); sCtx.fill();
+    sCtx.font = '16px sans-serif'; sCtx.textAlign = 'center'; sCtx.fillText('💌', 85, 78);
+  }
+  // 茶水間咖啡櫃（右中）
+  sCtx.fillStyle = '#c4905c'; sCtx.fillRect(252, 82, 48, 36); sCtx.strokeStyle = '#5c3a21'; sCtx.strokeRect(252, 82, 48, 36);
+  sCtx.fillStyle = '#1e293b'; sCtx.fillRect(258, 66, 16, 16);
+  sCtx.fillStyle = '#f59e0b'; sCtx.fillRect(280, 68, 10, 14);
+  // 洗手間門（最右）
+  sCtx.fillStyle = '#e0f2fe'; sCtx.fillRect(312, 44, 42, 74); sCtx.strokeStyle = '#0284c7'; sCtx.strokeRect(312, 44, 42, 74);
+  sCtx.fillStyle = G.spot === 'toilet' ? '#e11d48' : '#10b981'; sCtx.fillRect(320, 56, 26, 12);
+  sCtx.fillStyle = '#fff'; sCtx.font = 'bold 8px sans-serif'; sCtx.textAlign = 'center';
+  sCtx.fillText(G.spot === 'toilet' ? '有人' : 'WC', 333, 65);
+
+  // 凍檸茶水氹陷阱
+  if (G.teaPuddle > 0) {
+    sCtx.fillStyle = 'rgba(245,158,11,0.55)'; sCtx.beginPath(); sCtx.ellipse(122, 134, 20, 7, 0, 0, Math.PI*2); sCtx.fill();
+    sCtx.strokeStyle = 'rgba(255,255,255,0.7)'; sCtx.stroke();
+  }
+
+  // 3. 秘密對象（在茶水間揮手！）
+  if (G.loverHere) {
+    sCtx.fillStyle = 'rgba(244,114,182,0.3)'; sCtx.beginPath(); sCtx.arc(276, 114, 22+Math.sin(G.elapsed*6)*3, 0, Math.PI*2); sCtx.fill();
+    drawChibi(276, 122, { hair: '#7c2d12', style: 'bob', shirt: '#ec4899', pants: '#9d174d', tie: null, mood: 'wink', bubble: '💋快過嚟!' });
+  }
+
+  // 4. 主角（自動流暢奔跑到目標點！）
+  const tx = SPOT_X[G.spot];
+  const dx = tx - G.pX;
+  const moving = Math.abs(dx) > 2;
+  if (moving) { G.pX += Math.sign(dx) * Math.min(Math.abs(dx), 4.8); G.walkPhase += 0.35; }
+  if (G.spot !== 'toilet' || moving) {
+    drawChibi(G.pX, 124, {
+      phase: G.walkPhase, moving, hair: '#5c341d', style: 'spiky',
+      shirt: '#ffffff', tie: '#2563eb', pants: '#1e3a8a',
+      prop: G.isWork ? null : 'phone', halo: G.isWork,
+      bubble: G.pBubbleT > 0 ? G.pBubble : ''
+    });
+  }
+
+  // 自己工位電腦桌（繪於主角前方，營造坐低打電腦感！）
+  sCtx.fillStyle = '#b45309'; sCtx.beginPath(); sCtx.roundRect(142, 124, 76, 18, 4); sCtx.fill();
+  sCtx.strokeStyle = '#451a03'; sCtx.lineWidth = 1.5; sCtx.stroke();
+  sCtx.fillStyle = '#1e293b'; sCtx.fillRect(156, 108, 28, 17);
+  sCtx.fillStyle = G.isWork ? '#10b981' : '#38bdf8'; sCtx.fillRect(158, 110, 24, 13);
+
+  // 5. 巡邏主管或正宮（帶紅／粉紅視線錐！）
+  if (G.patrol.active) {
+    const isSp = G.patrol.who === 'spouse';
+    const px = G.patrol.x;
+    // 視線錐
+    const cg = sCtx.createLinearGradient(px, 112, px + (isSp ? -90 : 90), 112);
+    cg.addColorStop(0, isSp ? 'rgba(236,72,153,0.48)' : 'rgba(239,68,68,0.48)');
+    cg.addColorStop(1, 'rgba(0,0,0,0)');
+    sCtx.fillStyle = cg; sCtx.beginPath();
+    sCtx.moveTo(px, 112); sCtx.lineTo(px + (isSp ? -92 : 92), 86); sCtx.lineTo(px + (isSp ? -92 : 92), 138);
+    sCtx.closePath(); sCtx.fill();
+
+    if (isSp) {
+      drawChibi(px, 126, { phase: G.elapsed*12, moving: true, hair: '#451a03', style: 'wavy', shirt: '#f43f5e', pants: '#881337', tie: null, mood: 'angry', prop: 'thermos', bubble: G.patrol.bubble });
+    } else {
+      drawChibi(px, 126, { phase: G.elapsed*12, moving: true, hair: '#334155', style: 'boss', jacket: '#1e293b', shirt: '#fff', tie: '#ef4444', mood: 'angry', bubble: G.patrol.bubble });
     }
   }
-  ctx.restore();
 
-  // 短漫畫氣泡
-  if (bubble) {
-    ctx.save();
-    ctx.font = '700 10px "Noto Sans TC", sans-serif';
-    const tw = ctx.measureText(bubble).width + 12;
-    const bx = Math.max(16, Math.min(VW - tw - 16, x - tw / 2)), by = y - 47;
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 8); ctx.fill();
-    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.fillText(bubble, bx + 6, by + 12.5);
-    ctx.restore();
+  // 6. 亂入肥橘貓
+  if (G.catT > 0) {
+    sCtx.font = '22px sans-serif'; sCtx.textAlign = 'center';
+    sCtx.fillText('🐱', G.catX, 134 - Math.abs(Math.sin(G.elapsed * 9)) * 8);
   }
+  sCtx.restore();
 }
 
 /* =========================================================
-   🎨 精細 9:16 2D 卡通辦事處地圖繪製（貼近概念圖美術質感！）
+   主迴圈
    ========================================================= */
-function drawOfficeFurniture() {
-  // 1. 主管玻璃房（左上）：窗戶＋立燈＋皮椅＋紅木辦公桌＋電腦＋發光機密夾
-  // 窗戶
-  ctx.fillStyle = '#bae6fd'; ctx.fillRect(58, 76, 68, 12);
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.strokeRect(58, 76, 68, 12);
-  // 暖色座地燈
-  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(34, 96, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.4; ctx.stroke();
-  // 老闆大皮椅
-  ctx.fillStyle = '#5c3a21'; ctx.beginPath(); ctx.roundRect(78, 96, 28, 22, 7); ctx.fill(); ctx.stroke();
-  // 紅木大班枱
-  ctx.fillStyle = '#9a633c'; ctx.beginPath(); ctx.roundRect(44, 114, 96, 30, 4); ctx.fill();
-  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5; ctx.stroke();
-  // 電腦螢幕
-  ctx.fillStyle = '#334155'; ctx.fillRect(52, 119, 20, 12);
-  ctx.fillStyle = '#38bdf8'; ctx.fillRect(54, 121, 16, 8);
-  // 發光機密檔案夾
-  if (!G.bossFileLooted) {
-    ctx.fillStyle = 'rgba(251,191,36,0.42)';
-    ctx.beginPath(); ctx.arc(98, 128, 16 + Math.sin(G.elapsed * 6) * 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.roundRect(87, 120, 22, 16, 3); ctx.fill();
-    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#fef3c7'; ctx.fillRect(90, 124, 16, 3);
-  }
-  // 主管房木門
-  ctx.fillStyle = '#b07a4f'; ctx.fillRect(138, 180, 32, 10);
-  ctx.strokeStyle = '#451a03'; ctx.strokeRect(138, 180, 32, 10);
-
-  // 2. 影印角（右上）：精細多層影印機＋進紙盤＋冒煙特效
-  ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(272, 92, 52, 42, 5); ctx.fill();
-  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = '#f8fafc'; ctx.fillRect(277, 97, 42, 16); ctx.strokeRect(277, 97, 42, 16);
-  ctx.fillStyle = '#3b82f6'; ctx.fillRect(280, 118, 22, 8);
-  ctx.fillStyle = G.copierSmoke > 0 ? '#ef4444' : '#22c55e';
-  ctx.beginPath(); ctx.arc(312, 122, 3, 0, Math.PI * 2); ctx.fill();
-  if (G.copierSmoke > 0) {
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = 'rgba(241,245,249,0.82)';
-      ctx.beginPath(); ctx.arc(278 + i * 9, 86 - ((G.elapsed * 32 + i * 11) % 20), 6.5, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // 3. 茶水間（左中）：木質流理台、洗手盤、黑咖啡機、閃閃發光凍檸茶！
-  ctx.fillStyle = '#c4905c'; ctx.beginPath(); ctx.roundRect(24, 258, 90, 26, 3); ctx.fill();
-  ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 1.5; ctx.stroke();
-  // 咖啡機
-  ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(29, 261, 16, 18, 3); ctx.fill();
-  ctx.fillStyle = '#ef4444'; ctx.fillRect(32, 264, 4, 3);
-  // 金屬洗手盤
-  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(52, 262, 24, 16, 3); ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.stroke();
-  // 發光凍檸茶杯！
-  ctx.fillStyle = 'rgba(251,191,36,0.4)';
-  ctx.beginPath(); ctx.arc(96, 270, 14 + Math.sin(G.elapsed * 5.5) * 2.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(90, 262, 12, 16, 3); ctx.fill();
-  ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.3; ctx.stroke();
-  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(97, 263); ctx.lineTo(101, 255); ctx.stroke();
-
-  // 4. 洗手間（右中）：白瓷馬桶＋廁格隔板＋門標
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.roundRect(290, 254, 24, 14, 3); ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(302, 276, 10, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(268, 294, 66, 6); ctx.strokeRect(268, 294, 66, 6);
-  if (G.toiletMeter > 4) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(272, 336, 60, 7);
-    ctx.fillStyle = G.toiletMeter > 70 ? '#ef4444' : '#38bdf8';
-    ctx.fillRect(272, 336, 60 * (G.toiletMeter / 100), 7);
-  }
-
-  // 5. 工位區（中間自己位 + 左右同事位，含螢幕、鍵盤、轉椅、垃圾桶）
-  const desks = [
-    { x: 142, y: 406, w: 76, h: 28, mine: true },
-    { x: 26,  y: 444, w: 54, h: 26, mine: false },
-    { x: 280, y: 444, w: 54, h: 26, mine: false }
-  ];
-  desks.forEach(d => {
-    // 辦公椅
-    ctx.fillStyle = '#475569';
-    ctx.beginPath(); ctx.roundRect(d.x + d.w/2 - 11, d.y + d.h + 2, 22, 16, 6); ctx.fill();
-    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4; ctx.stroke();
-    // 桌面
-    ctx.fillStyle = '#c89b6e'; ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, d.h, 4); ctx.fill();
-    ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 1.5; ctx.stroke();
-    // 電腦顯示器＋鍵盤
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(d.x + d.w/2 - 14, d.y + 4, 28, 14);
-    ctx.fillStyle = d.mine ? '#7dd3fc' : '#94a3b8'; ctx.fillRect(d.x + d.w/2 - 12, d.y + 6, 24, 10);
-    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(d.x + d.w/2 - 10, d.y + 20, 20, 4);
-  });
-  // 垃圾桶（紙球目標！）
-  ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(SPOTS.trash.x, SPOTS.trash.y, 10, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(SPOTS.trash.x, SPOTS.trash.y, 6.5, 0, Math.PI * 2); ctx.fill();
-
-  // 入口玻璃雙門
-  ctx.fillStyle = 'rgba(186,230,253,0.65)'; ctx.fillRect(130, 550, 100, 12);
-  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6; ctx.strokeRect(130, 550, 50, 12); ctx.strokeRect(180, 550, 50, 12);
-}
-
-function draw() {
-  const r = canvas.getBoundingClientRect();
-  if (r.width < 10) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
-  }
-  ctx.save();
-  ctx.scale(canvas.width / VW, canvas.height / VH);
-
-  // 1. 地板背景
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, VW, VH);
-  ctx.fillStyle = '#e6c499'; ctx.fillRect(20, 76, 320, 476);
-  ctx.strokeStyle = 'rgba(120,53,15,0.13)'; ctx.lineWidth = 1;
-  for (let y = 92; y < 550; y += 15) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(340, y); ctx.stroke(); }
-
-  // 獨立地磚（主管地毯、茶水間格磚、洗手間藍磚）
-  ctx.fillStyle = '#cbb09c'; ctx.fillRect(20, 76, 150, 106);
-  ctx.fillStyle = '#f8fafc'; ctx.fillRect(20, 256, 98, 112);
-  ctx.strokeStyle = 'rgba(148,163,184,0.32)';
-  for (let x = 36; x < 118; x += 18) { ctx.beginPath(); ctx.moveTo(x, 256); ctx.lineTo(x, 368); ctx.stroke(); }
-  for (let y = 274; y < 368; y += 18) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(118, y); ctx.stroke(); }
-  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(264, 244, 76, 112);
-  ctx.strokeStyle = 'rgba(56,189,248,0.28)';
-  for (let x = 282; x < 340; x += 18) { ctx.beginPath(); ctx.moveTo(x, 244); ctx.lineTo(x, 356); ctx.stroke(); }
-  for (let y = 262; y < 356; y += 18) { ctx.beginPath(); ctx.moveTo(264, y); ctx.lineTo(340, y); ctx.stroke(); }
-  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(130, 552, 100, 32);
-
-  // 2. 精細傢俬
-  drawOfficeFurniture();
-
-  // 3. 水氹（帶高光）
-  G.puddles.forEach(pd => {
-    ctx.fillStyle = 'rgba(125,211,252,0.58)';
-    ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.62, 0.15, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.beginPath(); ctx.ellipse(pd.x - 5, pd.y - 4, 5, 2.2, -0.2, 0, Math.PI * 2); ctx.fill();
-  });
-
-  // 4. 牆壁與玻璃隔板
-  WALLS.forEach(w => {
-    if (w.kind === 'glass') {
-      ctx.fillStyle = 'rgba(125,211,252,0.55)'; ctx.fillRect(w.x, w.y, w.w, w.h);
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.strokeRect(w.x, w.y, w.w, w.h);
-    } else {
-      ctx.fillStyle = w.kind === 'cubicle' ? '#d6d3d1' : '#94a3b8';
-      ctx.fillRect(w.x, w.y, w.w, w.h);
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4; ctx.strokeRect(w.x, w.y, w.w, w.h);
-    }
-  });
-
-  // 5. 多葉立體盆栽掩體
-  PLANTS.forEach(p => {
-    ctx.fillStyle = 'rgba(15,23,42,0.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, p.r * 0.72, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(p.x, p.y + 4, p.r * 0.56, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3; ctx.stroke();
-    for (let i = 0; i < 6; i++) {
-      const a = i * (Math.PI / 3) + 0.3;
-      ctx.fillStyle = i % 2 === 0 ? '#22c55e' : '#16a34a';
-      ctx.beginPath(); ctx.ellipse(p.x + Math.cos(a) * 8, p.y - 3 + Math.sin(a) * 7, 8, 4.5, a, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1; ctx.stroke();
-    }
-  });
-
-  // 6. 地上拾取物 & 外套假人
-  G.pickups.forEach(k => {
-    ctx.fillStyle = k.type === 'evidence' ? 'rgba(244,63,94,0.38)' : 'rgba(251,191,36,0.42)';
-    ctx.beginPath(); ctx.arc(k.x, k.y, 16 + Math.sin(G.elapsed * 7) * 3, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(k.icon, k.x, k.y + 7);
-  });
-  if (G.decoy) {
-    ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(G.decoy.x - 10, G.decoy.y - 8, 20, 18, 5); ctx.fill();
-    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧥', G.decoy.x, G.decoy.y + 5);
-  }
-
-  // 7. 扇形視線錐
-  [G.boss, G.boss2, G.intern, G.spouse].forEach(npc => {
-    if (!npc || npc.stunT > 0 || npc.viewDist <= 0) return;
-    if (npc.kind === 'intern' && G.internFlipped) return;
-    const dist = (G.mod.dark || G.blackoutT > 0) ? npc.viewDist * 0.58 : npc.viewDist;
-    ctx.save(); ctx.translate(npc.x, npc.y);
-    ctx.beginPath(); ctx.moveTo(0, 0);
-    ctx.arc(0, 0, dist, npc.angle - npc.viewFov / 2, npc.angle + npc.viewFov / 2);
-    ctx.closePath();
-    ctx.fillStyle = npc.coneColor + '42'; ctx.fill();
-    ctx.strokeStyle = npc.coneColor + '99'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.restore();
-  });
-
-  // 8. 依 Y 座標排序繪製所有 Q 版立體角色（正確前後遮擋層次！）
-  const drawList = [];
-  if (G.lover) drawList.push({ y: G.lover.y, fn: () => {
-    ctx.fillStyle = 'rgba(244,114,182,0.34)';
-    ctx.beginPath(); ctx.arc(G.lover.x, G.lover.y, 20 + Math.sin(G.elapsed * 7) * 3, 0, Math.PI * 2); ctx.fill();
-    drawChibi({ x: G.lover.x, y: G.lover.y, hair: '#7c2d12', hairStyle: 'bob', shirt: '#ec4899', pants: '#9d174d', tie: null, mood: 'wink', bubble: G.lover.bubble });
-  }});
-  if (G.granny) drawList.push({ y: G.granny.y, fn: () => drawChibi({
-    x: G.granny.x, y: G.granny.y, phase: G.granny.walkPhase, moving: G.granny.moving,
-    hair: '#cbd5e1', hairStyle: 'bun', shirt: '#a855f7', pants: '#475569', tie: null,
-    bubble: G.granny.bubbleT > 0 ? G.granny.bubble : ''
-  })});
-  if (G.intern) drawList.push({ y: G.intern.y, fn: () => drawChibi({
-    x: G.intern.x, y: G.intern.y, phase: G.intern.walkPhase, moving: G.intern.moving,
-    hair: '#5c3a21', hairStyle: 'short', shirt: '#f8fafc', tie: G.internFlipped ? '#10b981' : '#f59e0b',
-    prop: G.intern.state === 'snitching' ? 'camera' : null, stun: G.intern.stunT > 0,
-    bubble: G.intern.bubbleT > 0 ? G.intern.bubble : ''
-  })});
-  if (G.spouse) drawList.push({ y: G.spouse.y, fn: () => drawChibi({
-    x: G.spouse.x, y: G.spouse.y, phase: G.spouse.walkPhase, moving: G.spouse.moving,
-    hair: '#451a03', hairStyle: 'wavy', shirt: '#f43f5e', pants: '#881337', tie: null,
-    mood: 'angry', prop: 'thermos', stun: G.spouse.stunT > 0,
-    bubble: G.spouse.bubbleT > 0 ? G.spouse.bubble : '🍲搵老公!'
-  })});
-  if (G.boss2) drawList.push({ y: G.boss2.y, fn: () => drawChibi({
-    x: G.boss2.x, y: G.boss2.y, phase: G.boss2.walkPhase, moving: G.boss2.moving,
-    hair: '#1e293b', hairStyle: 'boss', jacket: '#7c2d12', shirt: '#fff', tie: '#f97316', mood: 'angry',
-    stun: G.boss2.stunT > 0, bubble: G.boss2.bubbleT > 0 ? G.boss2.bubble : ''
-  })});
-  if (G.boss) drawList.push({ y: G.boss.y, fn: () => drawChibi({
-    x: G.boss.x, y: G.boss.y, phase: G.boss.walkPhase, moving: G.boss.moving,
-    hair: '#334155', hairStyle: 'boss', jacket: '#1e293b', shirt: '#ffffff', tie: '#ef4444', mood: 'angry',
-    stun: G.boss.stunT > 0, bubble: G.boss.bubbleT > 0 ? G.boss.bubble : ''
-  })});
-  // 主角
-  const hidden = isInPlantCover(G.p.x, G.p.y);
-  drawList.push({ y: G.p.y, fn: () => {
-    if (G.debtCall) {
-      ctx.strokeStyle = G.p.holdingAction ? 'rgba(52,211,153,0.8)' : 'rgba(244,63,94,0.88)';
-      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(G.p.x, G.p.y, G.debtCall.waveR, 0, Math.PI * 2); ctx.stroke();
-    }
-    drawChibi({
-      x: G.p.x, y: G.p.y, phase: G.p.walkPhase, moving: G.p.moving,
-      hair: '#5c341d', hairStyle: 'spiky', shirt: '#ffffff', tie: '#2563eb', pants: '#1e3a8a',
-      prop: 'phone', alpha: hidden ? 0.65 : 1,
-      bubble: G.p.bubbleT > 0 ? G.p.bubble : (hidden ? '🌿隱身中' : '')
-    });
-  }});
-
-  drawList.sort((a, b) => a.y - b.y).forEach(item => item.fn());
-
-  // 可愛肥橘貓 & 曱甴
-  if (G.cat) {
-    ctx.save(); ctx.translate(G.cat.x, G.cat.y);
-    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(0, 2, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.beginPath(); ctx.arc(7, -3, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(6, -14); ctx.lineTo(9, -9); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(9, -3, 1.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  if (G.roach) { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🪳', G.roach.x, G.roach.y + 6); }
-
-  // 紙球與粒子
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
-  G.balls.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-  G.particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI*2); ctx.fill(); });
-  ctx.globalAlpha = 1;
-
-  // 停電手電筒特效
-  if (G.mod.dark || G.blackoutT > 0) {
-    const grd = ctx.createRadialGradient(G.p.x, G.p.y, 44, G.p.x, G.p.y, 178);
-    grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(2,6,23,0.84)');
-    ctx.fillStyle = grd; ctx.fillRect(0, 0, VW, VH);
-  }
-
-  // 飄字
-  G.floats.forEach(f => {
-    ctx.globalAlpha = Math.max(0, f.life);
-    ctx.font = '900 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#0f172a'; ctx.fillText(f.txt, f.x + 1, f.y + 1);
-    ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y);
-  });
-  ctx.globalAlpha = 1;
-
-  ctx.restore();
-}
-
+let passAcc = 0;
 function loop(now) {
-  const dt = Math.min(0.05, (now - G.lastT) / 1000);
-  G.lastT = now;
-  if (G.running && !G.paused) update(dt);
-  if (G.running) { draw(); G.rafId = requestAnimationFrame(loop); }
+  const dt = Math.min(0.06, (now - G.lastT) / 1000); G.lastT = now;
+  if (G.running && !G.paused) {
+    G.elapsed += dt;
+    if (G.elapsed >= G.dur) { finishGame(); return; }
+    if (G.pBubbleT > 0) G.pBubbleT -= dt;
+    if (G.copierSmoke > 0) G.copierSmoke -= dt;
+    if (G.copierCD > 0) G.copierCD -= dt;
+    if (G.teaPuddle > 0) G.teaPuddle -= dt;
+    if (G.teaCD > 0) G.teaCD -= dt;
+    if (G.catT > 0) { G.catT -= dt; G.catX = (G.catX + dt * 95) % SW; }
+
+    // 被動摸魚得分
+    if (G.spot === 'desk' && !G.isWork) {
+      passAcc += dt * ACTS[G.act].rate;
+      if (passAcc >= 1) { const a = Math.floor(passAcc); passAcc -= a; G.score += Math.round(a * DIFFS[G.diffKey].mult * G.mod.scoreMult); }
+    }
+    // 洗手間腳麻
+    if (G.spot === 'toilet') {
+      G.toiletMeter += dt * 5.6; updateToiletUI();
+      if (G.toiletMeter >= 100) { finishGame('fired'); return; }
+    } else G.toiletMeter = Math.max(0, G.toiletMeter - dt * 10);
+
+    // 打瞌睡平衡
+    if (G.spot === 'desk' && !G.isWork && G.act === 'sleep') {
+      G.slVal = Math.max(5, Math.min(98, G.slVal + (G.slHold ? 42 : -32) * dt + Math.sin(G.elapsed*5)*dt*6));
+      document.getElementById('sl-needle').style.left = `${G.slVal}%`;
+      const f = document.getElementById('sl-face'), b = document.getElementById('sl-badge');
+      if (G.slVal >= 38 && G.slVal <= 72) {
+        f.textContent = '😌'; b.textContent = '✨偷睡回血!'; b.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-black';
+        if (Math.random() < dt * 1.4) { addScore(6); if (G.hp < 100) addHp(1); }
+      } else if (G.slVal > 82) {
+        f.textContent = '😴💤'; b.textContent = '⚠️打呼嚕!'; b.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-[10px] font-black animate-pulse';
+        G.slSnoreCD -= dt;
+        if (G.slSnoreCD <= 0) { G.slSnoreCD = 1.5; sfxWarn(); G.nextPatrolT = Math.min(G.nextPatrolT, 1.4); showToast('💤 打鼻鼾太響，主管就嚟巡！'); }
+      } else { f.textContent = '😐'; b.textContent = '長按進入偷睡區'; b.className = 'px-2 py-0.5 rounded-full bg-indigo-800 text-[10px] font-black'; }
+    } else G.slHold = false;
+
+    // 股價即時跳動
+    G.stTick += dt;
+    if (G.stTick >= 0.65) {
+      G.stTick = 0; const s = STOCKS[G.stIdx];
+      G.stPrice = Math.max(25, Math.round((G.stPrice + (s.b - G.stPrice)*0.08 + (Math.random()-0.48)*s.v)*10)/10);
+      G.stHist.push(G.stPrice); if (G.stHist.length > 26) G.stHist.shift();
+      updateStockUI(); if (G.act === 'stocks' && !G.isWork && G.spot === 'desk') drawStock();
+    }
+
+    // YT 跳廣告 & 八卦群自動彈訊息
+    G.ytAdT -= dt;
+    if (G.ytAdT <= 0) {
+      G.ytAdT = 9 + Math.random() * 4;
+      if (G.act === 'youtube' && !G.isWork && G.spot === 'desk') {
+        const b = document.getElementById('yt-skip-ad'); b.classList.remove('hidden');
+        setTimeout(() => b.classList.add('hidden'), 3600);
+      }
+    }
+    G.chatT -= dt;
+    if (G.chatT <= 0) {
+      G.chatT = 10 + Math.random() * 5;
+      const g = CHAT_FEED[Math.floor(Math.random() * CHAT_FEED.length)];
+      pushChat(g.w, g.m);
+      if (G.act !== 'chat') document.getElementById('chat-dot').classList.remove('hidden');
+    }
+
+    // 巡邏 & 不重複事件抽取
+    tickPatrol(dt);
+    G.eventT -= dt;
+    if (G.eventT <= 0) { G.eventT = 10 + Math.random() * 4; triggerNextEvent(); }
+
+    updateSpotButtons(); updateHUD();
+  }
+  if (G.running) { drawStage(); G.rafId = requestAnimationFrame(loop); }
 }
 
-updateGalleryBadge();
+updateGalleryCnt();
 </script>
 </body>
 </html>
